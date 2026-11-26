@@ -1,0 +1,297 @@
+
+/* Balloon flight */
+
+@keyframes balloon-rise {
+  0% {
+    transform: translateY(0);
+    opacity: 0;
+  }
+
+  8% {
+    opacity: 1;
+  }
+
+  90% {
+    opacity: 1;
+  }
+
+  100% {
+    transform: translateY(-850px);
+    opacity: 0;
+  }
+}
+
+@keyframes balloon-sway {
+  from {
+    transform: rotate(-7deg);
+  }
+
+  to {
+    transform: rotate(7deg);
+  }
+}
+
+.balloon-flight {
+  bottom: -140px;
+  animation-name: balloon-rise;
+  animation-timing-function: linear;
+  animation-iteration-count: 1;
+  animation-fill-mode: forwards;
+}
+
+.balloon-sway {
+  animation: balloon-sway 2.5s ease-in-out infinite alternate;
+}
+
+.balloon-knot {
+  clip-path: polygon(50% 100%, 0 0, 100% 0);
+}
+
+/* Balloon pop */
+
+.balloon-pop {
+  animation: balloon-pop 0.35s ease-out forwards;
+  pointer-events: none;
+}
+
+@keyframes balloon-pop {
+  0% {
+    transform: scale(1);
+    opacity: 1;
+    filter: brightness(1);
+  }
+
+  35% {
+    transform: scale(1.3);
+    opacity: 1;
+    filter: brightness(1.8);
+  }
+
+  100% {
+    transform: scale(0);
+    opacity: 0;
+    filter: brightness(2);
+  }
+}
+
+/* Confetti */
+
+.confetti-burst {
+  position: absolute;
+  top: 50px;
+  left: 40px;
+  z-index: 25;
+  width: 1px;
+  height: 1px;
+  pointer-events: none;
+}
+
+.confetti-piece {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 10px;
+  height: 15px;
+  border-radius: 2px;
+  opacity: 0;
+  animation: confetti-explode 0.9s ease-out forwards;
+}
+
+.confetti-piece:nth-child(6n + 1) {
+  background: #fb7185;
+}
+
+.confetti-piece:nth-child(6n + 2) {
+  background: #22d3ee;
+}
+
+.confetti-piece:nth-child(6n + 3) {
+  background: #c084fc;
+}
+
+.confetti-piece:nth-child(6n + 4) {
+  background: #facc15;
+}
+
+.confetti-piece:nth-child(6n + 5) {
+  background: #34d399;
+}
+
+.confetti-piece:nth-child(6n) {
+  background: #f97316;
+}
+
+@keyframes confetti-explode {
+  0% {
+    transform: translate(0, 0) rotate(0deg) scale(0.5);
+    opacity: 1;
+  }
+
+  100% {
+    transform: translate(var(--x), var(--y)) rotate(720deg) scale(1);
+    opacity: 0;
+  }
+}
+
+/* Ambient background balloons */
+
+.ambient-balloon {
+  position: absolute;
+  width: clamp(42px, 4.5vw, 65px);
+  height: clamp(54px, 5.7vw, 74px);
+  border-radius: 50% 50% 46% 46%;
+  opacity: 0.78;
+  box-shadow:
+    inset 8px 9px 14px rgba(255, 255, 255, 0.75),
+    inset -10px -12px 18px rgba(80, 90, 130, 0.12),
+    0 10px 25px rgba(100, 100, 140, 0.12);
+  animation: ambient-float 7s ease-in-out infinite;
+  overflow: visible;
+  filter:
+    drop-shadow(0 0 9px rgba(255, 255, 255, 0.55))
+    drop-shadow(0 0 18px rgba(190, 180, 225, 0.35));
+}
+
+.ambient-balloon::before {
+  content: "";
+  position: absolute;
+  left: 50%;
+  bottom: -5px;
+  width: 10px;
+  height: 10px;
+  transform: translateX(-50%) rotate(45deg);
+  background: inherit;
+}
+
+.ambient-balloon::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: calc(100% + 5px);
+  width: 1px;
+  height: 55px;
+  background: rgba(105, 105, 135, 0.35);
+}
+
+.ambient-one {
+  top: 9%;
+  left: 8%;
+  background: linear-gradient(135deg, #f8eafa 5%, #d5c1e8 55%, #bca8d5);
+}
+
+.ambient-two {
+  top: 18%;
+  right: 7%;
+  background: linear-gradient(135deg, #f0f9fc 5%, #c2dce9 55%, #a3c3d8);
+  animation-delay: -2s;
+}
+
+.ambient-three {
+  top: 55%;
+  left: 3%;
+  background: linear-gradient(135deg, #fff0f3 5%, #e7c7d2 55%, #d1a9bc);
+  animation-delay: -4s;
+}
+
+.ambient-four {
+  top: 60%;
+  right: 4%;
+  background: linear-gradient(135deg, #f3f0fc 5%, #d0c9e8 55%, #b6afd5);
+  animation-delay: -1s;
+}
+
+.ambient-five {
+  bottom: 7%;
+  left: 18%;
+  background: linear-gradient(135deg, #f1fbfc 5%, #c8e1e5 55%, #a9cbd2);
+  animation-delay: -5s;
+}
+
+.ambient-six {
+  bottom: 8%;
+  right: 18%;
+  background: linear-gradient(135deg, #ffe7f2 5%, #e9b8d2 55%, #cf91b7);
+  animation-delay: -3s;
+}
+
+.ambient-seven {
+  top: 30%;
+  right: 18%;
+  background: linear-gradient(135deg, #fce6ff 5%, #e2b8ee 55%, #c48bd8);
+  animation-delay: -3s;
+}
+
+.ambient-eight {
+  top: 38%;
+  left: 15%;
+  background: linear-gradient(135deg, #e9f7e9 5%, #b9dfbd 55%, #91c99a);
+  animation-delay: -6s;
+}
+
+@keyframes ambient-float {
+  0%, 100% {
+    transform: translate(0, 0) rotate(-5deg);
+  }
+
+  50% {
+    transform: translate(13px, -22px) rotate(5deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ambient-balloon {
+    animation: none;
+  }
+}
+
+/* Ambient balloon shine */
+
+.ambient-balloon-shine {
+  position: absolute;
+  top: 13%;
+  left: 19%;
+  width: 25%;
+  height: 38%;
+  border-radius: 50%;
+  background: linear-gradient(
+    135deg,
+    rgba(255, 255, 255, 0.95),
+    rgba(255, 255, 255, 0.35),
+    transparent
+  );
+  filter: blur(2px);
+  transform: rotate(25deg);
+  pointer-events: none;
+}
+
+/* Ambient balloon glitter */
+
+.ambient-balloon-glitter {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  border-radius: inherit;
+  background:
+    radial-gradient(circle at 70% 22%, white 0 1.5px, transparent 3px),
+    radial-gradient(circle at 28% 48%, rgba(255,255,255,0.95) 0 1px, transparent 2.5px),
+    radial-gradient(circle at 65% 68%, rgba(255,255,255,0.9) 0 1px, transparent 2.5px),
+    radial-gradient(circle at 42% 80%, rgba(255,255,255,0.8) 0 1px, transparent 2px);
+  animation: balloon-glitter 2.8s ease-in-out infinite alternate;
+}
+
+@keyframes balloon-glitter {
+  0% {
+    opacity: 0.25;
+    filter: brightness(0.9);
+  }
+
+  50% {
+    opacity: 0.9;
+    filter: brightness(1.5);
+  }
+
+  100% {
+    opacity: 0.45;
+    filter: brightness(1.1);
+  }
+}
