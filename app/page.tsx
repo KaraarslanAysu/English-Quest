@@ -1,34 +1,8 @@
 
 import Link from "next/link";
-
-const games = [
-  {
-    title: "Number Balloons",
-    description: "Listen to numbers and pop the correct balloons.",
-    category: "NUMBER PRACTICE",
-    icon: "🎈",
-    color: "bg-[#F0EDFA]",
-    href: "/games/number-balloons",
-  },
-  {
-    title: "The Haunted Mansion",
-    description: "Explore a mysterious mansion and solve English challenges.",
-    category: "ADVENTURE GAME",
-    icon: "🏰",
-    color: "bg-[#F8F0EA]",
-    href: "#",
-    comingSoon: true,
-  },
-  {
-    title: "The Escape",
-    description: "Complete language challenges and find your way out.",
-    category: "PUZZLE GAME",
-    icon: "🚪",
-    color: "bg-[#F9EEF3]",
-    href: "#",
-    comingSoon: true,
-  },
-];
+import { Suspense } from "react";
+import NumberBalloonsPreview from "@/components/NumberBalloonsPreview";
+import { supabase } from "@/lib/supabase";
 
 const learningActivities = [
   {
@@ -77,6 +51,123 @@ const learningActivities = [
   },
 ];
 
+// Supabase'den oyunları getir
+async function GamesSection() {
+  const { data: games, error } = await supabase
+    .from("games")
+    .select("*")
+    .eq("is_active", true)
+    .order("sort_order", { ascending: true });
+
+  if (error) {
+    console.error("Games fetch error:", error.message);
+  }
+
+  return (
+    <section
+      id="games"
+      className="mx-auto max-w-7xl scroll-mt-28 px-6 pb-24"
+    >
+      <div className="mb-10 flex flex-wrap items-end justify-between gap-4">
+        <div>
+          <p className="mb-3 text-xs font-bold tracking-[0.2em] text-[#9785BD]">
+            PLAY & HAVE FUN
+          </p>
+
+          <h2 className="text-3xl font-bold tracking-tight md:text-4xl">
+            Explore Games
+          </h2>
+
+          <p className="mt-3 text-[#85818E]">
+            Learn English through fun and interactive games.
+          </p>
+        </div>
+      </div>
+
+      <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+        {(games ?? []).map((game) => {
+          const cardContent = (
+            <>
+              <div
+                className="flex items-center justify-center rounded-2xl"
+                style={{ backgroundColor: game.color }}
+              >
+                {/* Cover Image */}
+                
+                <div className="h-44 w-full overflow-hidden rounded-2xl">
+                {game.slug === "number-balloons" ? (
+                  <NumberBalloonsPreview />
+                ) : game.image_url ? (
+                  <img
+                    src={game.image_url}
+                    alt={`${game.title} cover`}
+                    className="h-full w-full object-cover"
+                  />
+                ) : (
+                  <div className="flex h-full w-full items-center justify-center">
+                    <span className="text-7xl">{game.icon}</span>
+                  </div>
+                )}
+              </div>
+                {/* End Cover Image */}
+              </div>
+              <div className="px-1 pb-2 pt-6">
+                <p className="text-[10px] font-bold tracking-[0.18em] text-[#9A88BE]">
+                  {game.category}
+                </p>
+
+                <h3 className="mt-3 text-xl font-bold">
+                  {game.title}
+                </h3>
+
+                <p className="mt-3 min-h-12 text-sm leading-6 text-[#85818E]">
+                  {game.description}
+                </p>
+
+                <div className="mt-5 flex items-center justify-between">
+                  <span className="text-sm font-semibold text-[#8875B2]">
+                    {game.coming_soon ? "Coming soon" : "Play now"}
+                  </span>
+
+                  <span className="text-lg text-[#8875B2] transition group-hover:translate-x-1">
+                    →
+                  </span>
+                </div>
+              </div>
+            </>
+          );
+
+          const cardClass =
+            "group overflow-hidden rounded-3xl border border-[#EBE8EF] bg-white p-5 shadow-sm transition duration-300 hover:-translate-y-2 hover:shadow-xl";
+
+          return game.coming_soon ? (
+            <div
+              key={game.id}
+              className={`${cardClass} cursor-default`}
+            >
+              {cardContent}
+            </div>
+          ) : (
+            <Link
+              key={game.id}
+              href={game.href}
+              className={cardClass}
+            >
+              {cardContent}
+            </Link>
+          );
+        })}
+      </div>
+
+      {games?.length === 0 && (
+        <p className="mt-6 text-center text-[#85818E]">
+          No games available yet.
+        </p>
+      )}
+    </section>
+  );
+}
+
 export default function Home() {
   return (
     <main className="min-h-screen bg-[#FAF9F6] text-[#25232D]">
@@ -91,9 +182,11 @@ export default function Home() {
             <Link href="/" className="transition hover:text-[#8D7AB8]">
               Home
             </Link>
+
             <a href="#games" className="transition hover:text-[#8D7AB8]">
               Games
             </a>
+
             <a href="#learning" className="transition hover:text-[#8D7AB8]">
               Learning
             </a>
@@ -104,6 +197,7 @@ export default function Home() {
       {/* Hero */}
       <section className="relative overflow-hidden px-6 py-24 md:py-32">
         <div className="pointer-events-none absolute -right-20 -top-20 h-80 w-80 rounded-full bg-[#DDD5F0]/50 blur-3xl" />
+
         <div className="pointer-events-none absolute -bottom-24 -left-20 h-72 w-72 rounded-full bg-[#E4EAF6]/70 blur-3xl" />
 
         <div className="relative mx-auto max-w-5xl text-center">
@@ -134,59 +228,18 @@ export default function Home() {
       </section>
 
       {/* Games */}
-      <section id="games" className="mx-auto max-w-7xl scroll-mt-28 px-6 pb-24">
-        <div className="mb-10 flex flex-wrap items-end justify-between gap-4">
-          <div>
-            <p className="mb-3 text-xs font-bold tracking-[0.2em] text-[#9785BD]">
-              PLAY & HAVE FUN
-            </p>
-            <h2 className="text-3xl font-bold tracking-tight md:text-4xl">
-              Explore Games
-            </h2>
-            <p className="mt-3 text-[#85818E]">
-              Learn English through fun and interactive games.
-            </p>
-          </div>
-        </div>
-
-        <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
-          {games.map((game) => (
-            <Link
-              key={game.title}
-              href={game.href}
-              className={`group overflow-hidden rounded-3xl border border-[#EBE8EF] bg-white p-5 shadow-sm transition duration-300 hover:-translate-y-2 hover:shadow-xl ${
-                game.comingSoon ? "cursor-default" : ""
-              }`}
-            >
-              <div
-                className={`flex h-44 items-center justify-center rounded-2xl ${game.color}`}
-              >
-                <span className="text-7xl transition duration-300 group-hover:scale-110">
-                  {game.icon}
-                </span>
-              </div>
-
-              <div className="px-1 pb-2 pt-6">
-                <p className="text-[10px] font-bold tracking-[0.18em] text-[#9A88BE]">
-                  {game.category}
-                </p>
-                <h3 className="mt-3 text-xl font-bold">{game.title}</h3>
-                <p className="mt-3 min-h-12 text-sm leading-6 text-[#85818E]">
-                  {game.description}
-                </p>
-                <div className="mt-5 flex items-center justify-between">
-                  <span className="text-sm font-semibold text-[#8875B2]">
-                    {game.comingSoon ? "Coming soon" : "Play now"}
-                  </span>
-                  <span className="text-lg text-[#8875B2] transition group-hover:translate-x-1">
-                    →
-                  </span>
-                </div>
-              </div>
-            </Link>
-          ))}
-        </div>
-      </section>
+      <Suspense
+        fallback={
+          <section
+            id="games"
+            className="mx-auto max-w-7xl px-6 pb-24"
+          >
+            <p className="text-[#85818E]">Loading games...</p>
+          </section>
+        }
+      >
+        <GamesSection />
+      </Suspense>
 
       {/* Learning */}
       <section
@@ -198,9 +251,11 @@ export default function Home() {
             <p className="mb-3 text-xs font-bold tracking-[0.2em] text-[#9785BD]">
               LEARN SOMETHING NEW
             </p>
+
             <h2 className="text-3xl font-bold tracking-tight md:text-4xl">
               Explore Learning
             </h2>
+
             <p className="mt-3 text-[#85818E]">
               Discover English step by step with interactive activities.
             </p>
@@ -227,16 +282,20 @@ export default function Home() {
                   <p className="text-[10px] font-bold tracking-[0.18em] text-[#9A88BE]">
                     {activity.category}
                   </p>
+
                   <h3 className="mt-3 text-xl font-bold">
                     {activity.title}
                   </h3>
+
                   <p className="mt-3 min-h-12 text-sm leading-6 text-[#85818E]">
                     {activity.description}
                   </p>
+
                   <div className="mt-5 flex items-center justify-between">
                     <span className="text-sm font-semibold text-[#8875B2]">
                       {activity.comingSoon ? "Coming soon" : "Explore"}
                     </span>
+
                     <span className="text-lg text-[#8875B2] transition group-hover:translate-x-1">
                       →
                     </span>
@@ -254,6 +313,7 @@ export default function Home() {
           <Link href="/" className="text-xl font-bold">
             English<span className="text-[#8D7AB8]">Quest</span>
           </Link>
+
           <p className="text-sm text-[#96929E]">
             © 2026 English Quest. Learn through adventure.
           </p>
