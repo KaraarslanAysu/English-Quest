@@ -1,5 +1,5 @@
 
-import HousePartsGame from "@/components/HousePartsGame";
+import HousePartsGame from "@/games/house-parts/HousePartGame";
 
 export default function HousePartsPage() {
   return <HousePartsGame />;
