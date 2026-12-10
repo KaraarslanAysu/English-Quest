@@ -33,3 +33,17 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 - Keep secrets out of source control. Use `.env.example` for public configuration placeholders, and record database changes as migrations.
 - Prefer focused Conventional Commits (`feat`, `fix`, `refactor`, `test`, `docs`, `chore`) describing actual changes. Do not manufacture history or claim unverified results.
 - Run relevant type, lint and regression checks. State limitations and distinguish planned features from implemented ones.
+
+## Documentation Maintenance
+
+- Keep the README accurate and consistent with the current implementation.
+- Update the README when significant features, architecture, dependencies, installation steps, or security requirements change.
+- Update relevant technical documentation whenever documented implementation details change.
+- Update screenshots when major visual changes are introduced.
+- Keep planned features clearly separated from implemented features.
+- Never claim unimplemented functionality or unverified test results.
+- Minor bug fixes, internal refactoring, and small styling changes do not require README updates unless they affect documented behaviour.
+- Use professional English throughout all documentation.
+- Review documentation accuracy before completing a development task.
+- Include relevant documentation updates in the same commit as the associated feature whenever practical.
+- Never include credentials, private keys, or sensitive configuration values in documentation.
