@@ -1,0 +1,12 @@
+{
+  "hangman": {
+    "easy": "bc379bb3b5aeb1f7cfa7f28449f81b0556770216a4dc7e8dbd5968d7943012ad",
+    "medium": "31050543c76ad8ff99bdf8e4cdada9b7a7c5a0687d2ef9555dc5e2678d29e1f5",
+    "hard": "e68f18c1aa1d49e0265344a233b92231b07aaa9d2b29f27ab9c8a30031c2aa58"
+  },
+  "sentence-scramble": {
+    "easy": "2250892886bf26945a0fc3f7a0246fc852f352c4d179926ca9a1c714641157e0",
+    "medium": "12b7982781b787ab79e5bb47ca1d5888bbe8c2f1570cbc33d5ddc56e0370ac78",
+    "hard": "5fcefbe035523e5a3453bcb7c3b018d7686b45e782259a94d4120d57d9ecaacc"
+  }
+}
