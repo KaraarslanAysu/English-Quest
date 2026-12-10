@@ -295,3 +295,120 @@
     filter: brightness(1.1);
   }
 }
+
+/* Route-local layout: fit normal viewports without clipping accessible controls. */
+.nb-back {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  min-height: 2rem;
+  padding: .35rem .85rem;
+  border-radius: 999px;
+  background: #eae2f7;
+  color: #716493;
+  font-size: .875rem;
+  font-weight: 600;
+  line-height: 1.2;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background-color 150ms;
+}
+.nb-back:hover { background: #ddd2f0; }
+.nb-back:focus-visible { outline: 2px solid #716493; outline-offset: 3px; }
+
+.nb-setup {
+  min-height: 100dvh;
+  max-width: 46rem;
+  padding: clamp(.75rem, 2.5dvh, 1.5rem) 1rem;
+}
+.nb-setup-heading {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  max-width: 34rem;
+  align-items: center;
+  gap: .2rem;
+}
+.nb-setup-heading .nb-back { align-self: flex-start; }
+.nb-setup-heading h1 {
+  font-size: clamp(1.5rem, 4vw, 3rem);
+  line-height: 1.12;
+  text-align: center;
+}
+.nb-setup-subtitle { margin-top: .65rem; }
+.nb-setup-card {
+  max-width: 34rem;
+  margin-top: clamp(.8rem, 2.5dvh, 1.5rem);
+  padding: clamp(.85rem, 2.5dvh, 1.5rem);
+  display: flex;
+  flex-direction: column;
+  gap: clamp(.65rem, 1.8dvh, 1.25rem);
+}
+.nb-difficulty { padding: clamp(.5rem, 1.6dvh, .85rem) .5rem; }
+.nb-range { display: grid; gap: .75rem; }
+
+/* Keep the target display compact while allowing it to shrink on narrow screens. */
+.nb-game {
+  height: 100dvh;
+  min-height: 22rem;
+  padding: clamp(.75rem, 2dvh, 1.25rem) clamp(.75rem, 2vw, 1.5rem);
+}
+.nb-game-header {
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.45fr) minmax(max-content, .8fr);
+  gap: clamp(.65rem, 1.5vw, 1.25rem);
+  margin-bottom: .75rem;
+}
+.nb-game-heading {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: .3rem;
+}
+.nb-game-title { font-size: clamp(1.25rem, 2.8vw, 2.25rem); line-height: 1.1; }
+.nb-target { grid-column: 2; grid-row: 1; max-width: 22rem; container-type: inline-size; }
+.nb-score {
+  grid-column: 3;
+  grid-row: 1;
+  display: flex;
+  flex-flow: row nowrap;
+  align-items: stretch;
+  justify-content: flex-end;
+  gap: .5rem;
+}
+.nb-score-card {
+  flex: 0 0 auto;
+  min-width: 4.25rem;
+  white-space: nowrap;
+}
+@media (min-width: 640px) {
+  .nb-score-card { min-width: 5.125rem; }
+  .nb-score-card:last-child { min-width: 5.625rem; }
+}
+.nb-target-text {
+  font-size: clamp(1.3rem, 8cqi, 2.25rem);
+  line-height: 1.16;
+  letter-spacing: .035em;
+  overflow-wrap: anywhere;
+}
+@media (max-width: 820px) {
+  .nb-game-header { grid-template-columns: minmax(0, 1fr) auto; }
+  .nb-target { grid-column: 1 / -1; grid-row: 2; }
+  .nb-score { grid-column: 2; grid-row: 1; }
+}
+@media (max-width: 560px) {
+  .nb-setup-heading h1 { font-size: clamp(1.35rem, 5vw, 2.2rem); }
+  .nb-setup-subtitle { font-size: .9rem; }
+}
+@media (max-height: 720px) {
+  /* On shorter screens, put the two range fields on one line to save height. */
+  .nb-range { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .nb-setup { padding-block: .75rem; }
+  .nb-setup-card { margin-top: .8rem; gap: .65rem; }
+}
+@media (max-width: 360px) {
+  .nb-game-header { gap: .5rem; }
+  .nb-game-title { font-size: 1.15rem; }
+  .nb-target-card { padding-inline: .65rem; }
+  .nb-setup-card { padding: .75rem; }
+}

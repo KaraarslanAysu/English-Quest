@@ -107,21 +107,23 @@ export default function StartPage({
         </div>
       </div>
 
-      <div className="relative z-10 mx-auto flex min-h-[80vh] max-w-xl flex-col items-center justify-center px-4">
-        <Link href="/" className="eq-btn eq-btn--outline eq-btn--sm mb-4 self-start">
-          ← Back to Home
-        </Link>
-        <h1 className="text-4xl font-bold tracking-tight sm:text-5xl">
-          Number <span className="text-[#009ddb]">Balloons</span>
-        </h1>
+      <div className="nb-setup relative z-10 mx-auto flex flex-col items-center justify-center">
+        <div className="nb-setup-heading">
+          <Link href="/" aria-label="Back to home" className="nb-back">
+            ← Back
+          </Link>
+          <h1 className="font-bold tracking-tight">
+            Number <span className="text-[#009ddb]">Balloons</span>
+          </h1>
+        </div>
 
-        <p className="mt-4 text-center text-base font-medium text-[#777187] sm:text-lg">
+        <p className="nb-setup-subtitle text-center text-base font-medium text-[#777187] sm:text-lg">
           Choose your difficulty and number range!
         </p>
 
-        <div className="mt-8 w-full space-y-6 rounded-3xl border border-white/70 bg-white/55 p-6 shadow-[0_18px_50px_rgba(75,80,115,0.13)] backdrop-blur-2xl">
+        <div className="nb-setup-card w-full rounded-3xl border border-white/70 bg-white/55 shadow-[0_18px_50px_rgba(75,80,115,0.13)] backdrop-blur-2xl">
           <div>
-            <h2 className="mb-3 text-base font-bold text-[#625D70] sm:text-lg">
+            <h2 className="mb-2 text-base font-bold text-[#625D70] sm:text-lg">
               Choose difficulty
             </h2>
 
@@ -132,7 +134,7 @@ export default function StartPage({
                   type="button"
                   onClick={() => setDifficulty(option.id)}
                   aria-pressed={difficulty === option.id}
-                  className={`rounded-xl border p-3 text-center transition ${
+                  className={`nb-difficulty rounded-xl border text-center transition ${
                     difficulty === option.id
                       ? option.selected
                       : "border-white/10 bg-white/5 hover:bg-white/10"
@@ -142,7 +144,7 @@ export default function StartPage({
                     {option.title}
                   </span>
 
-                  <span className="mt-2 block text-sm font-bold text-[#8975A6] sm:text-base">
+                  <span className="mt-1 block text-sm font-bold text-[#8975A6] sm:text-base">
                     {option.id === "hard" ? (
                       <span className="inline-flex items-center gap-1">
                         <span>🔊</span>
@@ -153,7 +155,7 @@ export default function StartPage({
                     )}
                   </span>
 
-                  <span className="mt-2 block text-xs font-medium leading-tight text-[#777187] sm:text-sm">
+                  <span className="mt-1 block text-xs font-medium leading-tight text-[#777187] sm:text-sm">
                     {option.subtitle}
                   </span>
                 </button>
@@ -162,13 +164,13 @@ export default function StartPage({
           </div>
 
           <div>
-            <h2 className="mb-3 text-base font-bold text-[#625D70] sm:text-lg">
+            <h2 className="mb-2 text-base font-bold text-[#625D70] sm:text-lg">
               Number range
             </h2>
 
-            <div className="space-y-4">
+            <div className="nb-range">
               <div>
-                <label className="mb-2 block text-sm font-semibold text-[#009ddb] sm:text-base">
+                <label className="mb-1 block text-sm font-semibold text-[#009ddb] sm:text-base">
                   Minimum number
                 </label>
 
@@ -178,12 +180,12 @@ export default function StartPage({
                   onChange={(event) =>
                     setMinNumber(Number(event.target.value))
                   }
-                  className="w-full rounded-xl border border-[#E3DFE9] bg-[#F9F8FA] p-3 text-base text-[#303347] outline-none transition focus:border-[#B9A9CE] focus:ring-2 focus:ring-[#EAE4F1]"
+                  className="w-full rounded-xl border border-[#E3DFE9] bg-[#F9F8FA] px-3 py-2 text-base text-[#303347] outline-none transition focus:border-[#B9A9CE] focus:ring-2 focus:ring-[#EAE4F1]"
                 />
               </div>
 
               <div>
-                <label className="mb-2 block text-sm font-semibold text-[#009ddb] sm:text-base">
+                <label className="mb-1 block text-sm font-semibold text-[#009ddb] sm:text-base">
                   Maximum number
                 </label>
 
@@ -193,13 +195,13 @@ export default function StartPage({
                   onChange={(event) =>
                     setMaxNumber(Number(event.target.value))
                   }
-                  className="w-full rounded-xl border border-[#E3DFE9] bg-[#F9F8FA] p-3 text-base text-[#303347] outline-none transition focus:border-[#B9A9CE] focus:ring-2 focus:ring-[#EAE4F1]"
+                  className="w-full rounded-xl border border-[#E3DFE9] bg-[#F9F8FA] px-3 py-2 text-base text-[#303347] outline-none transition focus:border-[#B9A9CE] focus:ring-2 focus:ring-[#EAE4F1]"
                 />
               </div>
             </div>
           </div>
 
-          <div className="rounded-xl bg-white/20 p-3 text-center">
+          <div className="rounded-xl bg-white/20 p-2 text-center">
             <p className="text-sm font-medium text-[#009ddb] sm:text-base">
               Selected difficulty:{" "}
               <span className="font-bold text-[#8975A6]">
@@ -215,7 +217,7 @@ export default function StartPage({
           <button
             onClick={startGame}
             disabled={!isValidRange(minNumber, maxNumber)}
-            className="w-full rounded-xl bg-linear-to-r from-[#B18AE8] via-[#9870D5] to-[#8059C2] py-4 text-base font-bold tracking-wide text-white shadow-[0_8px_24px_rgba(137,95,190,0.35)] transition duration-300 hover:-translate-y-1 hover:shadow-[0_12px_28px_rgba(137,95,190,0.45)] active:translate-y-0 disabled:cursor-not-allowed disabled:opacity-40"
+            className="w-full rounded-xl bg-linear-to-r from-[#B18AE8] via-[#9870D5] to-[#8059C2] py-3 text-base font-bold tracking-wide text-white shadow-[0_8px_24px_rgba(137,95,190,0.35)] transition duration-300 hover:-translate-y-1 hover:shadow-[0_12px_28px_rgba(137,95,190,0.45)] active:translate-y-0 disabled:cursor-not-allowed disabled:opacity-40"
           >
             Start Game
           </button>

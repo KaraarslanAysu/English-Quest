@@ -63,21 +63,25 @@ export default function GamePage({
   handleBalloonClick,
 }: GamePageProps) {
   return (
-    <div className="mx-auto flex h-dvh max-w-6xl flex-col overflow-hidden px-3 py-3 sm:px-4 sm:py-4">
+    <div className="nb-game mx-auto flex max-w-6xl flex-col">
 
       {/* Top header: Title - Target - Score */}
-      <header className="mb-3 grid shrink-0 grid-cols-[1fr_auto] items-center gap-x-3 gap-y-3 sm:grid-cols-[minmax(0,1fr)_minmax(0,1.5fr)_minmax(0,1fr)] sm:gap-5">
+      <header className="nb-game-header grid shrink-0 items-center">
 
-        {/* Title */}
-        <div className="min-w-0">
-          <button type="button" onClick={onBack} className="eq-btn eq-btn--outline eq-btn--sm mb-2">
-            ← Back to Setup
+        {/* Back, title and difficulty share one compact header column. */}
+        <div className="nb-game-heading min-w-0">
+          <button
+            type="button"
+            onClick={onBack}
+            aria-label="Back to game setup"
+            className="nb-back"
+          >
+            ← Back
           </button>
-          <h1 className="text-xl font-extrabold tracking-tight text-[#51436C] sm:text-3xl lg:text-4xl">
+          <h1 className="nb-game-title font-extrabold tracking-tight text-[#51436C]">
             Number <span className="text-[#8E6AD0]">Balloons</span>
           </h1>
-
-          <p className="mt-1 text-[9px] font-bold tracking-[0.18em] text-[#927EAD] sm:text-xs">
+          <p className="text-[9px] font-bold tracking-[0.18em] text-[#927EAD] sm:text-xs">
             {difficulty.toUpperCase()} MODE
           </p>
         </div>
@@ -85,8 +89,8 @@ export default function GamePage({
         {/* Target prompt */}
 
 {/* Digital target display */}
-<div className="col-span-2 row-start-2 mx-auto w-full max-w-6 min-w-0 sm:col-span-1 sm:col-start-2 sm:row-start-1 sm:max-w-75">
-  <div className="rounded-2xl border border-[#8170AA]/70 bg-linear-to-b from-[#39334F] to-[#211E35] px-4 py-2.5 shadow-[0_6px_22px_rgba(75,55,115,0.28),inset_0_1px_0_rgba(255,255,255,0.12)] sm:px-5 sm:py-3">
+<div className="nb-target mx-auto w-full min-w-0">
+  <div className="nb-target-card rounded-2xl border border-[#8170AA]/70 bg-linear-to-b from-[#39334F] to-[#211E35] px-4 py-2.5 shadow-[0_6px_22px_rgba(75,55,115,0.28),inset_0_1px_0_rgba(255,255,255,0.12)] sm:px-5 sm:py-3">
     <p className="text-center text-[9px] font-bold uppercase tracking-[0.22em] text-[#C5B5E8] sm:text-[10px]">
       {difficulty === "hard"
         ? "Listen carefully"
@@ -94,7 +98,7 @@ export default function GamePage({
     </p>
 
     <div className="mt-1 flex items-center justify-center gap-3">
-      <h2 className="min-w-0 wrap-break-words text-center text-3xl font-black tracking-[0.08em] text-[#A9F4D0] drop-shadow-[0_0_9px_rgba(169,244,208,0.55)] sm:text-4xl">
+      <h2 className="nb-target-text min-w-0 text-center font-black text-[#A9F4D0] drop-shadow-[0_0_9px_rgba(169,244,208,0.55)]">
         {targetPrompt}
       </h2>
 
@@ -118,8 +122,8 @@ export default function GamePage({
 
 
         {/* Score and mistakes */}
-        <div className="col-start-2 row-start-1 flex justify-end gap-2 sm:col-start-3">
-          <div className="min-w-16.25 rounded-xl border border-white/70 bg-white/65 px-2.5 py-2 shadow-[0_5px_18px_rgba(120,95,160,0.10)] backdrop-blur-xl sm:min-w-20.5 sm:rounded-2xl sm:px-4 sm:py-3">
+        <div className="nb-score">
+          <div className="nb-score-card rounded-xl border border-white/70 bg-white/65 px-2.5 py-2 shadow-[0_5px_18px_rgba(120,95,160,0.10)] backdrop-blur-xl sm:rounded-2xl sm:px-4 sm:py-3">
             <p className="text-[10px] font-semibold text-[#8975A6] sm:text-sm">
               Score
             </p>
@@ -128,7 +132,7 @@ export default function GamePage({
             </p>
           </div>
 
-          <div className="min-w-1 rounded-xl border border-white/70 bg-white/65 px-2.5 py-2 shadow-[0_5px_18px_rgba(220,110,150,0.10)] backdrop-blur-xl sm:min-w-22.5 sm:rounded-2xl sm:px-4 sm:py-3">
+          <div className="nb-score-card rounded-xl border border-white/70 bg-white/65 px-2.5 py-2 shadow-[0_5px_18px_rgba(220,110,150,0.10)] backdrop-blur-xl sm:rounded-2xl sm:px-4 sm:py-3">
             <p className="text-[10px] font-semibold text-[#C77B9B] sm:text-sm">
               Mistakes
             </p>

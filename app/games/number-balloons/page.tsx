@@ -46,8 +46,10 @@ function SetupContent() {
 
 export default function NumberBalloonsPage() {
   return (
-    <Suspense fallback={<p role="status" className="py-8 text-center">Loading game...</p>}>
-      <SetupContent />
-    </Suspense>
+    <div>
+      <Suspense fallback={<p role="status" className="py-8 text-center">Loading game...</p>}>
+        <SetupContent />
+      </Suspense>
+    </div>
   );
 }
