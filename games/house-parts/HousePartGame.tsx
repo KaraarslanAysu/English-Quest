@@ -42,7 +42,6 @@ export default function HousePartsGame() {
 
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
-  const [showCompletionPopup, setShowCompletionPopup] = useState(false);
   useEffect(() => {
     let cancelled = false;
 
@@ -95,11 +94,6 @@ export default function HousePartsGame() {
   const isComplete =
     items.length > 0 && placed.length === items.length;
 
-    useEffect(() => {
-  if (isComplete) {
-    setShowCompletionPopup(true);
-  }
-}, [isComplete]);
   const progress = items.length
     ? Math.round((placed.length / items.length) * 100)
     : 0;
@@ -153,14 +147,13 @@ export default function HousePartsGame() {
   setDraggedItem(null);
   setDragOver(null);
   setMistakes(0);
-  setShowCompletionPopup(false);
   setMessage("A fresh start! Let's furnish the house.");
 }
 
   if (loading) {
     return (
       <main className="flex min-h-screen items-center justify-center bg-[#F5F1E7]">
-        <p className="text-2xl font-black text-[#58745B]">
+        <p className="text-2xl font-semibold text-[#58745B]">
           Loading House Explorer... 🏡
         </p>
       </main>
@@ -171,13 +164,13 @@ export default function HousePartsGame() {
     return (
       <main className="flex min-h-screen items-center justify-center bg-[#F5F1E7] p-6">
         <div className="rounded-3xl bg-white p-8 text-center shadow-lg">
-          <p className="mb-4 text-xl font-black text-[#425A46]">
+          <p className="mb-4 text-xl font-semibold text-[#425A46]">
             {error}
           </p>
 
           <button
             onClick={() => window.location.reload()}
-            className="rounded-xl bg-[#6F9478] px-5 py-3 font-black text-white"
+            className="rounded-xl bg-[#6F9478] px-5 py-3 font-semibold text-white"
           >
             Try again
           </button>
@@ -197,23 +190,23 @@ export default function HousePartsGame() {
             </div>
 
             <div>
-              <p className="text-sm font-black uppercase tracking-[.2em] text-[#A77C4E]">
+              <p className="text-sm font-medium uppercase tracking-[.2em] text-[#A77C4E]">
                 EnglishQuest • Play & Learn
               </p>
 
-              <h1 className="text-3xl font-black tracking-tight text-[#49664D] sm:text-4xl">
+              <h1 className="text-3xl font-semibold tracking-tight text-[#49664D] sm:text-4xl">
                 House Explorer
               </h1>
 
-              <p className="mt-1 text-sm font-bold text-[#8A8B73] sm:text-base">
-                Let's find the perfect place for everything!
+              <p className="mt-1 text-sm font-normal text-[#8A8B73] sm:text-base">
+                Let&apos;s find the perfect place for everything!
               </p>
             </div>
           </div>
 
           <button
             onClick={resetGame}
-            className="rounded-2xl border border-[#DFD5C1] bg-white px-5 py-3 font-black text-[#58745B] shadow-sm transition hover:-translate-y-1 hover:shadow-md"
+            className="rounded-2xl border border-[#DFD5C1] bg-white px-5 py-3 font-medium text-[#58745B] shadow-sm transition hover:-translate-y-1 hover:shadow-md"
           >
             ↻ Restart
           </button>
@@ -222,29 +215,29 @@ export default function HousePartsGame() {
         <section className="mb-6 rounded-3xl border border-[#E8DECB] bg-[#FFFEFA] p-4 shadow-sm sm:p-5">
           <div className="mb-3 flex flex-wrap items-center justify-between gap-3">
             <div className="min-w-0">
-              <p className="font-black text-[#49664D]">
+              <p className="font-semibold text-[#49664D]">
                 Your house is coming together!
               </p>
 
-              <p className="text-sm font-bold text-[#8A8B73]">
+              <p className="text-sm font-normal text-[#8A8B73]">
                 {message}
               </p>
             </div>
 
-            <span className="rounded-full bg-[#E4EDDE] px-4 py-2 text-sm font-black text-[#557A59]">
+            <span className="rounded-full bg-[#E4EDDE] px-4 py-2 text-sm font-medium text-[#557A59]">
               {placed.length} / {items.length} items
             </span>
 
-             <span className="rounded-full px-4 py-2 text-sm font-black text-[#557A59]">
-            <span className="rounded-2xl border border-[#E8DECB] bg-white px-5 py-3 text-sm font-black text-[#58745B] shadow-sm">
+             <span className="rounded-full px-4 py-2 text-sm font-medium text-[#557A59]">
+            <span className="rounded-2xl border border-[#E8DECB] bg-white px-5 py-3 text-sm font-medium text-[#58745B] shadow-sm">
               ⭐ Correct: {placed.length}
             </span>
 
-            <span className="rounded-2xl border border-[#E8DECB] bg-white px-5 py-3 text-sm font-black text-[#A77C4E] shadow-sm">
+            <span className="rounded-2xl border border-[#E8DECB] bg-white px-5 py-3 text-sm font-medium text-[#A77C4E] shadow-sm">
               💡 Tries: {placed.length + mistakes}
             </span>
 
-            <span className="rounded-2xl border border-[#E8DECB] bg-white px-5 py-3 text-sm font-black text-[#C36F59] shadow-sm">
+            <span className="rounded-2xl border border-[#E8DECB] bg-white px-5 py-3 text-sm font-medium text-[#C36F59] shadow-sm">
               ❌ Mistakes: {mistakes}
             </span>
              </span>
@@ -349,7 +342,7 @@ export default function HousePartsGame() {
           </section>
         </div>
 
-{showCompletionPopup && (
+{isComplete && (
   <div className="fixed inset-0 z-[9999] flex items-center justify-center bg-black/50 p-4">
     <div
       role="dialog"
@@ -361,18 +354,18 @@ export default function HousePartsGame() {
 
       <h2
         id="completion-title"
-        className="mt-3 text-3xl font-black text-[#49664D]"
+        className="mt-3 text-3xl font-semibold text-[#49664D]"
       >
         Amazing work!
       </h2>
 
-      <p className="mt-2 font-bold text-[#8A8B73]">
+      <p className="mt-2 font-normal text-[#8A8B73]">
         You found the perfect room for every item!
       </p>
 
       <button
         onClick={resetGame}
-        className="mt-5 rounded-2xl bg-[#6F9478] px-7 py-3 font-black text-white shadow-md transition hover:-translate-y-1 hover:bg-[#587D61]"
+        className="mt-5 rounded-2xl bg-[#6F9478] px-7 py-3 font-semibold text-white shadow-md transition hover:-translate-y-1 hover:bg-[#587D61]"
       >
         Play again
       </button>

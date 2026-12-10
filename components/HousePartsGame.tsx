@@ -111,8 +111,8 @@ const HOUSE_SVG = String.raw`  <svg class="scene-svg" viewBox="0 0 1408 792" xml
         <rect width="1408" height="792" fill="#f8f2e7" />
         <rect width="1408" height="792" fill="url(#paperGrain)" />
 <g id="scene-content" transform="translate(-140.8 -79.2) scale(1.2)">
-      
-        <!-- ÜST ORTA BAŞLIK: HOUSE of PARTS 
+
+        <!-- ÜST ORTA BAŞLIK: HOUSE of PARTS
         <g transform="translate(390, 110)">
           <text x="0" y="0" font-size="82" class="title-stroke" fill="#f0899a">H</text>
           <text x="62" y="0" font-size="82" class="title-stroke" fill="#f7cf63">O</text>
@@ -139,7 +139,7 @@ const HOUSE_SVG = String.raw`  <svg class="scene-svg" viewBox="0 0 1408 792" xml
           <path d="M 10 42 Q 55 46 102 42" fill="none" stroke="#ffffff" stroke-width="4" stroke-linecap="round" />
         </g>
 
-        <!-- Sağ küçük bulut 
+        <!-- Sağ küçük bulut
         <g transform="translate(1050, 44)">
           <path d="M 10 26 C 0 26, 0 14, 12 13 C 16 2, 34 2, 40 12 C 52 12, 54 26, 42 26 Z" fill="#e6f5fc" class="ink" stroke-width="2.6" />
         </g>-->
@@ -168,7 +168,7 @@ const HOUSE_SVG = String.raw`  <svg class="scene-svg" viewBox="0 0 1408 792" xml
           <rect x="242" y="714" width="18" height="9" rx="1.5" fill="#f7a886" class="ink" stroke-width="2" />
         </g>
 
-       
+
 
         <!-- ANA EV GÖVDESİ -->
         <g id="main-house">
@@ -490,7 +490,7 @@ const HOUSE_SVG = String.raw`  <svg class="scene-svg" viewBox="0 0 1408 792" xml
             <circle cx="10" cy="11" r="1.6" fill="#26201c" />
           </g>
         </g>
-         
+
          </g>
       </svg>`;
 
@@ -552,10 +552,6 @@ export default function HousePartsGame() {
     };
   }, []);
 
-  const remainingItems = items.filter(
-    (item) => !placed.includes(item.id)
-  );
-
   const isComplete =
     items.length > 0 && placed.length === items.length;
 
@@ -616,7 +612,7 @@ export default function HousePartsGame() {
   if (loading) {
     return (
       <main className="flex min-h-screen items-center justify-center bg-[#F5F1E7]">
-        <p className="text-2xl font-black text-[#58745B]">
+        <p className="text-2xl font-semibold text-[#58745B]">
           Loading House Explorer... 🏡
         </p>
       </main>
@@ -627,12 +623,12 @@ export default function HousePartsGame() {
     return (
       <main className="flex min-h-screen items-center justify-center bg-[#F5F1E7] p-6">
         <div className="rounded-3xl bg-white p-8 text-center shadow-lg">
-          <p className="mb-4 text-xl font-black text-[#425A46]">
+          <p className="mb-4 text-xl font-semibold text-[#425A46]">
             {error}
           </p>
           <button
             onClick={() => window.location.reload()}
-            className="rounded-xl bg-[#6F9478] px-5 py-3 font-black text-white"
+            className="rounded-xl bg-[#6F9478] px-5 py-3 font-semibold text-white"
           >
             Try again
           </button>
@@ -737,13 +733,7 @@ export default function HousePartsGame() {
   outline: 3px dashed #6f9478;
   outline-offset: -4px;
 }
-        /* SVG koordinatlarına göre oda alanları */
-
-        /* Büyütülmüş SVG koordinatlarına göre oda alanları */
-
-/* Dört odanın eşit yerleşim alanları */
-
-/* Oda yerleşim alanları */
+/* Room drop zones aligned with the SVG viewBox. */
 .dz-bedroom,
 .dz-bathroom,
 .dz-kitchen,
@@ -784,7 +774,7 @@ export default function HousePartsGame() {
   width: 32.81%;
 }
 
-/* Yerleştirilen görseller */
+/* Furniture placed in a room. */
 .placed-item {
   width: 28%;
   height: 65px;
@@ -819,23 +809,23 @@ export default function HousePartsGame() {
             </div>
 
             <div>
-              <p className="text-sm font-black uppercase tracking-[.2em] text-[#A77C4E]">
+              <p className="text-sm font-medium uppercase tracking-[.2em] text-[#A77C4E]">
                 EnglishQuest • Play & Learn
               </p>
 
-              <h1 className="text-3xl font-black tracking-tight text-[#49664D] sm:text-4xl">
+              <h1 className="text-3xl font-semibold tracking-tight text-[#49664D] sm:text-4xl">
                 House Explorer
               </h1>
 
-              <p className="mt-1 text-sm font-bold text-[#8A8B73] sm:text-base">
-                Let's find the perfect place for everything!
+              <p className="mt-1 text-sm font-normal text-[#8A8B73] sm:text-base">
+                Let&apos;s find the perfect place for everything!
               </p>
             </div>
           </div>
 
           <button
             onClick={resetGame}
-            className="rounded-2xl border border-[#DFD5C1] bg-white px-5 py-3 font-black text-[#58745B] shadow-sm transition hover:-translate-y-1 hover:shadow-md"
+            className="rounded-2xl border border-[#DFD5C1] bg-white px-5 py-3 font-medium text-[#58745B] shadow-sm transition hover:-translate-y-1 hover:shadow-md"
           >
             ↻ Restart
           </button>
@@ -844,28 +834,28 @@ export default function HousePartsGame() {
         <section className="mb-6 rounded-3xl border border-[#E8DECB] bg-[#FFFEFA] p-4 shadow-sm sm:p-5">
           <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
             <div>
-              <p className="font-black text-[#49664D]">
+              <p className="font-semibold text-[#49664D]">
                 Your house is coming together!
               </p>
 
-              <p className="text-sm font-bold text-[#8A8B73]">
+              <p className="text-sm font-normal text-[#8A8B73]">
                 {message}
               </p>
             </div>
 
-            <span className="rounded-full bg-[#E4EDDE] px-4 py-2 text-sm font-black text-[#557A59]">
+            <span className="rounded-full bg-[#E4EDDE] px-4 py-2 text-sm font-medium text-[#557A59]">
               {placed.length} / {items.length} items
             </span>
-          <span className="rounded-full  px-4 py-2 text-sm font-black text-[#557A59]">
-             <span className="rounded-2xl border border-[#E8DECB] bg-white px-5 py-3 text-sm font-black text-[#58745B] shadow-sm">
+          <span className="rounded-full  px-4 py-2 text-sm font-medium text-[#557A59]">
+             <span className="rounded-2xl border border-[#E8DECB] bg-white px-5 py-3 text-sm font-medium text-[#58745B] shadow-sm">
             ⭐ Correct: {placed.length}
           </span>
 
-          <span className="rounded-2xl border border-[#E8DECB] bg-white px-5 py-3 text-sm font-black text-[#A77C4E] shadow-sm">
+          <span className="rounded-2xl border border-[#E8DECB] bg-white px-5 py-3 text-sm font-medium text-[#A77C4E] shadow-sm">
             💡 Tries: {placed.length + mistakes}
           </span>
 
-          <span className="rounded-2xl border border-[#E8DECB] bg-white px-5 py-3 text-sm font-black text-[#C36F59] shadow-sm">
+          <span className="rounded-2xl border border-[#E8DECB] bg-white px-5 py-3 text-sm font-medium text-[#C36F59] shadow-sm">
             ❌ Mistakes: {mistakes}
           </span>
           </span>
@@ -888,32 +878,16 @@ export default function HousePartsGame() {
             }}
           >
           <section>
-            {/*<div className="mb-3 flex items-center justify-between px-1">
-               <div>
-                <h2 className="text-xl font-black text-[#49664D]">
-                  Pick an item
-                </h2>
 
-                <p className="text-sm font-bold text-[#8A8B73]">
-                  Choose something for your house
-                </p>
-              </div>
-
-              <span className="rounded-full bg-[#E4EDDE] px-3 py-2 text-sm font-black text-[#557A59]">
-                {remainingItems.length} left
-              </span>
-            </div>*/}
 
             <div className="palette-box">
               <div className="absolute inset-x-0 top-0 h-12 border-b border-[#E8DECB] bg-white/70" />
 
-              <div className="absolute left-4 top-3 z-10 text-xs font-black uppercase tracking-[.18em] text-[#A77C4E]">
+              <div className="absolute left-4 top-3 z-10 text-xs font-medium uppercase tracking-[.18em] text-[#A77C4E]">
                 Furniture & objects
               </div>
 
-              {/*<div className="absolute bottom-4 right-4 z-10 rounded-full bg-[#F5E7C7] px-3 py-1 text-xs font-black text-[#A77C4E]">
-                {remainingItems.length} to place
-              </div>*/}
+
 
               {items.map((item) => {
                 const position = itemPositions[item.name] ?? {
@@ -972,18 +946,18 @@ export default function HousePartsGame() {
               })}
             </div>
 
-           
+
           </section>
 
           <section className="house-column h-full min-w-0">
-            
+
             {/*<div className="mb-3 flex items-center justify-between px-1">
               <div>
-                <h2 className="text-xl font-black text-[#49664D]">
+                <h2 className="text-xl font-semibold text-[#49664D]">
                   Your little home
                 </h2>
 
-                <p className="text-sm font-bold text-[#8A8B73]">
+                <p className="text-sm font-normal text-[#8A8B73]">
                   Four rooms, one happy house
                 </p>
               </div>
@@ -1057,23 +1031,23 @@ export default function HousePartsGame() {
           </section>
         </div>
 
-   
+
 
         {isComplete && (
           <div className="mt-7 rounded-[28px] border border-[#E8DECB] bg-[#FFFEFA] p-8 text-center shadow-lg">
             <div className="text-6xl">🎉🏡✨</div>
 
-            <h2 className="mt-3 text-3xl font-black text-[#49664D]">
+            <h2 className="mt-3 text-3xl font-semibold text-[#49664D]">
               Amazing work!
             </h2>
 
-            <p className="mt-2 font-bold text-[#8A8B73]">
+            <p className="mt-2 font-normal text-[#8A8B73]">
               You found the perfect room for every item!
             </p>
 
             <button
               onClick={resetGame}
-              className="mt-5 rounded-2xl bg-[#6F9478] px-7 py-3 font-black text-white shadow-md transition hover:-translate-y-1 hover:bg-[#587D61]"
+              className="mt-5 rounded-2xl bg-[#6F9478] px-7 py-3 font-semibold text-white shadow-md transition hover:-translate-y-1 hover:bg-[#587D61]"
             >
               Play again
             </button>

@@ -50,14 +50,12 @@ export default function GamePage({
   score,
   mistakes,
   gameOver,
-  targetNumber,
   balloons,
   explodingBalloons,
   confettiBalloons,
   targetPrompt,
   speakTarget,
   startGame,
-  removeBalloon,
   handleBalloonMiss,
   finishBalloonPop,
   handleBalloonClick,
@@ -209,7 +207,7 @@ export default function GamePage({
                   explodingBalloons.includes(balloon.id)
                     ? "balloon-pop"
                     : ""
-                } relative flex h-25 w-22 items-center justify-center rounded-[50%_50%_46%_46%] border border-white/60 bg-linear-to-br ${balloonColors[balloon.colorIndex]} text-xl font-extrabold text-white shadow-[inset_-9px_-10px_15px_rgba(0,0,0,0.12),inset_8px_8px_15px_rgba(255,255,255,0.45),0_12px_25px_rgba(100,80,140,0.22)] transition hover:brightness-110 active:scale-90`}
+                } relative flex h-25 w-22 items-center justify-center rounded-[50%_50%_46%_46%] border border-white/60 bg-linear-to-br ${balloonColors[balloon.colorIndex]} text-xl font-[number:var(--eq-font-weight-art)] text-white shadow-[inset_-9px_-10px_15px_rgba(0,0,0,0.12),inset_8px_8px_15px_rgba(255,255,255,0.45),0_12px_25px_rgba(100,80,140,0.22)] transition hover:brightness-110 active:scale-90`}
               >
                 <span className="absolute left-3 top-4 h-7 w-3 rotate-25 rounded-full bg-white/60 blur-[1px]" />
 

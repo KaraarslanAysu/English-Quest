@@ -1,0 +1,14 @@
+/* Shared defaults. Local page/game CSS and Tailwind utility classes can override them. */
+body {
+  background: var(--background);
+  color: var(--foreground);
+  font-family: var(--eq-font-sans);
+}
+
+/* A low-specificity, overridable base size; Tailwind utilities remain authoritative. */
+@layer base {
+  body {
+    font-size: var(--eq-text-base);
+    font-weight: var(--eq-font-weight-regular);
+  }
+}

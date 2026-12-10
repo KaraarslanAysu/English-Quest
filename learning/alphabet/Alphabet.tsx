@@ -162,7 +162,7 @@ export default function Alphabet() {
   const openQuiz = () => {
   stopAudio();
 
-  // Explore ekranından oyuna ilk geçişte tarayıcı geçmişine kayıt ekle.
+  // Add a history entry when entering the quiz so Back can return to Explore.
   if (mode !== "quiz") {
     window.history.pushState(
       {
@@ -378,7 +378,7 @@ useEffect(() => {
                   <button
                     type="button"
                     onClick={openQuiz}
-                    className="mt-6 inline-flex items-center gap-3 rounded-2xl bg-[#548BBE] px-6 py-3.5 text-sm font-extrabold text-white shadow-lg shadow-[#548BBE]/25 transition duration-200 hover:-translate-y-0.5 hover:bg-[#3F78A8] hover:shadow-xl active:translate-y-0"
+                    className="mt-6 inline-flex items-center gap-3 rounded-2xl bg-[#548BBE] px-6 py-3.5 text-sm font-semibold text-white shadow-lg shadow-[#548BBE]/25 transition duration-200 hover:-translate-y-0.5 hover:bg-[#3F78A8] hover:shadow-xl active:translate-y-0"
                   >
                     <span>▶</span>
                     Start Game
@@ -394,7 +394,7 @@ useEffect(() => {
                   <span className="absolute -right-1 top-5 flex h-11 w-11 items-center justify-center rounded-2xl bg-white text-2xl shadow-md">
                     🔊
                   </span>
-                  <span className="absolute -bottom-1 left-1 flex h-12 w-12 items-center justify-center rounded-2xl bg-[#548BBE] text-2xl font-extrabold text-white shadow-md">
+                  <span className="absolute -bottom-1 left-1 flex h-12 w-12 items-center justify-center rounded-2xl bg-[#548BBE] text-2xl font-[number:var(--eq-font-weight-art)] text-white shadow-md">
                     A
                   </span>
                 </div>
@@ -429,7 +429,7 @@ useEffect(() => {
             <div className="mb-5 flex items-end justify-between">
               <div>
                 <p className="mb-1 text-xs font-bold uppercase tracking-[0.16em] text-[#9489D0]">
-                  Let's learn together
+                  Let&apos;s learn together
                 </p>
                 <h2 className="text-xl font-extrabold tracking-tight sm:text-2xl">
                   The Alphabet
@@ -460,7 +460,7 @@ hover:shadow-md"
                   </div>
 
                   <div className="py-2 text-center">
-                    <div className="font-[Arial] text-5xl font-extrabold tracking-tight text-[#343249] sm:text-6xl group-hover:text-[#347FB8] transition-colors duration-200">
+                    <div className="font-[Arial] text-5xl font-[number:var(--eq-font-weight-art)] tracking-tight text-[#343249] sm:text-6xl group-hover:text-[#347FB8] transition-colors duration-200">
                       {item[0]}
                       <span className="ml-1 text-4xl font-semibold text-[#C7C4D5] sm:text-5xl group-hover:text-[#80919e] transition-colors duration-200">
                         {item[1]}
@@ -558,7 +558,7 @@ hover:shadow-md"
                 <button
                   type="button"
                   onClick={() => speakLetter(quizQuestion)}
-                  className="inline-flex items-center gap-2 rounded-2xl bg-[#548BBE] px-8 py-4 text-sm font-extrabold text-white shadow-lg shadow-[#548BBE]/20 transition hover:-translate-y-0.5 hover:bg-[#3F78A8] active:translate-y-0"
+                  className="inline-flex items-center gap-2 rounded-2xl bg-[#548BBE] px-8 py-4 text-sm font-semibold text-white shadow-lg shadow-[#548BBE]/20 transition hover:-translate-y-0.5 hover:bg-[#3F78A8] active:translate-y-0"
                 >
                   <span className="text-lg">🔊</span>
                   Play Again
@@ -593,7 +593,7 @@ hover:shadow-md"
                       type="button"
                       disabled={quizAnswered}
                       onClick={() => checkAnswer(choice)}
-                      className={`flex h-24 items-center justify-center rounded-2xl border-2 text-4xl font-extrabold transition-all duration-200 disabled:cursor-default ${choiceStyle}`}
+                      className={`flex h-24 items-center justify-center rounded-2xl border-2 text-4xl font-[number:var(--eq-font-weight-art)] transition-all duration-200 disabled:cursor-default ${choiceStyle}`}
                     >
                       {choice}
                     </button>
@@ -621,7 +621,7 @@ hover:shadow-md"
                 <button
                   type="button"
                   onClick={startQuizQuestion}
-                  className="mt-5 w-full rounded-2xl bg-[#548BBE] px-5 py-4 text-sm font-extrabold text-white shadow-md shadow-[#548BBE]/20 transition hover:bg-[#3F78A8]"
+                  className="mt-5 w-full rounded-2xl bg-[#548BBE] px-5 py-4 text-sm font-semibold text-white shadow-md shadow-[#548BBE]/20 transition hover:bg-[#3F78A8]"
                 >
                   Next Question →
                 </button>

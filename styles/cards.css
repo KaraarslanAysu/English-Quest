@@ -1,0 +1,6 @@
+@layer components {
+  .eq-card { min-width: 0; border: 1px solid var(--eq-color-line); border-radius: var(--eq-radius-lg); background: var(--eq-color-surface); box-shadow: var(--eq-shadow-card); }
+  .eq-card--interactive { transition: box-shadow var(--eq-duration-normal), transform var(--eq-duration-normal); }
+  .eq-card--interactive:hover { box-shadow: var(--eq-shadow-raised); }
+  .eq-tag { display: inline-flex; align-items: center; background: var(--eq-color-lavender); color: var(--eq-color-brand-dark); font-size: var(--eq-text-2xs); font-weight: var(--eq-font-weight-medium); border-radius: 10px; padding: 3px 6px; line-height: 1.25; }
+}

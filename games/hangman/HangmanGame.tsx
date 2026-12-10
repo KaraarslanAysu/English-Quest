@@ -250,7 +250,7 @@ export default function HangmanGame({ word, hint, mode, onBack }: HangmanProps) 
 
                         {isGuessed && (
                             <span
-                            className={`pointer-events-none absolute -right-1.5 -top-2 rotate-12 font-[cursive] text-2xl font-black leading-none ${
+                            className={`pointer-events-none absolute -right-1.5 -top-2 rotate-12 font-[cursive] text-2xl font-[number:var(--eq-font-weight-art-heavy)] leading-none ${
                                 isCorrect
                                 ? "text-[#16A34A]"
                                 : "text-[#EF3038]"

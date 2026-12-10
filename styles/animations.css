@@ -1,0 +1,8 @@
+@layer components {
+  .eq-lift { transition: background var(--eq-duration-fast), transform var(--eq-duration-fast), box-shadow var(--eq-duration-normal); }
+  .eq-lift:not(:disabled):not([aria-disabled=true]):hover { transform: translateY(-2px); }
+  @media (prefers-reduced-motion: reduce) {
+    .eq-btn, .eq-card--interactive, .eq-chip, .eq-lift { transition: none; }
+    .eq-lift:not(:disabled):not([aria-disabled=true]):hover { transform: none; }
+  }
+}

@@ -1,0 +1,7 @@
+@layer components {
+  .eq-container { width: min(var(--eq-container-max), calc(100% - 2 * var(--eq-container-gutter))); margin-inline: auto; }
+  @media (max-width: 900px) { .eq-container { --eq-container-gutter: 20px; } }
+  @media (max-width: 600px) { .eq-container { --eq-container-gutter: 14px; } }
+  .eq-stack { display: flex; flex-direction: column; gap: var(--eq-space-4); }
+  .eq-row { display: flex; align-items: center; flex-wrap: wrap; gap: var(--eq-space-3); }
+}

@@ -42,8 +42,8 @@
 .scramble-eyebrow {
   margin: 0 0 4px;
   color: #a77c4e;
-  font-size: 11px;
-  font-weight: 900;
+  font-size: var(--eq-text-caption);
+  font-weight: var(--eq-font-weight-medium);
   letter-spacing: 2px;
 }
 
@@ -51,15 +51,15 @@
   margin: 0;
   color: #49664d;
   font-size: clamp(26px, 4vw, 38px);
-  font-weight: 900;
+  font-weight: var(--eq-font-weight-heading);
   letter-spacing: -1px;
 }
 
 .scramble-subtitle {
   margin: 4px 0 0;
   color: #8a8b73;
-  font-size: 14px;
-  font-weight: 700;
+  font-size: var(--eq-text-sm);
+  font-weight: var(--eq-font-weight-regular);
 }
 
 .scramble-restart {
@@ -68,7 +68,7 @@
   border-radius: 15px;
   background: white;
   color: #58745b;
-  font-weight: 900;
+  font-weight: var(--eq-font-weight-medium);
   cursor: pointer;
   transition: .2s ease;
 }
@@ -96,22 +96,22 @@
 }
 
 .stat-card > span {
-  font-size: 27px;
+  font-size: var(--eq-text-heading-md);
 }
 
 .stat-card small {
   display: block;
   color: #8a8b73;
-  font-size: 12px;
-  font-weight: 700;
+  font-size: var(--eq-text-xs);
+  font-weight: var(--eq-font-weight-regular);
 }
 
 .stat-card strong {
   display: block;
   margin-top: 2px;
   color: #49664d;
-  font-size: 21px;
-  font-weight: 900;
+  font-size: var(--eq-text-subheading);
+  font-weight: var(--eq-font-weight-semibold);
 }
 
 .scramble-progress {
@@ -124,8 +124,8 @@
   gap: 10px;
   margin-bottom: 9px;
   color: #58745b;
-  font-size: 13px;
-  font-weight: 800;
+  font-size: var(--eq-text-label);
+  font-weight: var(--eq-font-weight-medium);
 }
 
 .progress-track {
@@ -163,14 +163,14 @@
   border-radius: 30px;
   background: #e4edde;
   color: #557a59;
-  font-size: 12px;
-  font-weight: 900;
+  font-size: var(--eq-text-xs);
+  font-weight: var(--eq-font-weight-medium);
 }
 
 .question-number {
   color: #a77c4e;
-  font-size: 13px;
-  font-weight: 800;
+  font-size: var(--eq-text-label);
+  font-weight: var(--eq-font-weight-medium);
 }
 
 .game-instruction {
@@ -189,21 +189,21 @@
   flex-shrink: 0;
   border-radius: 18px;
   background: #f8edcf;
-  font-size: 30px;
+  font-size: var(--eq-text-3xl);
 }
 
 .game-instruction h2 {
   margin: 0;
   color: #49664d;
   font-size: clamp(21px, 3vw, 28px);
-  font-weight: 900;
+  font-weight: var(--eq-font-weight-heading);
 }
 
 .game-instruction p {
   margin: 5px 0 0;
   color: #8a8b73;
-  font-size: 14px;
-  font-weight: 600;
+  font-size: var(--eq-text-sm);
+  font-weight: var(--eq-font-weight-regular);
 }
 
 .answer-area {
@@ -217,8 +217,8 @@
 .area-label {
   margin: 0 0 15px;
   color: #8a9b79;
-  font-size: 11px;
-  font-weight: 900;
+  font-size: var(--eq-text-caption);
+  font-weight: var(--eq-font-weight-medium);
   letter-spacing: 1.5px;
 }
 
@@ -233,8 +233,8 @@
 
 .answer-placeholder {
   color: #a3a995;
-  font-size: 14px;
-  font-weight: 600;
+  font-size: var(--eq-text-sm);
+  font-weight: var(--eq-font-weight-regular);
 }
 
 .word-tile {
@@ -244,8 +244,8 @@
   border-radius: 13px;
   background: #fff;
   color: #49664d;
-  font-size: 16px;
-  font-weight: 900;
+  font-size: var(--eq-text-base);
+  font-weight: var(--eq-font-weight-medium);
   box-shadow: 0 3px 7px rgba(87, 100, 70, .07);
   cursor: grab;
   transition: transform .18s ease, box-shadow .18s ease;
@@ -272,7 +272,7 @@
   top: 1px;
   right: 7px;
   color: #9a8064;
-  font-size: 15px;
+  font-size: var(--eq-text-ui);
 }
 
 .word-bank {
@@ -290,14 +290,14 @@
 
 .word-bank-heading strong {
   color: #49664d;
-  font-size: 15px;
-  font-weight: 900;
+  font-size: var(--eq-text-ui);
+  font-weight: var(--eq-font-weight-medium);
 }
 
 .word-bank-heading span {
   color: #999780;
-  font-size: 12px;
-  font-weight: 600;
+  font-size: var(--eq-text-xs);
+  font-weight: var(--eq-font-weight-regular);
 }
 
 .game-actions {
@@ -316,8 +316,8 @@
   padding: 12px 22px;
   border: 0;
   border-radius: 14px;
-  font-size: 14px;
-  font-weight: 900;
+  font-size: var(--eq-text-sm);
+  font-weight: var(--eq-font-weight-medium);
   cursor: pointer;
   transition: .2s ease;
 }
@@ -353,8 +353,8 @@
   margin-top: 18px;
   padding: 14px 16px;
   border-radius: 14px;
-  font-size: 14px;
-  font-weight: 700;
+  font-size: var(--eq-text-sm);
+  font-weight: var(--eq-font-weight-medium);
   line-height: 1.5;
 }
 
@@ -398,8 +398,8 @@
   gap: 10px;
   margin-top: 22px;
   color: #92927b;
-  font-size: 12px;
-  font-weight: 700;
+  font-size: var(--eq-text-xs);
+  font-weight: var(--eq-font-weight-regular);
 }
 
 .completion-overlay {
@@ -432,14 +432,14 @@
 .completion-popup h2 {
   margin: 15px 0 8px;
   color: #49664d;
-  font-size: 30px;
-  font-weight: 900;
+  font-size: var(--eq-text-3xl);
+  font-weight: var(--eq-font-weight-heading);
 }
 
 .completion-popup > p {
   color: #8a8b73;
-  font-size: 14px;
-  font-weight: 700;
+  font-size: var(--eq-text-sm);
+  font-weight: var(--eq-font-weight-regular);
   line-height: 1.6;
 }
 
@@ -452,11 +452,11 @@
   border-radius: 17px;
   background: #f4f1e8;
   color: #58745b;
-  font-weight: 900;
+  font-weight: var(--eq-font-weight-bold);
 }
 
 .final-score strong {
-  font-size: 27px;
+  font-size: var(--eq-text-heading-md);
 }
 
 .mistake-summary {
@@ -482,7 +482,7 @@
   .scramble-logo {
     width: 50px;
     height: 50px;
-    font-size: 27px;
+    font-size: var(--eq-text-heading-md);
   }
 
   .scramble-header {
@@ -505,11 +505,11 @@
   }
 
   .stat-card > span {
-    font-size: 22px;
+    font-size: var(--eq-text-heading-sm);
   }
 
   .stat-card strong {
-    font-size: 18px;
+    font-size: var(--eq-text-lg);
   }
 
   .scramble-game-card {
@@ -523,7 +523,7 @@
 
   .word-tile {
     padding: 11px 13px;
-    font-size: 14px;
+    font-size: var(--eq-text-sm);
   }
 
   .game-actions {

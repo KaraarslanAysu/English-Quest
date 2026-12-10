@@ -1,0 +1,17 @@
+/* Opt-in controls; semantic states do not change game mechanics. */
+@layer components {
+  .eq-btn { display: inline-flex; align-items: center; justify-content: center; gap: 9px; min-height: var(--eq-control-height); padding: 12px 20px; border: 1px solid transparent; border-radius: var(--eq-radius-md); font-family: inherit; font-size: var(--eq-text-sm); font-weight: var(--eq-font-weight-semibold); line-height: 1.3; white-space: nowrap; text-decoration: none; transition: background var(--eq-duration-fast), transform var(--eq-duration-fast); cursor: pointer; }
+  .eq-btn svg { width: 19px; height: 19px; flex-shrink: 0; }
+  .eq-btn--primary { background: var(--eq-color-brand); color: white; box-shadow: var(--eq-shadow-button); }
+  .eq-btn--primary:not(:disabled):hover { background: var(--eq-color-brand-dark); }
+  .eq-btn--secondary { background: var(--eq-color-gold); color: var(--eq-color-ink); }
+  .eq-btn--secondary:not(:disabled):hover { background: var(--eq-color-gold-hover); }
+  .eq-btn--outline { background: var(--eq-color-surface); border-color: var(--eq-color-control-line); color: var(--eq-color-brand-dark); }
+  .eq-btn--outline:not(:disabled):hover { background: var(--eq-color-lavender); }
+  .eq-btn--sm { min-height: 36px; padding: 8px 12px; font-size: var(--eq-text-xs); }
+  .eq-btn--block { width: 100%; }
+  .eq-btn:disabled, .eq-btn[aria-disabled=true] { opacity: .5; cursor: not-allowed; }
+  .eq-feedback--correct { color: var(--eq-color-success); background: var(--eq-color-success-bg); }
+  .eq-feedback--incorrect { color: var(--eq-color-error); background: var(--eq-color-error-bg); }
+  .eq-feedback--unavailable { color: var(--eq-color-disabled); background: var(--eq-color-disabled-bg); }
+}

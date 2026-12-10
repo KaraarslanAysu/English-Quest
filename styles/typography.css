@@ -1,0 +1,8 @@
+/* Opt-in typography: local game titles and art remain independent. */
+@layer components {
+  .eq-heading { margin: 0; font-size: clamp(1.6875rem, 2.7vw, 2.4375rem); line-height: 1.16; letter-spacing: -.04em; font-weight: var(--eq-font-weight-heading); }
+  .eq-subheading { margin: 0; font-size: var(--eq-text-xl); line-height: 1.25; letter-spacing: -.025em; font-weight: var(--eq-font-weight-semibold); }
+  .eq-copy { color: var(--eq-color-muted); font-size: var(--eq-text-sm); line-height: 1.55; font-weight: var(--eq-font-weight-regular); }
+  .eq-caption { color: var(--eq-color-muted); font-size: var(--eq-text-xs); line-height: 1.45; font-weight: var(--eq-font-weight-regular); }
+  .eq-eyebrow { color: var(--eq-color-brand-dark); font-size: var(--eq-text-caption); font-weight: var(--eq-font-weight-semibold); letter-spacing: .13em; line-height: 1.5; }
+}

@@ -18,8 +18,8 @@
 .game-eyebrow {
   margin: 0 0 6px;
   color: #9a805b;
-  font-size: 12px;
-  font-weight: 800;
+  font-size: var(--eq-text-xs);
+  font-weight: var(--eq-font-weight-semibold);
   letter-spacing: 0.12em;
 }
 
@@ -40,7 +40,7 @@
   padding: 12px 20px;
   background: #d99172;
   color: white;
-  font-weight: 700;
+  font-weight: var(--eq-font-weight-semibold);
   cursor: pointer;
 }
 
@@ -89,11 +89,11 @@
 
 .stat-label {
   color: #81776a;
-  font-size: 14px;
+  font-size: var(--eq-text-sm);
 }
 
 .stat-item strong {
-  font-size: 20px;
+  font-size: var(--eq-text-xl);
 }
 
 /* Main two-column layout */
@@ -114,7 +114,7 @@
 .palette-section h2,
 .house-section h2 {
   margin: 0;
-  font-size: 21px;
+  font-size: var(--eq-text-subheading);
 }
 
 /* Item panel */
@@ -169,7 +169,7 @@
 }
 
 .palette-item span {
-  font-size: 12px;
+  font-size: var(--eq-text-xs);
   text-align: center;
 }
 
@@ -219,7 +219,7 @@
 .house-artwork .room-label-text {
   font-family: Arial, sans-serif;
   font-size: 22px;
-  font-weight: 800;
+  font-weight: var(--eq-font-weight-art);
   fill: #26201c;
 }
 
@@ -412,8 +412,8 @@
   border-bottom: 1px solid #E8DECB;
   background: rgb(255 255 255 / 70%);
   color: #A77C4E;
-  font-size: 12px;
-  font-weight: 900;
+  font-size: var(--eq-text-xs);
+  font-weight: var(--eq-font-weight-heading);
   letter-spacing: 0.12em;
   text-transform: uppercase;
 }
@@ -481,8 +481,8 @@
   width: 100%;
   overflow: hidden;
   color: #58745B;
-  font-size: 11px;
-  font-weight: 800;
+  font-size: var(--eq-text-caption);
+  font-weight: var(--eq-font-weight-medium);
   text-align: center;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -522,7 +522,7 @@
   }
 
   .palette-item-name {
-    font-size: 10px;
+    font-size: var(--eq-text-2xs);
   }
 }
 

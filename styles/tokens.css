@@ -1,0 +1,120 @@
+/* Shared EnglishQuest design tokens. Change common values here, not in each page. */
+:root {
+  /* Fonts are loaded once in app/layout.tsx through next/font. */
+  --eq-font-sans: var(--font-geist-sans, Arial), Helvetica, sans-serif;
+  --eq-font-mono: var(--font-geist-mono, monospace), monospace;
+
+  /* Shared typography (rem respects the browser's preferred text size). */
+  --eq-text-2xs: 0.625rem; /* 10px at the default root size */
+  --eq-text-caption: 0.6875rem; /* 11px at the default root size */
+  --eq-text-xs: 0.75rem; /* 12px at the default root size */
+  --eq-text-label: 0.8125rem; /* 13px at the default root size */
+  --eq-text-sm: 0.875rem; /* 14px at the default root size */
+  --eq-text-ui: 0.9375rem; /* 15px at the default root size */
+  --eq-text-base: 1rem; /* 16px at the default root size */
+  --eq-text-lead: 1.0625rem; /* 17px at the default root size */
+  --eq-text-lg: 1.125rem; /* 18px at the default root size */
+  --eq-text-xl: 1.25rem; /* 20px at the default root size */
+  --eq-text-subheading: 1.3125rem; /* 21px at the default root size */
+  --eq-text-heading-sm: 1.375rem; /* 22px at the default root size */
+  --eq-text-2xl: 1.5rem; /* 24px at the default root size */
+  --eq-text-heading-md: 1.6875rem; /* 27px at the default root size */
+  --eq-text-3xl: 1.875rem; /* 30px at the default root size */
+  --eq-text-4xl: 2.25rem; /* 36px at the default root size */
+  --eq-text-5xl: 3rem; /* 48px at the default root size */
+  --eq-text-6xl: 3.75rem; /* 60px at the default root size */
+  --eq-text-7xl: 4.5rem; /* 72px at the default root size */
+  --eq-text-8xl: 6rem; /* 96px at the default root size */
+  --eq-text-9xl: 8rem; /* 128px at the default root size */
+
+  /* Shared semantic dimensions and interaction states. */
+  --eq-space-1: .25rem;
+  --eq-space-2: .5rem;
+  --eq-space-3: .75rem;
+  --eq-space-4: 1rem;
+  --eq-space-5: 1.25rem;
+  --eq-space-6: 1.5rem;
+  --eq-space-8: 2rem;
+  --eq-space-10: 2.5rem;
+  --eq-radius-sm: .5rem;
+  --eq-radius-md: .75rem;
+  --eq-radius-lg: 1.0625rem;
+  --eq-radius-xl: 1.25rem;
+  --eq-radius-pill: 999px;
+  --eq-container-max: 1320px;
+  --eq-container-gutter: 32px;
+  --eq-control-height: 46px;
+  --eq-control-height-sm: 41px;
+  --eq-shadow-card: 0 3px 10px #34264508;
+  --eq-shadow-raised: 0 9px 20px #34264515;
+  --eq-shadow-button: 0 4px 10px #60447917;
+  --eq-duration-fast: 180ms;
+  --eq-duration-normal: 200ms;
+  /* Shared UI weights. Decorative lettering may explicitly opt out. */
+  --eq-font-weight-regular: 400;
+  --eq-font-weight-medium: 500;
+  --eq-font-weight-semibold: 600;
+  --eq-font-weight-bold: 700;
+  --eq-font-weight-heading: 600;
+  --eq-font-weight-art: 800;
+  --eq-font-weight-art-heavy: 900;
+  --eq-color-surface: #fff;
+  --eq-color-control-line: #e1d8e9;
+  --eq-color-gold-hover: #ffe3a3;
+  --eq-color-success: #397346;
+  --eq-color-success-bg: #e1efdf;
+  --eq-color-error: #ae4658;
+  --eq-color-error-bg: #f9e1e5;
+  --eq-color-disabled: #746a7a;
+  --eq-color-disabled-bg: #f3eff4;
+
+  /* Default page colours (existing light/dark behaviour preserved). */
+  --background: #ffffff;
+  --foreground: #171717;
+
+  /* EnglishQuest brand palette. Games may keep their own visual themes. */
+  --eq-color-ink: #302047;
+  --eq-color-muted: #615a70;
+  --eq-color-brand: #8059b4;
+  --eq-color-brand-dark: #69439a;
+  --eq-color-line: #e9e2ed;
+  --eq-color-paper: #fdfbf9;
+  --eq-color-lavender: #f0e9f8;
+  --eq-color-gold: #ffedc5;
+  --eq-color-gold-ink: #795018;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --background: #0a0a0a;
+    --foreground: #ededed;
+  }
+}
+
+/* Tailwind v4: existing utilities use these same tokens. */
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --font-sans: var(--eq-font-sans);
+  --font-mono: var(--eq-font-mono);
+  --font-weight-normal: var(--eq-font-weight-regular);
+  --font-weight-medium: var(--eq-font-weight-medium);
+  --font-weight-semibold: var(--eq-font-weight-semibold);
+  --font-weight-bold: var(--eq-font-weight-semibold);
+  /* Legacy heavy utilities use the UI heading weight. Explicit artwork can opt out. */
+  --font-weight-extrabold: var(--eq-font-weight-heading);
+  --font-weight-black: var(--eq-font-weight-heading);
+  --text-xs: var(--eq-text-xs);
+  --text-sm: var(--eq-text-sm);
+  --text-base: var(--eq-text-base);
+  --text-lg: var(--eq-text-lg);
+  --text-xl: var(--eq-text-xl);
+  --text-2xl: var(--eq-text-2xl);
+  --text-3xl: var(--eq-text-3xl);
+  --text-4xl: var(--eq-text-4xl);
+  --text-5xl: var(--eq-text-5xl);
+  --text-6xl: var(--eq-text-6xl);
+  --text-7xl: var(--eq-text-7xl);
+  --text-8xl: var(--eq-text-8xl);
+  --text-9xl: var(--eq-text-9xl);
+}

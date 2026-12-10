@@ -1,0 +1,9 @@
+@layer components {
+  .eq-field { display: flex; flex-direction: column; gap: 5px; min-width: 0; color: var(--eq-color-ink); font-size: var(--eq-text-xs); font-weight: var(--eq-font-weight-semibold); }
+  .eq-control { width: 100%; min-height: var(--eq-control-height-sm); border: 1px solid var(--eq-color-control-line); border-radius: 10px; background: var(--eq-color-surface); color: var(--eq-color-ink); padding: 8px 12px; font-family: inherit; font-size: var(--eq-text-label); font-weight: var(--eq-font-weight-regular); }
+  select.eq-control { cursor: pointer; }
+  .eq-chip { display: inline-flex; align-items: center; gap: 7px; border: 1px solid var(--eq-color-control-line); background: var(--eq-color-surface); border-radius: var(--eq-radius-pill); padding: 8px 13px; min-height: 40px; color: var(--eq-color-ink); font-size: var(--eq-text-label); font-weight: var(--eq-font-weight-medium); transition: background var(--eq-duration-fast), border-color var(--eq-duration-fast); cursor: pointer; }
+  .eq-chip:hover { background: var(--eq-color-lavender); border-color: #c7b5dd; }
+  .eq-chip[aria-pressed=true] { background: var(--eq-color-brand); color: white; border-color: var(--eq-color-brand); }
+  :where(.eq-btn, .eq-control, .eq-chip, .eq-card--interactive):focus-visible { outline: 2px solid var(--eq-color-brand-dark); outline-offset: 3px; }
+}

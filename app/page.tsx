@@ -1,324 +1,112 @@
-
 import Link from "next/link";
+import Image from "next/image";
+import type { Metadata } from "next";
+import { connection } from "next/server";
 import { Suspense } from "react";
-import NumberBalloonsPreview from "@/components/NumberBalloonsPreview";
+import GameCatalog from "@/components/GameCatalog";
+import type { CatalogGame } from "@/lib/game-categories";
 import { supabase } from "@/lib/supabase";
+import "./englishquest-home.css";
 
-const learningActivities = [
-  {
-    title: "Alphabet",
-    description: "Discover English letters and their pronunciation.",
-    category: "A–Z",
-    icon: "🔤",
-    color: "bg-[#EEF2F9]",
-    href: "/learning/alphabet",
-  },
-  {
-    title: "Vocabulary",
-    description: "Learn useful English words through pictures.",
-    category: "NEW WORDS",
-    icon: "📚",
-    color: "bg-[#F6EFF6]",
-    href: "/learning/vocabulary",
-    comingSoon: true,
-  },
-  {
-    title: "Grammar",
-    description: "Build sentences and understand English grammar.",
-    category: "LANGUAGE BASICS",
-    icon: "✏️",
-    color: "bg-[#F1F4EE]",
-    href: "/learning/grammar",
-    comingSoon: true,
-  },
-  {
-    title: "Listening",
-    description: "Listen carefully and improve your understanding.",
-    category: "LISTENING",
-    icon: "🎧",
-    color: "bg-[#F8F1E9]",
-    href: "/learning/listening",
-    comingSoon: true,
-  },
-  {
-    title: "Reading",
-    description: "Explore short stories and English texts.",
-    category: "READING",
-    icon: "📖",
-    color: "bg-[#EEF2F7]",
-    href: "/learning/reading",
-    comingSoon: true,
-  },
+export const metadata: Metadata = {
+  title: { absolute: "EnglishQuest — Play. Practice. Improve." },
+  description: "Reinforce your English with interactive games and practice activities, at home or in the classroom.",
+};
+
+type IconName = "game" | "book" | "bars" | "users" | "star" | "target" | "arrow";
+function Icon({ name }: { name: IconName }) {
+  const paths: Record<IconName, React.ReactNode> = {
+    game: <><path d="M7 6h10c2.6 0 4 2.2 4.7 5.3l1 4.5c.6 2.9-1.6 4.2-3.5 2.4L16 15H8l-3.2 3.2C2.9 20 .7 18.7 1.3 15.8l1-4.5C3 8.2 4.4 6 7 6Z"/><path d="M7 9v5M4.5 11.5h5M16 10h.01M19 13h.01"/></>,
+    book: <><path d="M12 5c-3-2-6-2-9-1v15c3-1 6-1 9 1 3-2 6-2 9-1V4c-3-1-6-1-9 1Z"/><path d="M12 5v15"/></>,
+    bars: <><rect x="3" y="13" width="4" height="8" rx="1"/><rect x="10" y="8" width="4" height="13" rx="1"/><rect x="17" y="3" width="4" height="18" rx="1"/></>,
+    users: <><circle cx="9" cy="7" r="3"/><path d="M2 20v-2a7 7 0 0 1 14 0v2H2ZM16 4a3 3 0 0 1 0 6m2 3a6 6 0 0 1 4 6v1h-3"/></>,
+    star: <path d="m12 2 3 6.4 7 1-5 5 1.2 7L12 18l-6.2 3.4 1.2-7-5-5 7-1Z"/>,
+    target: <><circle cx="11" cy="13" r="9"/><circle cx="11" cy="13" r="5"/><path d="m11 13 9-9m-4 0h4v4"/></>,
+    arrow: <path d="M4 12h15m-6-6 6 6-6 6"/>,
+  };
+  return <svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round">{paths[name]}</svg>;
+}
+const features: { icon: IconName; title: string; text: string }[] = [
+  { icon: "game", title: "Play & Practise", text: "Reinforce English through games." },
+  { icon: "bars", title: "Build Skills", text: "Practise vocabulary, grammar and more." },
+  { icon: "star", title: "Stay Motivated", text: "Repeat and build confidence." },
+  { icon: "users", title: "For Everyone", text: "For individual learners and classrooms." },
 ];
 
-// Supabase'den oyunları getir
 async function GamesSection() {
+  await connection();
   const { data: games, error } = await supabase
     .from("games")
-    .select("*")
+    .select("id, slug, title, description, categories, topics, game_types, color, image_url, icon, href, coming_soon")
     .eq("is_active", true)
     .order("sort_order", { ascending: true });
-
-  if (error) {
-    console.error("Games fetch error:", error.message);
-  }
-
-  return (
-    <section
-      id="games"
-      className="mx-auto max-w-7xl scroll-mt-28 px-6 pb-24"
-    >
-      <div className="mb-10 flex flex-wrap items-end justify-between gap-4">
-        <div>
-          <p className="mb-3 text-xs font-bold tracking-[0.2em] text-[#9785BD]">
-            PLAY & HAVE FUN
-          </p>
-
-          <h2 className="text-3xl font-bold tracking-tight md:text-4xl">
-            Explore Games
-          </h2>
-
-          <p className="mt-3 text-[#85818E]">
-            Learn English through fun and interactive games.
-          </p>
-        </div>
-      </div>
-
-      <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
-        {(games ?? []).map((game) => {
-          const cardContent = (
-            <>
-              <div
-                className="flex items-center justify-center rounded-2xl"
-                style={{ backgroundColor: game.color }}
-              >
-                {/* Cover Image */}
-                
-                <div className="h-44 w-full overflow-hidden rounded-2xl">
-                {game.slug === "number-balloons" ? (
-                  <NumberBalloonsPreview />
-                ) : game.image_url ? (
-                  <img
-                    src={game.image_url}
-                    alt={`${game.title} cover`}
-                    className="h-full w-full object-cover"
-                  />
-                ) : (
-                  <div className="flex h-full w-full items-center justify-center">
-                    <span className="text-7xl">{game.icon}</span>
-                  </div>
-                )}
-              </div>
-                {/* End Cover Image */}
-              </div>
-              <div className="px-1 pb-2 pt-6">
-                <p className="text-[10px] font-bold tracking-[0.18em] text-[#9A88BE]">
-                  {game.category}
-                </p>
-
-                <h3 className="mt-3 text-xl font-bold">
-                  {game.title}
-                </h3>
-
-                <p className="mt-3 min-h-12 text-sm leading-6 text-[#85818E]">
-                  {game.description}
-                </p>
-
-                <div className="mt-5 flex items-center justify-between">
-                  <span className="text-sm font-semibold text-[#8875B2]">
-                    {game.coming_soon ? "Coming soon" : "Play now"}
-                  </span>
-
-                  <span className="text-lg text-[#8875B2] transition group-hover:translate-x-1">
-                    →
-                  </span>
-                </div>
-              </div>
-            </>
-          );
-
-          const cardClass =
-            "group overflow-hidden rounded-3xl border border-[#EBE8EF] bg-white p-5 shadow-sm transition duration-300 hover:-translate-y-2 hover:shadow-xl";
-
-          return game.coming_soon ? (
-            <div
-              key={game.id}
-              className={`${cardClass} cursor-default`}
-            >
-              {cardContent}
-            </div>
-          ) : (
-            <Link
-              key={game.id}
-              href={game.href}
-              className={cardClass}
-            >
-              {cardContent}
-            </Link>
-          );
-        })}
-      </div>
-
-      {games?.length === 0 && (
-        <p className="mt-6 text-center text-[#85818E]">
-          No games available yet.
-        </p>
-      )}
-    </section>
-  );
+  if (error) console.error("Games fetch error:", error.message);
+  return error ? (
+    <p role="alert" className="eqh-notice">Games could not be loaded. Please refresh the page to try again.</p>
+  ) : <GameCatalog games={(games ?? []) as CatalogGame[]} />;
 }
 
 export default function Home() {
   return (
-    <main className="min-h-screen bg-[#FAF9F6] text-[#25232D]">
-      {/* Navigation */}
-      <header className="sticky top-0 z-50 border-b border-[#EAE7EF] bg-[#FAF9F6]/90 backdrop-blur-xl">
-        <nav className="mx-auto flex max-w-7xl items-center justify-between px-6 py-5">
-          <Link href="/" className="text-2xl font-bold tracking-tight">
-            English<span className="text-[#8D7AB8]">Quest</span>
-          </Link>
-
-          <div className="flex items-center gap-6 text-sm font-medium text-[#686574]">
-            <Link href="/" className="transition hover:text-[#8D7AB8]">
-              Home
-            </Link>
-
-            <a href="#games" className="transition hover:text-[#8D7AB8]">
-              Games
-            </a>
-
-            <a href="#learning" className="transition hover:text-[#8D7AB8]">
-              Learning
-            </a>
+    <div className="eqh-home" id="top">
+      <header className="eqh-header">
+        <nav className={`eq-container eqh-nav`} aria-label="Main navigation">
+          <Link href="/" className="eqh-brand"><span className="eqh-brandIcon"><Icon name="book" /></span>English<span>Quest</span></Link>
+          <div className="eqh-navLinks">
+            <a href="#top" className="eqh-homeLink" aria-current="page">Home</a><a href="#games">Games</a><a href="#learning">Learning</a><a href="#classroom">For classrooms</a>
           </div>
+          <a href="#games" className={`eq-btn eq-btn--primary eq-lift eqh-navCta`}>Get started <Icon name="arrow" /></a>
         </nav>
       </header>
-
-      {/* Hero */}
-      <section className="relative overflow-hidden px-6 py-24 md:py-32">
-        <div className="pointer-events-none absolute -right-20 -top-20 h-80 w-80 rounded-full bg-[#DDD5F0]/50 blur-3xl" />
-
-        <div className="pointer-events-none absolute -bottom-24 -left-20 h-72 w-72 rounded-full bg-[#E4EAF6]/70 blur-3xl" />
-
-        <div className="relative mx-auto max-w-5xl text-center">
-          <span className="inline-flex rounded-full border border-[#DED7ED] bg-white/70 px-5 py-2 text-xs font-semibold tracking-[0.18em] text-[#8875B2]">
-            LEARN · PLAY · EXPLORE
-          </span>
-
-          <h1 className="mt-8 text-5xl font-bold leading-tight tracking-tight md:text-7xl">
-            Make English
-            <span className="block bg-linear-to-r from-[#9B89C4] to-[#7198BD] bg-clip-text text-transparent">
-              an adventure.
-            </span>
-          </h1>
-
-          <p className="mx-auto mt-7 max-w-2xl text-base leading-8 text-[#777482] md:text-lg">
-            Discover a new way to learn English through interactive games,
-            creative activities and exciting challenges.
-          </p>
-
-          <a
-            href="#games"
-            className="mt-10 inline-flex items-center gap-3 rounded-full bg-[#8978B4] px-8 py-4 text-sm font-semibold text-white shadow-lg shadow-[#8978B4]/20 transition hover:-translate-y-1 hover:bg-[#7968A5]"
-          >
-            Explore activities
-            <span>→</span>
-          </a>
-        </div>
-      </section>
-
-      {/* Games */}
-      <Suspense
-        fallback={
-          <section
-            id="games"
-            className="mx-auto max-w-7xl px-6 pb-24"
-          >
-            <p className="text-[#85818E]">Loading games...</p>
-          </section>
-        }
-      >
-        <GamesSection />
-      </Suspense>
-
-      {/* Learning */}
-      <section
-        id="learning"
-        className="scroll-mt-28 border-y border-[#EEEAF2] bg-[#F3F0F8] px-6 py-24"
-      >
-        <div className="mx-auto max-w-7xl">
-          <div className="mb-10">
-            <p className="mb-3 text-xs font-bold tracking-[0.2em] text-[#9785BD]">
-              LEARN SOMETHING NEW
-            </p>
-
-            <h2 className="text-3xl font-bold tracking-tight md:text-4xl">
-              Explore Learning
-            </h2>
-
-            <p className="mt-3 text-[#85818E]">
-              Discover English step by step with interactive activities.
-            </p>
+      <main>
+        <section className="eqh-heroSection" aria-labelledby="hero-title">
+          <div className={`eq-container eqh-hero`}>
+            <div className="eqh-heroCopy">
+              <p className="eq-eyebrow eqh-eyebrow">PLAY · PRACTISE · REINFORCE</p>
+              <h1 id="hero-title">Make English practice <span>feel like <em>play.</em></span></h1>
+              <p className="eqh-heroText">Reinforce what you know through interactive English games and focused practice — at home or in the classroom.</p>
+              <div className="eqh-actions">
+                <a href="#games" className="eq-btn eq-btn--primary eq-lift"><Icon name="game"/> Explore Games</a>
+                <a href="#learning" className="eq-btn eq-btn--secondary eq-lift"><Icon name="book"/> Start Learning</a>
+              </div>
+            </div>
+            <div className="eqh-heroArt">
+              <Image src="/englishquest/hero-learner.webp" alt="" width={474} height={315} priority unoptimized />
+            </div>
           </div>
-
-          <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-            {learningActivities.map((activity) => (
-              <Link
-                key={activity.title}
-                href={activity.href}
-                className={`group rounded-3xl border border-white bg-white p-5 shadow-sm transition duration-300 hover:-translate-y-2 hover:shadow-xl ${
-                  activity.comingSoon ? "cursor-default" : ""
-                }`}
-              >
-                <div
-                  className={`flex h-36 items-center justify-center rounded-2xl ${activity.color}`}
-                >
-                  <span className="text-6xl transition duration-300 group-hover:scale-110">
-                    {activity.icon}
-                  </span>
-                </div>
-
-                <div className="pt-6">
-                  <p className="text-[10px] font-bold tracking-[0.18em] text-[#9A88BE]">
-                    {activity.category}
-                  </p>
-
-                  <h3 className="mt-3 text-xl font-bold">
-                    {activity.title}
-                  </h3>
-
-                  <p className="mt-3 min-h-12 text-sm leading-6 text-[#85818E]">
-                    {activity.description}
-                  </p>
-
-                  <div className="mt-5 flex items-center justify-between">
-                    <span className="text-sm font-semibold text-[#8875B2]">
-                      {activity.comingSoon ? "Coming soon" : "Explore"}
-                    </span>
-
-                    <span className="text-lg text-[#8875B2] transition group-hover:translate-x-1">
-                      →
-                    </span>
-                  </div>
-                </div>
+        </section>
+        <div className={`eq-container eqh-featureStrip`}>
+          {features.map((feature, i) => <div key={feature.title} className="eqh-feature"><span className={`eqh-featureIcon ${i % 2 ? "eqh-goldIcon" : ""}`}><Icon name={feature.icon}/></span><div><strong>{feature.title}</strong><p>{feature.text}</p></div></div>)}
+        </div>
+        <section id="games" className={`eq-container eqh-section`} aria-labelledby="games-title">
+          <div className="eqh-sectionHeading">
+            <h2 className="eq-heading" id="games-title">Explore Games</h2><p>Find your next challenge and strengthen your English through play.</p>
+          </div>
+          <Suspense fallback={<div className="eqh-notice" role="status">Loading games…</div>}><GamesSection /></Suspense>
+        </section>
+        <section id="learning" className="eqh-practiceSection" aria-labelledby="practice-title">
+          <div className="eq-container">
+            <div className="eqh-sectionHeading"><h2 className="eq-heading" id="practice-title">Learning &amp; Practice</h2><p>Build a stronger English foundation with focused activities.</p></div>
+            <div className="eqh-practiceGrid">
+              <Link href="/learning/alphabet" className={`eq-card eqh-practiceCard eq-card--interactive eq-lift eqh-alphabetCard`}>
+                <div className="eqh-alphabetArt" aria-hidden="true"><span>A</span><span>B</span><span>C</span></div>
+                <div><h3 className="eq-subheading">Alphabet</h3><p>Learn letters and sounds from A to Z, then put them into practice.</p><span className="eqh-inlineLink">Start practice <Icon name="arrow"/></span></div>
               </Link>
-            ))}
+              <article className="eq-card eqh-practiceCard"><span className="eqh-practiceIcon"><Icon name="book"/></span><h3 className="eq-subheading">Topic Practice</h3><p>Reinforce vocabulary and expressions by topic.</p><span className="eqh-soon">Vocabulary · Coming soon</span></article>
+              <article className="eq-card eqh-practiceCard"><span className="eqh-practiceIcon"><Icon name="target"/></span><h3 className="eq-subheading">Skill Practice</h3><p>Grammar, listening and reading practice.</p><span className="eqh-soon">Coming soon</span></article>
+            </div>
           </div>
-        </div>
-      </section>
-
-      {/* Footer */}
-      <footer className="px-6 py-10">
-        <div className="mx-auto flex max-w-7xl flex-col items-center justify-between gap-4 text-center sm:flex-row sm:text-left">
-          <Link href="/" className="text-xl font-bold">
-            English<span className="text-[#8D7AB8]">Quest</span>
-          </Link>
-
-          <p className="text-sm text-[#96929E]">
-            © 2026 English Quest. Learn through adventure.
-          </p>
-        </div>
-      </footer>
-    </main>
+        </section>
+        <section id="classroom" className={`eq-container eqh-section`} aria-labelledby="audience-title">
+          <div className="eqh-sectionHeading"><h2 className="eq-heading" id="audience-title">Use EnglishQuest</h2><p>A flexible and engaging space for learners and educators.</p></div>
+          <div className="eqh-audienceGrid">
+            <article className="eq-card eqh-audienceCard"><Image src="/englishquest/solo-learner.webp" alt="" width={190} height={143} unoptimized/><div><h3 className="eq-subheading">For Individual Learners</h3><p>Practise, play and improve your English at your own pace.</p><a href="#games" className="eq-btn eq-btn--secondary eq-lift">Find a game <Icon name="arrow"/></a></div></article>
+            <article className="eq-card eqh-audienceCard"><Image src="/englishquest/teacher.webp" alt="" width={177} height={143} unoptimized/><div><h3 className="eq-subheading">For Teachers</h3><p>Bring play into the classroom with warm-ups and English revision activities.</p><a href="#games" className="eq-btn eq-btn--secondary eq-lift">Explore classroom games <Icon name="arrow"/></a></div></article>
+          </div>
+          <div className="eqh-finalCta"><div><h2 className="eq-heading">Start your English quest today!</h2><p>Pick a game and make English practice part of your day.</p><a href="#games" className="eq-btn eq-btn--primary eq-lift">Start playing <Icon name="arrow"/></a></div><Image src="/englishquest/quest-path.webp" alt="" width={352} height={158} unoptimized/></div>
+        </section>
+      </main>
+      <footer className="eqh-footer"><div className={`eq-container eqh-footerInner`}><Link href="/" className="eqh-brand"><span className="eqh-brandIcon"><Icon name="book"/></span>English<span>Quest</span></Link><p>Play. Practise. Improve.</p><span>© 2026 EnglishQuest</span></div></footer>
+    </div>
   );
 }
