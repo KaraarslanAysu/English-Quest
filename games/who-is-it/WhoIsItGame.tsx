@@ -3,80 +3,170 @@
 
 import { useEffect, useState } from "react";
 import {
-  characters,
+  fetchWhoIsItCharacters,
   getAnswer,
   questions,
   type Character,
   type Question,
 } from "@/lib/who-is-it";
+
 import "./who-is-it.css";
 
-function CharacterAvatar({ character }: { character: Character }) {
-  const hair = {
-    red: "#c95735",
-    brown: "#6b3d27",
-    blond: "#e7b64d",
-    black: "#29232a",
-  }[character.hairColor];
+type HistoryItem = {
+  question: string;
+  answer: boolean;
+};
 
-  return (
-    <svg viewBox="0 0 100 100" className="who-avatar" aria-hidden="true">
-      <circle cx="50" cy="50" r="48" fill="#f3e8ff" />
-      <path d="M18 88 Q12 45 27 24 Q50 2 73 24 Q88 45 82 88" fill={hair} />
-      <ellipse cx="50" cy="52" rx="29" ry="34" fill={character.skinColor} />
-      <path d="M21 43 Q22 12 50 16 Q78 12 79 43 L70 32 Q50 23 30 34 Z" fill={hair} />
-      <circle cx="39" cy="49" r="4" fill="#302b35" />
-      <circle cx="61" cy="49" r="4" fill="#302b35" />
-      <path d="M40 66 Q50 74 60 66" fill="none" stroke="#9c4b4b" strokeWidth="3" strokeLinecap="round" />
-      {character.wearsGlasses && (
-        <g fill="none" stroke="#34445d" strokeWidth="3">
-          <circle cx="39" cy="49" r="10" />
-          <circle cx="61" cy="49" r="10" />
-          <path d="M49 49 H51" />
-        </g>
-      )}
-      {character.wearsHat && (
-        <g fill="#4d79c7">
-          <path d="M23 31 Q50 4 77 31 L74 38 H26 Z" />
-          <ellipse cx="50" cy="38" rx="35" ry="6" />
-        </g>
-      )}
-      <path d="M20 100 Q22 82 50 82 Q78 82 80 100" fill="#6c8ed4" />
-    </svg>
-  );
+type QuestionCategory =
+  | "Hair"
+  | "Eyes"
+  | "Accessories"
+  | "Facial Features"
+  | "Appearance"
+  | "Gender";
+
+function getQuestionCategory(text: string): QuestionCategory {
+  const value = text.toLowerCase();
+
+  if (/glasses|hat|cap|accessor/.test(value)) return "Accessories";
+  if (/beard|mustache|moustache|facial hair/.test(value)) return "Facial Features";
+  if (/eye/.test(value)) return "Eyes";
+  if (/hair|bald|blonde|brunette|curly|wavy|straight/.test(value)) return "Hair";
+  if (/male|female|man|woman|gender/.test(value)) return "Gender";
+  if (/skin|complexion/.test(value)) return "Appearance";
+
+  return "Appearance";
 }
 
 export default function WhoIsItGame() {
-  const [secret, setSecret] = useState<Character>(characters[0]);
+  const [characters, setCharacters] = useState<Character[]>([]);
+  const [secret, setSecret] = useState<Character | null>(null);
+
   const [gameReady, setGameReady] = useState(false);
+  const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState("");
 
   const [eliminated, setEliminated] = useState<string[]>([]);
-  const [selectedQuestion, setSelectedQuestion] = useState<Question>(questions[0]);
+
+  const [selectedQuestion, setSelectedQuestion] =
+    useState<Question>(questions[0]);
+
+    const [selectedCategory, setSelectedCategory] =
+  useState<QuestionCategory>(
+    getQuestionCategory(questions[0].text)
+  );
   const [answer, setAnswer] = useState<boolean | null>(null);
   const [questionCount, setQuestionCount] = useState(0);
 
+  const [history, setHistory] = useState<HistoryItem[]>([]);
+
   const [markingMode, setMarkingMode] = useState(false);
   const [guessMode, setGuessMode] = useState(false);
+
   const [selectedGuess, setSelectedGuess] = useState<string | null>(null);
 
   const [message, setMessage] = useState("");
   const [gameWon, setGameWon] = useState(false);
+  const [guessResult, setGuessResult] = useState<{
+  correct: boolean;
+  message: string;
+} | null>(null);
+  // Normalize IDs to prevent string/number comparison issues
+  const getCharacterId = (id: string | number) => String(id);
+
+  // =========================================
+  // LOAD CHARACTERS
+  // =========================================
 
   useEffect(() => {
-    const randomCharacter =
-      characters[Math.floor(Math.random() * characters.length)];
+    let isMounted = true;
 
-    setSecret(randomCharacter);
-    setGameReady(true);
+    async function loadCharacters() {
+      try {
+        setLoading(true);
+        setLoadError("");
+
+        const loadedCharacters = await fetchWhoIsItCharacters();
+
+        if (!isMounted) return;
+
+        if (loadedCharacters.length < 2) {
+          throw new Error("At least two characters are required.");
+        }
+
+        setCharacters(loadedCharacters);
+
+        const randomIndex = Math.floor(
+          Math.random() * loadedCharacters.length
+        );
+
+        setSecret(loadedCharacters[randomIndex]);
+        setGameReady(true);
+      } catch (error) {
+        console.error("Character loading error:", error);
+
+        if (isMounted) {
+          setLoadError(
+            "Could not load characters. Please check your Supabase settings."
+          );
+        }
+      } finally {
+        if (isMounted) {
+          setLoading(false);
+        }
+      }
+    }
+
+    loadCharacters();
+
+    return () => {
+      isMounted = false;
+    };
   }, []);
 
-  const askQuestion = () => {
-    if (!gameReady || gameWon) return;
+  // =========================================
+  // GAME STATISTICS
+  // =========================================
 
-    setAnswer(getAnswer(secret, selectedQuestion));
+  const remainingCount = characters.filter(
+    (character) =>
+      !eliminated.includes(getCharacterId(character.id))
+  ).length;
+
+  // =========================================
+  // ASK QUESTION
+  // =========================================
+
+  const askQuestion = () => {
+    if (
+      !secret ||
+      !gameReady ||
+      gameWon ||
+      guessMode ||
+      markingMode
+    ) {
+      return;
+    }
+
+    const result = getAnswer(secret, selectedQuestion);
+
+    setAnswer(result);
     setQuestionCount((count) => count + 1);
+
+    setHistory((current) => [
+      ...current,
+      {
+        question: selectedQuestion.text,
+        answer: result,
+      },
+    ]);
+
     setMessage("");
   };
+
+  // =========================================
+  // ELIMINATE / RESTORE CHARACTER
+  // =========================================
 
   const toggleElimination = (id: string) => {
     if (gameWon || guessMode) return;
@@ -88,212 +178,660 @@ export default function WhoIsItGame() {
     );
   };
 
+  // =========================================
+  // START GUESS MODE
+  // =========================================
+
   const startGuess = () => {
     setGuessMode(true);
     setMarkingMode(false);
     setSelectedGuess(null);
-    setMessage("Choose the mystery character!");
+
+    setMessage(
+      "Select the character you think is the mystery character."
+    );
   };
 
-  const makeGuess = () => {
-    if (!selectedGuess) {
-      setMessage("Please select a character!");
-      return;
-    }
+  // =========================================
+  // CANCEL GUESS MODE
+  // =========================================
 
-    const guessedCharacter = characters.find(
-      (character) => character.id === selectedGuess
-    );
-
-    if (selectedGuess === secret.id) {
-      setMessage(`Correct! The character was ${secret.name}. You win!`);
-      setGameWon(true);
-    } else {
-      setMessage("Not quite! Try again.");
-      setGuessMode(false);
-      setSelectedGuess(null);
-    }
-
-    if (!guessedCharacter) {
-      setMessage("Character not found.");
-    }
-  };
-
-  const restart = () => {
-    const choices = characters.filter(
-      (character) => character.id !== secret.id
-    );
-
-    setSecret(choices[Math.floor(Math.random() * choices.length)]);
-    setEliminated([]);
-    setSelectedQuestion(questions[0]);
-    setAnswer(null);
-    setQuestionCount(0);
+  const cancelGuess = () => {
+    setGuessMode(false);
     setSelectedGuess(null);
     setMessage("");
+  };
+
+  // =========================================
+  // CONFIRM GUESS
+  // =========================================
+
+  const makeGuess = () => {
+  if (!secret || !selectedGuess) {
+    setMessage("Please select a character first!");
+    return;
+  }
+
+  if (eliminated.includes(selectedGuess)) {
+    setMessage("You cannot guess an eliminated character.");
+    return;
+  }
+
+  if (selectedGuess === getCharacterId(secret.id)) {
+    setGuessResult({
+      correct: true,
+      message: `Correct! The mystery character was ${secret.name}. You win!`,
+    });
+
+    setGameWon(true);
+    setGuessMode(false);
+    setMarkingMode(false);
+
+    return;
+  }
+
+  setGuessResult({
+    correct: false,
+    message: "Not quite! That's not the mystery character. Try again.",
+  });
+
+  setGuessMode(false);
+  setSelectedGuess(null);
+};
+
+  // =========================================
+  // START NEW GAME
+  // =========================================
+
+  const restart = () => {
+    if (characters.length < 2 || !secret) return;
+
+    const choices = characters.filter(
+      (character) =>
+        getCharacterId(character.id) !==
+        getCharacterId(secret.id)
+    );
+
+    const nextSecret =
+      choices[Math.floor(Math.random() * choices.length)];
+
+    setSecret(nextSecret);
+
+    setGameReady(true);
+
+    setEliminated([]);
+
+    setSelectedQuestion(questions[0]);
+    setSelectedCategory(getQuestionCategory(questions[0].text));
+
+    setAnswer(null);
+    setQuestionCount(0);
+    setHistory([]);
+
+    setSelectedGuess(null);
+
     setMarkingMode(false);
     setGuessMode(false);
+
+    setMessage("");
     setGameWon(false);
   };
 
+  // =========================================
+  // SELECT CHARACTER
+  // =========================================
+
+  const handleCharacterClick = (character: Character) => {
+    const characterId = getCharacterId(character.id);
+
+    const isEliminated = eliminated.includes(characterId);
+
+    if (gameWon) return;
+
+    if (guessMode) {
+      if (isEliminated) return;
+
+      setSelectedGuess(characterId);
+      setMessage("");
+
+      return;
+    }
+
+    if (markingMode) {
+      toggleElimination(characterId);
+    }
+  };
+
+  // =========================================
+  // SELECT QUESTION
+  // =========================================
+
+  const handleQuestionSelect = (question: Question) => {
+  setSelectedQuestion(question);
+  setSelectedCategory(getQuestionCategory(question.text));
+  setAnswer(null);
+  setMessage("");
+  };
+
+  // =========================================
+  // LOADING SCREEN
+  // =========================================
+
+  if (loading) {
+    return (
+      <main className="who-game">
+        <div className="who-loading">
+          Loading characters...
+        </div>
+      </main>
+    );
+  }
+
+  // =========================================
+  // ERROR SCREEN
+  // =========================================
+
+  if (loadError || !secret) {
+    return (
+      <main className="who-game">
+        <div className="who-loading">
+          {loadError || "No characters available."}
+        </div>
+      </main>
+    );
+  }
+
+  // =========================================
+  // MAIN GAME
+  // =========================================
+
   return (
     <main className="who-game">
+
+      {/* HEADER */}
+
       <header className="who-header">
-        <div>
-          <p className="who-eyebrow">ENGLISH QUEST</p>
-          <h1>Who Is It?</h1>
-          <p>Ask questions and find the mystery character!</p>
+
+        <div className="who-brand">
+
+          <div className="who-logo">
+            WHO
+            <br />
+            IS IT?
+          </div>
+
+          <div>
+            <h1>WHO IS IT?</h1>
+            <p>
+              Ask questions and find the mystery character!
+            </p>
+          </div>
+
+        </div>
+  <p className="who-remaining">
+              Remaining characters:{" "}
+              <strong>{remainingCount}</strong>
+            </p>
+        <div className="who-stats">
+
+          <div className="who-stat">
+            Questions: {questionCount}
+          </div>
+
+          <button type="button" onClick={restart}>
+            ↻ New Game
+          </button>
+
         </div>
 
-        <div className="who-stats">
-          <span>Questions: {questionCount}</span>
-          <button type="button" onClick={restart}>New Game</button>
-        </div>
       </header>
 
       <div className="who-layout">
-        <section className="who-board" aria-label="Character board">
-          {characters.map((character) => {
-            const isEliminated = eliminated.includes(character.id);
-            const isSelected = selectedGuess === character.id;
 
-            return (
-              <button
-                type="button"
-                key={character.id}
-                disabled={!gameReady || gameWon}
-                className={`who-character
-                  ${isEliminated ? "is-eliminated" : ""}
-                  ${isSelected ? "is-selected" : ""}
-                  ${guessMode ? "guess-mode" : ""}
-                `}
-                onClick={() => {
-                  if (guessMode) {
-                    setSelectedGuess(character.id);
-                    setMessage("");
-                  } else if (markingMode) {
-                    toggleElimination(character.id);
-                  }
-                }}
-                aria-pressed={isSelected}
-              >
-                <CharacterAvatar character={character} />
-                <span>{character.name}</span>
-                <small>
-                  {isEliminated
-                    ? "Eliminated"
-                    : isSelected
-                    ? "Selected"
-                    : guessMode
-                    ? "Choose character"
-                    : "Character"}
-                </small>
-              </button>
-            );
-          })}
-        </section>
+        {/* ================================= */}
+        {/* CHARACTER BOARD */}
+        {/* ================================= */}
 
-        <aside className="who-panel">
-          <section className="who-question-box">
-            <h2>Step 1: Ask a Question</h2>
+        <section className="">
+          {/* GAME CONTROLS */}
 
-            <p className="who-question-text">
-              {selectedQuestion.text}
-            </p>
+        <div className="who-controls-row">
 
-            <div className="who-answer">
-              <button
-                type="button"
-                onClick={askQuestion}
-                disabled={!gameReady || gameWon}
-              >
-                Ask Question
-              </button>
+          {/* PENCIL MODE */}
 
-              {answer !== null && (
-                <strong className={answer ? "answer-yes" : "answer-no"}>
-                  {answer ? "YES!" : "NO!"}
-                </strong>
-              )}
-            </div>
-          </section>
+          <section className="who-panel-box">
 
-          <section className="who-quick-questions">
-            <h2>Choose a Question</h2>
-
-            {questions.map((question) => (
-              <button
-                type="button"
-                key={question.id}
-                disabled={gameWon || guessMode}
-                className={
-                  selectedQuestion.id === question.id ? "is-active" : ""
-                }
-                onClick={() => {
-                  setSelectedQuestion(question);
-                  setAnswer(null);
-                  setMessage("");
-                }}
-              >
-                {question.text}
-              </button>
-            ))}
-          </section>
-
-          <section className="who-question-box">
-            <h2>Step 2: Cross Out Characters</h2>
+          {/*  <h2>ELIMINATE CHARACTERS</h2>*/}
 
             <button
               type="button"
-              className={`who-pencil-button ${markingMode ? "active" : ""}`}
+              className={`who-pencil-button ${
+                markingMode ? "active" : ""
+              }`}
               disabled={guessMode || gameWon}
-              onClick={() => setMarkingMode(!markingMode)}
+              onClick={() => {
+                setMarkingMode((current) => !current);
+                setMessage("");
+              }}
             >
-              ✏️ {markingMode ? "Finish Marking" : "Cross Out Characters"}
+
+              <span className="who-guess-icon">✏️</span> {" "}
+              {markingMode
+                ? "FINISH MARKING"
+                : "CROSS OUT CHARACTERS"}
+
             </button>
 
             <p className="who-help">
               {markingMode
-                ? "Click characters to cross them out. Click again to restore."
-                : "Turn on pencil mode to eliminate characters."}
+                ? "Click a character to eliminate or restore it."
+                : ""}
             </p>
+
           </section>
 
-          <section className="who-question-box">
-            <h2>Step 3: Make Your Guess</h2>
+          {/* GUESS MODE */}
+
+          <section className="who-panel-box">
+
+            {/* <h2 >MAKE YOUR GUESS</h2> */}
 
             {!guessMode ? (
+
               <button
                 type="button"
                 className="who-guess-button"
-                disabled={!gameReady || gameWon}
+                disabled={
+                  !gameReady ||
+                  gameWon ||
+                  markingMode
+                }
                 onClick={startGuess}
-              >
-                Make a Guess
+              > <span className="who-guess-icon">🎯</span> MAKE A GUESS
               </button>
+
             ) : (
+
               <>
+
                 <p className="who-help">
-                  Selected: {characters.find(c => c.id === selectedGuess)?.name || "None"}
+                  Selected:{" "}
+                  <strong>
+                    {characters.find(
+                      (character) =>
+                        getCharacterId(character.id) ===
+                        selectedGuess
+                    )?.name || "None"}
+                  </strong>
                 </p>
+
                 <button
                   type="button"
                   className="who-guess-button"
                   onClick={makeGuess}
+                  disabled={!selectedGuess}
                 >
-                  Confirm Guess
+                  CONFIRM GUESS
                 </button>
+
+                <button
+                  type="button"
+                  className="who-pencil-button"
+                  style={{ marginTop: 10 }}
+                  onClick={cancelGuess}
+                >
+                  CANCEL GUESS
+                </button>
+
               </>
+
             )}
+
+          </section>
+          </div>
+          <section className="who-board-section">
+          <div
+            className="who-board"
+            aria-label="Character board"
+          >
+
+            {characters.map((character) => {
+
+              const characterId = getCharacterId(character.id);
+
+              const isEliminated =
+                eliminated.includes(characterId);
+
+              const isSelected =
+                selectedGuess === characterId;
+
+              return (
+
+                <button
+                  type="button"
+                  key={characterId}
+                  disabled={
+                    !gameReady ||
+                    gameWon ||
+                    (guessMode && isEliminated) ||
+                    (!guessMode && !markingMode)
+                  }
+                  className={[
+                    "who-character",
+                    isEliminated ? "is-eliminated" : "",
+                    isSelected ? "is-selected" : "",
+                    guessMode ? "guess-mode" : "",
+                  ]
+                    .filter(Boolean)
+                    .join(" ")}
+                  onClick={() =>
+                    handleCharacterClick(character)
+                  }
+                  aria-pressed={isSelected}
+                  aria-label={`Character ${character.name}, ${
+                    isEliminated ? "eliminated" : "available"
+                  }`}
+                >
+
+                  <img
+                    src={character.imageUrl}
+                    alt={character.name}
+                    className="who-character-image"
+                    draggable={false}
+                  />
+
+                  <span>{character.name}</span>
+
+                </button>
+
+              );
+            })}
+
+          </div>
+</section>
+          <div className="who-board-hint">
+
+            {!gameReady
+              ? "Preparing your game..."
+              : gameWon
+              ? "🎉 You found the mystery character!"
+              : guessMode
+              ? "🎯 GUESS MODE: Select the character you think is correct."
+              : markingMode
+              ? "✏️ Click characters to cross them out. Click again to restore."
+              : "ℹ️ Activate pencil mode to eliminate characters."}
+
+          </div>
+
+        </section>
+
+        {/* ================================= */}
+        {/* GAME CONTROL PANEL */}
+        {/* ================================= */}
+
+        <aside className="who-panel">
+
+          {/* MYSTERY CHARACTER
+
+          <section className="who-panel-box">
+
+            <h2>MYSTERY CHARACTER</h2>
+
+            <div className="who-mystery-card">
+              {gameWon ? "✓" : "?"}
+            </div>
+
+            <p className="who-mystery-note">
+              {gameWon
+                ? "Mystery character found!"
+                : "Find the hidden character!"}
+            </p>
+
+
+
+          </section> */}
+
+{/* QUESTION BUILDER */}
+
+<section className="who-panel-box who-question-builder">
+
+  <h2>ASK A QUESTION</h2>
+
+  {/*<p className="who-help">
+    Choose a category, then select a question.
+  </p>*/}
+
+  {/* CATEGORIES */}
+
+  <div className="who-category-list">
+
+    {Array.from(
+      new Set(questions.map((question) =>
+        getQuestionCategory(question.text)
+      ))
+    ).map((category) => (
+
+      <button
+        type="button"
+        key={category}
+        className={
+          selectedCategory === category
+            ? "who-category-button active"
+            : "who-category-button"
+        }
+        disabled={
+          !gameReady ||
+          gameWon ||
+          guessMode ||
+          markingMode
+        }
+        onClick={() => {
+          setSelectedCategory(category as QuestionCategory);
+
+          const firstQuestion = questions.find(
+            (question) =>
+              getQuestionCategory(question.text) === category
+          );
+
+          if (firstQuestion) {
+            handleQuestionSelect(firstQuestion);
+          }
+        }}
+      >
+        {category === "Hair" && "💇"}
+        {category === "Eyes" && "👀"}
+        {category === "Accessories" && "🧢"}
+        {category === "Facial Features" && "🙂"}
+        {category === "Appearance" && "👤"}
+        {category === "Gender" && "⚧"}
+
+        {" "}{category}
+      </button>
+
+    ))}
+
+  </div>
+
+  {/* QUESTIONS */}
+
+  <div className="who-category-questions">
+
+    {questions
+      .filter(
+        (question) =>
+          getQuestionCategory(question.text) === selectedCategory
+      )
+      .map((question) => (
+
+        <button
+          type="button"
+          key={question.id}
+          className={
+            selectedQuestion.id === question.id
+              ? "who-question-option active"
+              : "who-question-option"
+          }
+          disabled={
+            !gameReady ||
+            gameWon ||
+            guessMode ||
+            markingMode
+          }
+          onClick={() => handleQuestionSelect(question)}
+        >
+          {question.text}
+        </button>
+
+      ))}
+
+  </div>
+
+  {/* SELECTED QUESTION */}
+
+  <div className="who-selected-question">
+
+    <span>YOUR QUESTION</span>
+
+    <p>{selectedQuestion.text}</p>
+
+  </div>
+
+  <button
+    type="button"
+    className="who-ask-button"
+    onClick={askQuestion}
+    disabled={
+      !gameReady ||
+      gameWon ||
+      guessMode ||
+      markingMode
+    }
+  >
+    SEND QUESTION →
+  </button>
+
+  {answer !== null && (
+
+    <div
+      className={`who-answer-result ${
+        answer ? "yes" : "no"
+      }`}
+      role="status"
+    >
+      {answer ? "✓ YES!" : "✕ NO!"}
+    </div>
+
+  )}
+
+</section>
+          {/* QUESTION HISTORY */}
+
+          <section className="who-panel-box who-history">
+
+            <h2>QUESTION HISTORY</h2>
+
+            <div className="who-history-list">
+
+              {history.length === 0 ? (
+
+                <p className="who-history-empty">
+                  No questions asked yet.
+                </p>
+
+              ) : (
+
+                history.map((item, index) => (
+
+                  <div
+                    className="who-history-item"
+                    key={index}
+                  >
+
+                    <p>
+                      <strong>You:</strong>{" "}
+                      {item.question}
+                    </p>
+
+                    <span
+                      className={
+                        item.answer
+                          ? "answer-yes"
+                          : "answer-no"
+                      }
+                    >
+                      → {item.answer ? "YES" : "NO"}
+                    </span>
+
+                  </div>
+
+                ))
+
+              )}
+
+            </div>
+
           </section>
 
+          {/* GAME MESSAGE */}
+
           {message && (
-            <p className="who-message" role="status">
+
+            <p
+              className={`who-message ${
+                gameWon ? "success" : ""
+              }`}
+              role="status"
+            >
               {message}
             </p>
+
           )}
+
         </aside>
+
       </div>
+
+      {/* ================================= */}
+      {/* QUESTION SELECTION BAR */}
+      {/* ================================= */}
+
+      {/* ================================= */}
+      {/* QUESTION SELECTION BAR */}
+      {/* ================================= */}
+
+      {guessResult && (
+        <div className="who-popup-overlay">
+          <div
+            className={`who-popup ${
+              guessResult.correct ? "correct" : "incorrect"
+            }`}
+          >
+            <div className="who-popup-icon">
+              {guessResult.correct ? "🎉" : "❌"}
+            </div>
+
+            <h2>
+              {guessResult.correct ? "Correct Guess!" : "Wrong Guess!"}
+            </h2>
+
+            <p>{guessResult.message}</p>
+
+            <button
+              type="button"
+              onClick={() => {
+                if (guessResult.correct) {
+                  restart();
+                }
+
+                setGuessResult(null);
+              }}
+            >
+              {guessResult.correct ? "NEW GAME" : "TRY AGAIN"}
+            </button>
+          </div>
+        </div>
+      )}
+
     </main>
   );
 }
