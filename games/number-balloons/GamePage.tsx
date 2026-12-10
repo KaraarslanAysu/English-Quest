@@ -16,6 +16,7 @@ type GamePageProps = {
   targetPrompt: string;
   speakTarget: () => void;
   startGame: () => void;
+  onBack: () => void;
   removeBalloon: (id: number) => void;
   handleBalloonMiss: (balloon: Balloon) => void;
   finishBalloonPop: (id: number) => void;
@@ -56,6 +57,7 @@ export default function GamePage({
   targetPrompt,
   speakTarget,
   startGame,
+  onBack,
   handleBalloonMiss,
   finishBalloonPop,
   handleBalloonClick,
@@ -68,6 +70,9 @@ export default function GamePage({
 
         {/* Title */}
         <div className="min-w-0">
+          <button type="button" onClick={onBack} className="eq-btn eq-btn--outline eq-btn--sm mb-2">
+            ← Back to Setup
+          </button>
           <h1 className="text-xl font-extrabold tracking-tight text-[#51436C] sm:text-3xl lg:text-4xl">
             Number <span className="text-[#8E6AD0]">Balloons</span>
           </h1>
@@ -78,7 +83,7 @@ export default function GamePage({
         </div>
 
         {/* Target prompt */}
-       
+
 {/* Digital target display */}
 <div className="col-span-2 row-start-2 mx-auto w-full max-w-6 min-w-0 sm:col-span-1 sm:col-start-2 sm:row-start-1 sm:max-w-75">
   <div className="rounded-2xl border border-[#8170AA]/70 bg-linear-to-b from-[#39334F] to-[#211E35] px-4 py-2.5 shadow-[0_6px_22px_rgba(75,55,115,0.28),inset_0_1px_0_rgba(255,255,255,0.12)] sm:px-5 sm:py-3">

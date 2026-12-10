@@ -1,9 +1,8 @@
 
 "use client";
 
-import { useEffect, useRef, useState } from "react";
-import "./number-balloons.css";
-import StartPage from "./StartPage";
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
+import type { GameSettings } from "./navigation";
 import GamePage from "./GamePage";
 
 import type { Balloon, Difficulty } from "./types";
@@ -122,11 +121,14 @@ function speakNumber(number: number) {
   window.speechSynthesis.speak(utterance);
 }
 
-export default function NumberBalloons() {
-  const [minNumber, setMinNumber] = useState(1);
-  const [maxNumber, setMaxNumber] = useState(100);
+export default function NumberBalloons({
+  minNumber,
+  maxNumber,
+  difficulty,
+  onBack,
+}: GameSettings & { onBack: () => void }) {
   const handledMissesRef = useRef<Set<number>>(new Set());
-  const [difficulty, setDifficulty] = useState<Difficulty>("easy");
+  const popTimers = useRef(new Set<number>());
 
   const [gameStarted, setGameStarted] = useState(false);
   const [gameOver, setGameOver] = useState(false);
@@ -149,14 +151,14 @@ export default function NumberBalloons() {
   const lastTargetPosition = useRef<number | null>(null);
   const lastTargetColor = useRef<number | null>(null);
 
-  function generateRandomNumber() {
+  const generateRandomNumber = useCallback(() => {
     return (
       Math.floor(Math.random() * (maxNumber - minNumber + 1)) +
       minNumber
     );
-  }
+  }, [minNumber, maxNumber]);
 
-  function generateOtherNumber(target: number) {
+  const generateOtherNumber = useCallback((target: number) => {
     const availableCount = maxNumber - minNumber;
 
     let number =
@@ -167,9 +169,9 @@ export default function NumberBalloons() {
     }
 
     return number;
-  }
+  }, [minNumber, maxNumber]);
 
-  function chooseColor(isTarget: boolean) {
+  const chooseColor = useCallback((isTarget: boolean) => {
     let colorIndex = Math.floor(
       Math.random() * balloonColors.length
     );
@@ -187,9 +189,9 @@ export default function NumberBalloons() {
     }
 
     return colorIndex;
-  }
+  }, []);
 
-  function choosePosition(isTarget: boolean) {
+  const choosePosition = useCallback((isTarget: boolean) => {
     const existingPositions = balloonsRef.current.map(
       (balloon) => balloon.left
     );
@@ -236,12 +238,12 @@ export default function NumberBalloons() {
     }
 
     return bestPosition;
-  }
+  }, []);
 
-  function createBalloon(
+  const createBalloon = useCallback((
     number: number,
     isTarget: boolean
-  ): Balloon {
+  ): Balloon => {
     const balloon: Balloon = {
       id: nextBalloonId.current,
       number,
@@ -256,14 +258,20 @@ export default function NumberBalloons() {
     nextBalloonId.current += 1;
 
     return balloon;
-  }
+  }, [choosePosition, chooseColor, difficulty]);
 
-  function updateBalloons(nextBalloons: Balloon[]) {
+  const updateBalloons = useCallback((nextBalloons: Balloon[]) => {
     balloonsRef.current = nextBalloons;
     setBalloons(nextBalloons);
-  }
+  }, []);
 
-  function startGame() {
+  const clearPopTimers = useCallback(() => {
+    for (const timer of popTimers.current) window.clearTimeout(timer);
+    popTimers.current.clear();
+  }, []);
+
+  const startGame = useCallback(() => {
+    clearPopTimers();
     handledMissesRef.current.clear();
     const newTarget = generateRandomNumber();
 
@@ -284,10 +292,25 @@ export default function NumberBalloons() {
     setMistakes(0);
     setGameOver(false);
     setGameStarted(true);
-  }
+  }, [clearPopTimers, generateRandomNumber, updateBalloons]);
+
+  // Cache Components preserve hidden pages. Invalidate the old round before
+  // a cached play route is shown again (including browser Back/Forward).
+  useLayoutEffect(() => {
+    return () => {
+      clearPopTimers();
+      setGameStarted(false);
+    };
+  }, [clearPopTimers]);
+
+  // Random targets are generated on the client after hydration and on each
+  // activation, rather than while rendering server HTML.
+  useEffect(() => {
+    const timer = window.setTimeout(startGame, 0);
+    return () => window.clearTimeout(timer);
+  }, [startGame]);
 
   // Automatically speak the target number in Hard mode.
- // Automatically speak the target number in Hard mode.
 useEffect(() => {
   if (
     !gameStarted ||
@@ -348,7 +371,7 @@ useEffect(() => {
     }, 2000);
 
     return () => clearInterval(timer);
-  }, [gameStarted, gameOver, targetNumber, minNumber, maxNumber]);
+  }, [gameStarted, gameOver, targetNumber, generateOtherNumber, createBalloon, updateBalloons]);
 
   function removeBalloon(id: number) {
     const nextBalloons = balloonsRef.current.filter(
@@ -358,7 +381,7 @@ useEffect(() => {
     updateBalloons(nextBalloons);
   }
 
-  
+
 function handleBalloonMiss(balloon: Balloon) {
   if (
     gameOver ||
@@ -388,7 +411,8 @@ function handleBalloonMiss(balloon: Balloon) {
 
   function finishBalloonPop(id: number) {
     if (confettiBalloons.includes(id)) {
-      window.setTimeout(() => {
+      const timer = window.setTimeout(() => {
+        popTimers.current.delete(timer);
         setConfettiBalloons((previous) =>
           previous.filter((balloonId) => balloonId !== id)
         );
@@ -399,6 +423,7 @@ function handleBalloonMiss(balloon: Balloon) {
 
         removeBalloon(id);
       }, 900);
+      popTimers.current.add(timer);
     } else {
       setExplodingBalloons((previous) =>
         previous.filter((balloonId) => balloonId !== id)
@@ -466,37 +491,28 @@ function handleBalloonMiss(balloon: Balloon) {
         ? `${numberToWords(targetNumber)}`
         : "Click Here";
 
+  if (!gameStarted) {
+    return <p role="status" className="py-8 text-center">Loading game...</p>;
+  }
+
   return (
-    <main className="relative min-h-screen overflow-hidden bg-[radial-gradient(ellipse_at_15%_15%,rgba(190,184,218,0.65),transparent_42%),radial-gradient(ellipse_at_85%_25%,rgba(177,207,226,0.65),transparent_45%),radial-gradient(ellipse_at_50%_100%,rgba(213,196,222,0.55),transparent_50%),linear-gradient(135deg,#E5E4ED_0%,#DCE5ED_50%,#E9E1EB_100%)] px-5 py-8 text-[#303347]">
-      {!gameStarted ? (
-        <StartPage
-          minNumber={minNumber}
-          maxNumber={maxNumber}
-          difficulty={difficulty}
-          setMinNumber={setMinNumber}
-          setMaxNumber={setMaxNumber}
-          setDifficulty={setDifficulty}
-          startGame={startGame}
-        />
-      ) : (
-        <GamePage
-          difficulty={difficulty}
-          score={score}
-          mistakes={mistakes}
-          gameOver={gameOver}
-          targetNumber={targetNumber}
-          balloons={balloons}
-          explodingBalloons={explodingBalloons}
-          confettiBalloons={confettiBalloons}
-          targetPrompt={targetPrompt}
-          speakTarget={() => speakNumber(targetNumber)}
-          startGame={startGame}
-          removeBalloon={removeBalloon}
-          handleBalloonMiss={handleBalloonMiss}
-          finishBalloonPop={finishBalloonPop}
-          handleBalloonClick={handleBalloonClick}
-        />
-      )}
-    </main>
+    <GamePage
+      difficulty={difficulty}
+      score={score}
+      mistakes={mistakes}
+      gameOver={gameOver}
+      targetNumber={targetNumber}
+      balloons={balloons}
+      explodingBalloons={explodingBalloons}
+      confettiBalloons={confettiBalloons}
+      targetPrompt={targetPrompt}
+      speakTarget={() => speakNumber(targetNumber)}
+      startGame={startGame}
+      onBack={onBack}
+      removeBalloon={removeBalloon}
+      handleBalloonMiss={handleBalloonMiss}
+      finishBalloonPop={finishBalloonPop}
+      handleBalloonClick={handleBalloonClick}
+    />
   );
 }

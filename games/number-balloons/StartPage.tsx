@@ -1,7 +1,9 @@
 
 "use client";
 
+import Link from "next/link";
 import type { Difficulty } from "./types";
+import { isValidRange } from "./navigation";
 
 type StartPageProps = {
   minNumber: number;
@@ -106,6 +108,9 @@ export default function StartPage({
       </div>
 
       <div className="relative z-10 mx-auto flex min-h-[80vh] max-w-xl flex-col items-center justify-center px-4">
+        <Link href="/" className="eq-btn eq-btn--outline eq-btn--sm mb-4 self-start">
+          ← Back to Home
+        </Link>
         <h1 className="text-4xl font-bold tracking-tight sm:text-5xl">
           Number <span className="text-[#009ddb]">Balloons</span>
         </h1>
@@ -209,12 +214,7 @@ export default function StartPage({
 
           <button
             onClick={startGame}
-            disabled={
-              minNumber < 0 ||
-              minNumber >= maxNumber ||
-              !Number.isInteger(minNumber) ||
-              !Number.isInteger(maxNumber)
-            }
+            disabled={!isValidRange(minNumber, maxNumber)}
             className="w-full rounded-xl bg-linear-to-r from-[#B18AE8] via-[#9870D5] to-[#8059C2] py-4 text-base font-bold tracking-wide text-white shadow-[0_8px_24px_rgba(137,95,190,0.35)] transition duration-300 hover:-translate-y-1 hover:shadow-[0_12px_28px_rgba(137,95,190,0.45)] active:translate-y-0 disabled:cursor-not-allowed disabled:opacity-40"
           >
             Start Game
