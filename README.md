@@ -5,7 +5,7 @@
 An interactive, game-based English practice platform for individual learners and classrooms. EnglishQuest reinforces existing language knowledge through short, replayable activities rather than replacing a structured language course.
 
 ![Next.js](https://img.shields.io/badge/Next.js-16-000000?logo=nextdotjs&logoColor=white) ![React](https://img.shields.io/badge/React-UI-149ECA?logo=react&logoColor=white) ![TypeScript](https://img.shields.io/badge/TypeScript-3178C6?logo=typescript&logoColor=white) ![Supabase](https://img.shields.io/badge/Supabase-PostgreSQL-3FCF8E?logo=supabase&logoColor=white) ![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS-v4-06B6D4?logo=tailwindcss&logoColor=white)
-
+[![CI](https://github.com/KaraarslanAysu/English-Quest/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/KaraarslanAysu/English-Quest/actions/workflows/ci.yml)
 ![EnglishQuest homepage with skill, topic and game-type filters and game cards](docs/images/homepage.webp)
 
 *Homepage and database-driven game catalogue. All previews are screenshots of the application, not design mock-ups.*
