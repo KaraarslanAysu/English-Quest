@@ -1,23 +1,23 @@
 
 "use client";
 
-import { useState } from "react";
-import { useRouter } from "next/navigation";
+import { Suspense, useState } from "react";
+import { useRouter, useSearchParams } from "next/navigation";
+import { setupPath, teacherHref, wasLaunchedFromSetup } from "@/games/sentence-scramble/navigation";
 import SentenceScrambleGame from "@/games/sentence-scramble/SentenceScrambleGame";
 import type { SentenceQuestion } from "@/lib/sentence-scramble";
 
-function shuffleWords(words: string[]) {
-  const shuffled = [...words];
+import { shuffleWords } from "@/games/sentence-scramble/gameplay";
 
-  for (let i = shuffled.length - 1; i > 0; i--) {
-    const j = Math.floor(Math.random() * (i + 1));
-    [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
-  }
-
-  return shuffled;
+function TeacherPageContent() {
+  const searchParams = useSearchParams();
+  // Next.js can preserve inactive pages. A fresh launch must own a fresh form,
+  // while form-to-game navigation retains the same session key.
+  const session = searchParams.get("session");
+  return <TeacherSession key={session ?? "direct"} session={session} play={searchParams.get("play")} />;
 }
 
-export default function TeacherPage() {
+function TeacherSession({ session, play }: { session: string | null; play: string | null }) {
   const router = useRouter();
 
   const [teacherSentence, setTeacherSentence] = useState("");
@@ -25,7 +25,7 @@ export default function TeacherPage() {
   const [teacherTranslation, setTeacherTranslation] = useState("");
   const [error, setError] = useState("");
   const [gameQuestion, setGameQuestion] =
-    useState<SentenceQuestion | null>(null);
+    useState<{ id: string; question: SentenceQuestion } | null>(null);
 
   const startTeacherGame = () => {
     const cleanSentence = teacherSentence.trim();
@@ -60,16 +60,34 @@ export default function TeacherPage() {
       translation: teacherTranslation.trim() || "No translation provided.",
     };
 
-    setGameQuestion(question);
+    const playId = crypto.randomUUID();
+    setGameQuestion({ id: playId, question });
     setError("");
+
+    // Create a real history step without putting teacher-authored text in the URL.
+    // Direct or reloaded play links have no in-memory question and show the form.
+    if (play) window.history.replaceState(null, "", teacherHref(session));
+    window.history.pushState(null, "", teacherHref(session, playId));
+    window.scrollTo({ top: 0, behavior: "instant" });
   };
 
-  if (gameQuestion) {
+  function leaveForHome() {
+    setTeacherSentence("");
+    setTeacherHint("");
+    setTeacherTranslation("");
+    setError("");
+    setGameQuestion(null);
+    router.push("/");
+  }
+
+  if (gameQuestion && gameQuestion.id === play) {
     return (
       <SentenceScrambleGame
-        questions={[gameQuestion]}
+        key={gameQuestion.id}
+        questions={[gameQuestion.question]}
         mode="teacher"
-        onBack={() => setGameQuestion(null)}
+        onBack={() => router.back()}
+        onHome={leaveForHome}
       />
     );
   }
@@ -80,7 +98,10 @@ export default function TeacherPage() {
         <section className="rounded-[24px] border-2 border-[#F2D9B6] bg-[#FFFCF5] p-6 shadow-[0_18px_55px_rgba(115,79,42,0.12)] sm:p-10">
           <button
             type="button"
-            onClick={() => router.push("/sentence-scramble")}
+            onClick={() => {
+              if (wasLaunchedFromSetup(session) && !play) router.back();
+              else router.replace(setupPath);
+            }}
             className="mb-7 font-semibold text-[#A56B26] transition hover:text-[#80542F]"
           >
             ← Back to Sentence Scramble
@@ -178,5 +199,13 @@ export default function TeacherPage() {
         </p>
       </div>
     </main>
+  );
+}
+
+export default function TeacherPage() {
+  return (
+    <Suspense fallback={<p role="status" className="py-8 text-center">Loading game...</p>}>
+      <TeacherPageContent />
+    </Suspense>
   );
 }

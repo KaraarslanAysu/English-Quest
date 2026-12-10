@@ -4,6 +4,7 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import PaperGameStart from "@/components/game/PaperGameStart";
+import { launchHref, soloPath, teacherPath } from "./navigation";
 
 type Difficulty = "easy" | "medium" | "hard";
 
@@ -15,12 +16,12 @@ export default function SentenceScrambleStartPage() {
 
   const startSoloMode = () => {
     router.push(
-      `/games/sentence-scramble/solo?difficulty=${selectedDifficulty}`
+      launchHref(soloPath, crypto.randomUUID(), selectedDifficulty)
     );
   };
 
   const openTeacherMode = () => {
-    router.push("/games/sentence-scramble/teacher");
+    router.push(launchHref(teacherPath, crypto.randomUUID()));
   };
 
   return (

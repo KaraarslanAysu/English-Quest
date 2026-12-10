@@ -1,7 +1,9 @@
 
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import TeacherResultDialog from "./TeacherResultDialog";
+import { evaluateSentence, shuffleWords } from "./gameplay";
 import {
   sentenceQuestions,
   type SentenceQuestion,
@@ -12,12 +14,14 @@ type SentenceScrambleGameProps = {
   questions?: SentenceQuestion[];
   mode?: "solo" | "teacher";
   onBack?: () => void;
+  onHome?: () => void;
 };
 
 export default function SentenceScrambleGame({
   questions = sentenceQuestions,
   mode = "solo",
   onBack,
+  onHome,
 }: SentenceScrambleGameProps) {
   const [questionIndex, setQuestionIndex] = useState(0);
   const [selectedWords, setSelectedWords] = useState<string[]>([]);
@@ -32,6 +36,15 @@ export default function SentenceScrambleGame({
   const [draggedIndex, setDraggedIndex] = useState<number | null>(null);
 
   const question: SentenceQuestion = questions[questionIndex];
+  const [teacherWords, setTeacherWords] = useState<string[] | null>(null);
+  const [teacherResult, setTeacherResult] = useState<"correct" | "incorrect" | null>(null);
+  const feedbackRef = useRef<HTMLDivElement>(null);
+  const words = mode === "teacher" && teacherWords ? teacherWords : question.words;
+
+  // Keep the result visible after checking at the bottom of a short viewport.
+  useEffect(() => {
+    if (feedback && !teacherResult) feedbackRef.current?.scrollIntoView({ block: "nearest", behavior: "instant" });
+  }, [feedback, teacherResult]);
 
   const progress = completed
     ? 100
@@ -39,7 +52,7 @@ export default function SentenceScrambleGame({
         questions.length) *
       100;
 
-  const availableWords = question.words
+  const availableWords = words
     .map((word, index) => ({ word, index }))
     .filter(({ index }) => !selectedWords.includes(String(index)));
 
@@ -75,32 +88,36 @@ export default function SentenceScrambleGame({
   }
 
   function checkAnswer() {
-    if (selectedWords.length !== question.answer.length) {
+    if (feedbackType === "success" || teacherResult) return;
+    const result = evaluateSentence(selectedWords.map(index => words[Number(index)]), question.answer);
+
+    if (result === "incomplete") {
       setFeedback("Add all the words to complete the sentence!");
       setFeedbackType("error");
       return;
     }
 
-    const userAnswer = selectedWords
-      .map((index) => question.words[Number(index)])
-      .join(" ")
-      .toLowerCase()
-      .replace(/[.!?]$/, "");
-
-    const correctAnswer = question.answer
-      .join(" ")
-      .toLowerCase()
-      .replace(/[.!?]$/, "");
-
-    if (userAnswer === correctAnswer) {
-      setScore((current) => current + 10);
-      setFeedback("Amazing! You built the correct sentence!");
+    if (result === "correct") {
+      setScore(current => current + 10);
+      setFeedback("Your sentence is correct.");
       setFeedbackType("success");
     } else {
-      setMistakes((current) => current + 1);
-      setFeedback("Not quite! Try changing the word order.");
+      setMistakes(current => current + 1);
+      setFeedback("Try changing the word order.");
       setFeedbackType("error");
     }
+
+    if (mode === "teacher") setTeacherResult(result);
+  }
+
+  function retryTeacherQuestion() {
+    setTeacherWords(shuffleWords(question.answer));
+    setTeacherResult(null);
+    setSelectedWords([]);
+    setFeedback("");
+    setFeedbackType("");
+    setShowHint(false);
+    setDraggedIndex(null);
   }
 
   function nextQuestion() {
@@ -118,6 +135,8 @@ export default function SentenceScrambleGame({
   }
 
   function restartGame() {
+    setTeacherWords(null);
+    setTeacherResult(null);
     setQuestionIndex(0);
     setSelectedWords([]);
     setFeedback("");
@@ -197,7 +216,7 @@ export default function SentenceScrambleGame({
           <div className="progress-label">
             <span>Your adventure</span>
             <strong>
-              {completed ? questions.length : questionIndex}
+              {completed ? questions.length : questionIndex + (feedbackType === "success" ? 1 : 0)}
               /{questions.length} completed
             </strong>
           </div>
@@ -228,6 +247,15 @@ export default function SentenceScrambleGame({
                 Drag the words or tap them to put them in order.
               </p>
             </div>
+            {feedback && !teacherResult && (
+              <div ref={feedbackRef} className={`scramble-inline-feedback ${feedbackType}`} role="status">
+                <strong><span aria-hidden="true">{feedbackType === "success" ? "✓" : "✕"}</span>{" "}{feedbackType === "success" ? "Correct!" : feedback.startsWith("Add all") ? "Not finished!" : "Incorrect!"}</strong>
+                <p>{feedback}</p>
+                {mode === "solo" && feedbackType === "success" && (
+                  <p className="scramble-inline-meaning"><b>Meaning:</b> {question.translation}</p>
+                )}
+              </div>
+            )}
           </div>
 
           <div
@@ -251,7 +279,7 @@ export default function SentenceScrambleGame({
                   onClick={() => removeWord(position)}
                   title="Click to remove this word"
                 >
-                  {question.words[Number(wordIndex)]}
+                  {words[Number(wordIndex)]}
                   <span className="remove-word">×</span>
                 </button>
               ))}
@@ -288,44 +316,20 @@ export default function SentenceScrambleGame({
               💡 {showHint ? "Hide hint" : "Need a hint?"}
             </button>
 
-            <button
-              className="check-button"
-              onClick={checkAnswer}
-              disabled={feedbackType === "success"}
-            >
-              Check Answer ✓
-            </button>
+            {mode === "solo" && feedbackType === "success" ? (
+              <button className="next-button scramble-inline-next" onClick={nextQuestion}>
+                {questionIndex === questions.length - 1 ? "Finish Adventure 🎉" : "Next Challenge →"}
+              </button>
+            ) : (
+              <button className="check-button" onClick={checkAnswer} disabled={feedbackType === "success"}>
+                Check Answer ✓
+              </button>
+            )}
           </div>
 
           {showHint && (
             <div className="hint-message">
               💡 {question.hint}
-            </div>
-          )}
-
-          {feedback && (
-            <div
-              className={`feedback-message ${feedbackType}`}
-              role="status"
-            >
-              {feedback}
-            </div>
-          )}
-
-          {feedbackType === "success" && (
-            <div className="success-actions">
-              <div className="translation">
-                <strong>Meaning:</strong> {question.translation}
-              </div>
-
-              <button
-                className="next-button"
-                onClick={nextQuestion}
-              >
-                {questionIndex === questions.length - 1
-                  ? "Finish Adventure 🎉"
-                  : "Next Challenge →"}
-              </button>
             </div>
           )}
         </section>
@@ -335,6 +339,16 @@ export default function SentenceScrambleGame({
           <span>Keep going, word explorer!</span>
         </footer>
       </div>
+
+      {mode === "teacher" && teacherResult && (
+        <TeacherResultDialog
+          correct={teacherResult === "correct"}
+          answer={question.answer.join(" ")}
+          onRetry={retryTeacherQuestion}
+          onBack={onBack}
+          onHome={onHome}
+        />
+      )}
 
       {completed && (
         <div className="completion-overlay">

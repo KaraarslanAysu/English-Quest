@@ -53,9 +53,9 @@ export default function Home() {
         <nav className={`eq-container eqh-nav`} aria-label="Main navigation">
           <Link href="/" className="eqh-brand"><span className="eqh-brandIcon"><Icon name="book" /></span>English<span>Quest</span></Link>
           <div className="eqh-navLinks">
-            <a href="#top" className="eqh-homeLink" aria-current="page">Home</a><a href="#games">Games</a><a href="#learning">Learning</a><a href="#classroom">For classrooms</a>
+            <Link href="#top" className="eqh-homeLink" aria-current="page" replace>Home</Link><Link href="#games" replace>Games</Link><Link href="#learning" replace>Learning</Link><Link href="#classroom" replace>For classrooms</Link>
           </div>
-          <a href="#games" className={`eq-btn eq-btn--primary eq-lift eqh-navCta`}>Get started <Icon name="arrow" /></a>
+          <Link href="#games" className={`eq-btn eq-btn--primary eq-lift eqh-navCta`} replace>Get started <Icon name="arrow" /></Link>
         </nav>
       </header>
       <main>
@@ -66,8 +66,8 @@ export default function Home() {
               <h1 id="hero-title">Make English practice <span>feel like <em>play.</em></span></h1>
               <p className="eqh-heroText">Reinforce what you know through interactive English games and focused practice — at home or in the classroom.</p>
               <div className="eqh-actions">
-                <a href="#games" className="eq-btn eq-btn--primary eq-lift"><Icon name="game"/> Explore Games</a>
-                <a href="#learning" className="eq-btn eq-btn--secondary eq-lift"><Icon name="book"/> Start Learning</a>
+                <Link href="#games" className="eq-btn eq-btn--primary eq-lift" replace><Icon name="game"/> Explore Games</Link>
+                <Link href="#learning" className="eq-btn eq-btn--secondary eq-lift" replace><Icon name="book"/> Start Learning</Link>
               </div>
             </div>
             <div className="eqh-heroArt">
@@ -100,10 +100,10 @@ export default function Home() {
         <section id="classroom" className={`eq-container eqh-section`} aria-labelledby="audience-title">
           <div className="eqh-sectionHeading"><h2 className="eq-heading" id="audience-title">Use EnglishQuest</h2><p>A flexible and engaging space for learners and educators.</p></div>
           <div className="eqh-audienceGrid">
-            <article className="eq-card eqh-audienceCard"><Image src="/englishquest/solo-learner.webp" alt="" width={190} height={143} unoptimized/><div><h3 className="eq-subheading">For Individual Learners</h3><p>Practise, play and improve your English at your own pace.</p><a href="#games" className="eq-btn eq-btn--secondary eq-lift">Find a game <Icon name="arrow"/></a></div></article>
-            <article className="eq-card eqh-audienceCard"><Image src="/englishquest/teacher.webp" alt="" width={177} height={143} unoptimized/><div><h3 className="eq-subheading">For Teachers</h3><p>Bring play into the classroom with warm-ups and English revision activities.</p><a href="#games" className="eq-btn eq-btn--secondary eq-lift">Explore classroom games <Icon name="arrow"/></a></div></article>
+            <article className="eq-card eqh-audienceCard"><Image src="/englishquest/solo-learner.webp" alt="" width={190} height={143} unoptimized/><div><h3 className="eq-subheading">For Individual Learners</h3><p>Practise, play and improve your English at your own pace.</p><Link href="#games" className="eq-btn eq-btn--secondary eq-lift" replace>Find a game <Icon name="arrow"/></Link></div></article>
+            <article className="eq-card eqh-audienceCard"><Image src="/englishquest/teacher.webp" alt="" width={177} height={143} unoptimized/><div><h3 className="eq-subheading">For Teachers</h3><p>Bring play into the classroom with warm-ups and English revision activities.</p><Link href="#games" className="eq-btn eq-btn--secondary eq-lift" replace>Explore classroom games <Icon name="arrow"/></Link></div></article>
           </div>
-          <div className="eqh-finalCta"><div><h2 className="eq-heading">Start your English quest today!</h2><p>Pick a game and make English practice part of your day.</p><a href="#games" className="eq-btn eq-btn--primary eq-lift">Start playing <Icon name="arrow"/></a></div><Image src="/englishquest/quest-path.webp" alt="" width={352} height={158} unoptimized/></div>
+          <div className="eqh-finalCta"><div><h2 className="eq-heading">Start your English quest today!</h2><p>Pick a game and make English practice part of your day.</p><Link href="#games" className="eq-btn eq-btn--primary eq-lift" replace>Start playing <Icon name="arrow"/></Link></div><Image src="/englishquest/quest-path.webp" alt="" width={352} height={158} unoptimized/></div>
         </section>
       </main>
       <footer className="eqh-footer"><div className={`eq-container eqh-footerInner`}><Link href="/" className="eqh-brand"><span className="eqh-brandIcon"><Icon name="book"/></span>English<span>Quest</span></Link><p>Play. Practise. Improve.</p><span>© 2026 EnglishQuest</span></div></footer>

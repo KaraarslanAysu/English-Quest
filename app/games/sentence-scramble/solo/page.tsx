@@ -2,16 +2,17 @@
 "use client";
 
 import { Suspense } from "react";
-import { useSearchParams } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import SentenceScrambleGame from "@/games/sentence-scramble/SentenceScrambleGame";
 import { sentenceQuestions } from "@/lib/sentence-scramble";
-import { useRouter } from "next/navigation";
+import { setupPath, wasLaunchedFromSetup } from "@/games/sentence-scramble/navigation";
 type Difficulty = "easy" | "medium" | "hard";
 
 function SoloPageContent() {
   const searchParams = useSearchParams();
   const selectedDifficulty = searchParams.get("difficulty");
-const router = useRouter();
+  const router = useRouter();
+  const session = searchParams.get("session");
   const difficulty: Difficulty =
     selectedDifficulty === "medium" || selectedDifficulty === "hard"
       ? selectedDifficulty
@@ -23,9 +24,13 @@ const router = useRouter();
 
   return (
     <SentenceScrambleGame
+      key={session ?? difficulty}
       questions={questions}
       mode="solo"
-      onBack={() => router.push("/sentence-scramble")}
+      onBack={() => {
+        if (wasLaunchedFromSetup(session)) router.back();
+        else router.replace(setupPath);
+      }}
     />
   );
 }
@@ -41,7 +46,7 @@ export default function SoloPage() {
         </main>
       }
     >
-      <SoloPageContent  />
+      <SoloPageContent />
     </Suspense>
   );
 }

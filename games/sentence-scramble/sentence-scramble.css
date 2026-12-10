@@ -540,3 +540,80 @@
     flex-direction: column;
   }
 }
+
+/* Results stay beside the instruction rather than extending the bottom of the card. */
+.scramble-page .game-instruction > div:nth-child(2) {
+  flex: 1 1 0;
+  min-width: 0;
+}
+.scramble-page .scramble-inline-feedback {
+  flex: 0 1 40%;
+  min-width: 0;
+  padding: 10px 14px;
+  border: 1px solid currentColor;
+  border-radius: 14px;
+  font-size: var(--eq-text-sm);
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+.scramble-page .scramble-inline-feedback strong { font-weight: var(--eq-font-weight-semibold); }
+.scramble-page .scramble-inline-feedback p { color: inherit; margin: 3px 0 0; }
+.scramble-page .scramble-inline-feedback.success { background: var(--eq-color-success-bg); color: var(--eq-color-success); }
+.scramble-page .scramble-inline-feedback.error { background: var(--eq-color-error-bg); color: var(--eq-color-error); }
+.scramble-page .scramble-inline-meaning { font-size: var(--eq-text-xs); }
+.scramble-page .scramble-inline-next { width: auto; margin: 0; }
+
+/* Compact, keyboard-accessible teacher result using the browser's modal top layer. */
+.scramble-page .scramble-result-dialog {
+  position: fixed;
+  inset: 0;
+  margin: auto;
+  box-sizing: border-box;
+  width: min(340px, calc(100% - 24px));
+  max-width: none;
+  max-height: calc(100dvh - 24px);
+  overflow: auto;
+  overscroll-behavior: contain;
+  padding: 22px 18px 14px;
+  border: 1px solid #e8decb;
+  border-radius: 22px;
+  background: #fffefa;
+  color: #49664d;
+  text-align: center;
+  box-shadow: 0 25px 70px rgba(0, 0, 0, .2);
+}
+.scramble-page .scramble-result-dialog::backdrop { background: rgba(31, 42, 32, .58); }
+.scramble-page .scramble-result-dialog.is-correct { --result-ink: var(--eq-color-success); --result-bg: var(--eq-color-success-bg); }
+.scramble-page .scramble-result-dialog.is-incorrect { --result-ink: #af3434; --result-bg: #fce3e3; }
+.scramble-page .scramble-result-icon {
+  display: grid;
+  place-items: center;
+  width: 52px;
+  height: 52px;
+  margin: 0 auto 8px;
+  border-radius: 50%;
+  background: var(--result-bg);
+  color: var(--result-ink);
+  font-size: var(--eq-text-2xl);
+  font-weight: var(--eq-font-weight-bold);
+}
+.scramble-page .scramble-result-dialog h2 { margin: 0; color: var(--result-ink); font-size: var(--eq-text-2xl); font-weight: var(--eq-font-weight-heading); }
+.scramble-page .scramble-result-dialog > p { margin: 5px 0 12px; color: #706e5e; font-size: var(--eq-text-sm); }
+.scramble-page .scramble-result-answer { margin: 10px 0; padding: 9px 10px; border-radius: 12px; background: var(--eq-color-success-bg); color: var(--eq-color-success); overflow-wrap: anywhere; }
+.scramble-page .scramble-result-answer small, .scramble-page .scramble-result-answer strong { display: block; }
+.scramble-page .scramble-result-answer small { font-size: var(--eq-text-xs); margin-bottom: 3px; }
+.scramble-page .scramble-result-answer strong { font-size: var(--eq-text-sm); font-weight: var(--eq-font-weight-semibold); }
+.scramble-page .scramble-result-actions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.scramble-page .scramble-result-actions button, .scramble-page .scramble-result-navigation button { min-height: 44px; padding: 8px 6px; border-radius: 12px; font-size: var(--eq-text-sm); font-weight: var(--eq-font-weight-semibold); cursor: pointer; }
+.scramble-page .scramble-result-retry { background: #52775b; color: white; }
+.scramble-page .scramble-result-reveal { background: #fff2d6; color: #795018; border: 1px solid #e5ce9b; }
+.scramble-page .scramble-result-navigation { display: flex; justify-content: space-between; gap: 8px; margin-top: 12px; padding-top: 5px; border-top: 1px solid #e8decb; }
+.scramble-page .scramble-result-navigation button { color: #52674f; background: transparent; padding-inline: 8px; }
+.scramble-page .scramble-result-dialog button:hover { filter: brightness(.94); }
+.scramble-page .scramble-result-dialog button:focus-visible { outline: 2px solid #52775b; outline-offset: 3px; }
+
+@media (max-width: 680px) {
+  .scramble-page .game-instruction { flex-wrap: wrap; }
+  .scramble-page .scramble-inline-feedback { flex: 1 0 100%; }
+  .scramble-page .scramble-inline-next { width: 100%; }
+}
