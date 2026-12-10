@@ -126,6 +126,11 @@ npm run build
 Tests cover catalogue normalisation, filter combinations, category counts, and shared game setup rendering and navigation. These are focused unit/regression tests, not an end-to-end gameplay suite. Production builds and integration checks require a configured environment and platform-compatible dependencies.
 
 The last verified local application build passed, with 16 passing tests, no TypeScript or ESLint errors, and six ESLint warnings. These results are a development snapshot, not an automated CI status. See the [technical review](docs/technical-review.md) for remaining checks.
+### Continuous Integration
+
+GitHub Actions automatically validates every push to the `main` branch through dependency installation, Next.js type generation, TypeScript checking, ESLint, automated regression tests and production builds.
+
+Supabase configuration is supplied through GitHub Actions repository secrets rather than committed to source control.
 
 ## Database & security
 
