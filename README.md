@@ -6,6 +6,9 @@ An interactive, game-based English practice platform for individual learners and
 
 ![Next.js](https://img.shields.io/badge/Next.js-16-000000?logo=nextdotjs&logoColor=white) ![React](https://img.shields.io/badge/React-UI-149ECA?logo=react&logoColor=white) ![TypeScript](https://img.shields.io/badge/TypeScript-3178C6?logo=typescript&logoColor=white) ![Supabase](https://img.shields.io/badge/Supabase-PostgreSQL-3FCF8E?logo=supabase&logoColor=white) ![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS-v4-06B6D4?logo=tailwindcss&logoColor=white)
 [![CI](https://github.com/KaraarslanAysu/English-Quest/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/KaraarslanAysu/English-Quest/actions/workflows/ci.yml)
+
+**Deployment:** hosted on Vercel.
+
 ![EnglishQuest homepage with skill, topic and game-type filters and game cards](docs/images/homepage.webp)
 
 *Homepage and database-driven game catalogue. All previews are screenshots of the application, not design mock-ups.*
@@ -15,9 +18,9 @@ An interactive, game-based English practice platform for individual learners and
 <table>
   <tr>
     <td width="50%" valign="top">
-      <img src="docs/images/number-balloons.webp" alt="Number Balloons: match twenty-six to the numbered balloon" width="100%" />
+      <img src="docs/images/number-balloons.webp" alt="Number Balloons: match thirteen to the numbered balloon, with score and mistake counters" width="100%" />
       <br /><strong>Number Balloons</strong><br />
-      Match numbers to visual, written or audio prompts.
+      Match numbers to visual, written or audio prompts, with configurable difficulty and number range.
     </td>
     <td width="50%" valign="top">
       <img src="docs/images/hangman.webp" alt="Hangman: hidden word, hint and letter selection" width="100%" />
@@ -32,9 +35,9 @@ An interactive, game-based English practice platform for individual learners and
       Match household objects to their rooms and practise everyday vocabulary.
     </td>
     <td width="50%" valign="top">
-      <img src="docs/images/sentence-scramble.webp" alt="Sentence Scramble: word bank and sentence-building area" width="100%" />
+      <img src="docs/images/sentence-scramble.webp" alt="Sentence Scramble solo mode: a correct sentence and inline feedback beside the instruction heading" width="100%" />
       <br /><strong>Sentence Scramble</strong><br />
-      Rearrange words into sentences in solo or teacher-created challenges.
+      Rearrange words into sentences in solo or teacher-created challenges, with inline solo feedback and retryable teacher challenges.
     </td>
   </tr>
   <tr>
@@ -47,11 +50,19 @@ An interactive, game-based English practice platform for individual learners and
 </table>
 
 <details>
-<summary>Difficulty selection and game setup previews</summary>
+<summary>Sentence Scramble — game setup and answer feedback</summary>
 
-| Number Balloons | Sentence Scramble |
+![Sentence Scramble difficulty selection and teacher mode](docs/images/sentence-scramble-setup.webp)
+
+**Solo mode:** Correct and incorrect answers are shown beside the instruction heading on wider screens and below it on narrow screens. Players can correct an incorrect attempt without leaving the challenge. The final adventure summary remains separate.
+
+![Sentence Scramble solo mode with red incorrect-answer feedback](docs/images/sentence-scramble-solo-incorrect.webp)
+
+**Teacher mode:** Checking a complete answer opens a compact result dialog. Incorrect answers offer Try Again and Show Answer; the solution is hidden by default. Back returns to the teacher form, while a fresh launch from the catalogue starts a new draft.
+
+| Incorrect answer | Correct answer |
 | --- | --- |
-| ![Number Balloons difficulty and number range](docs/images/number-balloons-setup.webp) | ![Sentence Scramble difficulty and teacher mode](docs/images/sentence-scramble-setup.webp) |
+| ![Teacher mode: incorrect answer with Try Again and Show Answer](docs/images/sentence-scramble-teacher-incorrect.webp) | ![Teacher mode: correct answer with Back and Home actions](docs/images/sentence-scramble-teacher-correct.webp) |
 
 </details>
 
@@ -67,7 +78,9 @@ An interactive, game-based English practice platform for individual learners and
 - **Reusable components:** shared game setup screens receive state and callbacks through props, while game mechanics remain within their respective modules.
 - **Centralised design system:** common CSS tokens, typography and controls coexist with individual game themes.
 - **Database security:** Row Level Security (RLS), restricted public table privileges and version-controlled SQL migrations.
-- **Automated regression coverage:** catalogue normalisation, filter combinations, category counts and shared game setup rendering and navigation.
+- **Route-based gameplay:** Number Balloons uses separate setup and play routes, with validated configuration and transient game sessions. Sentence Scramble preserves teacher drafts when returning within a session and resets them on a fresh launch.
+- **Automated regression coverage:** catalogue normalisation, filters, shared setup rendering, navigation, answer validation and retry shuffling.
+- **Continuous integration:** GitHub Actions runs quality checks and a production build on pushes to `main`. The application is hosted on Vercel.
 
 ## Technology stack
 
@@ -77,6 +90,7 @@ An interactive, game-based English practice platform for individual learners and
 | Styling | Tailwind CSS v4, shared CSS design tokens, scoped game styles |
 | Data | Supabase (PostgreSQL and Storage) |
 | Quality checks | ESLint, TypeScript, Node.js test runner |
+| CI and hosting | GitHub Actions, Vercel |
 
 ## Architecture
 
@@ -89,7 +103,7 @@ lib/          Supabase client, catalogue filtering and game data
 styles/       Shared tokens, typography, controls and layout
 public/       Static images and audio
 supabase/     Versioned database changes
-tests/        Catalogue and shared-component regression tests
+tests/        Catalogue, shared UI, navigation and gameplay regression tests
 docs/         Technical documentation and screenshots
 ```
 
@@ -117,15 +131,17 @@ Open <http://localhost:3000>.
 ## Testing & code quality
 
 ```bash
+npx next typegen
 npm run typecheck
 npm run lint
 npm test
 npm run build
 ```
 
-Tests cover catalogue normalisation, filter combinations, category counts, and shared game setup rendering and navigation. These are focused unit/regression tests, not an end-to-end gameplay suite. Production builds and integration checks require a configured environment and platform-compatible dependencies.
+Tests cover catalogue normalisation, filter combinations, category counts, shared game setup rendering, Number Balloons route parameters, Sentence Scramble navigation, answer validation and retry shuffling. These are focused unit/regression tests, not an end-to-end gameplay suite. Production builds and integration checks require a configured environment and platform-compatible dependencies.
 
-The last verified local application build passed, with 16 passing tests, no TypeScript or ESLint errors, and six ESLint warnings. These results are a development snapshot, not an automated CI status. See the [technical review](docs/technical-review.md) for remaining checks.
+The local verification on 10 December 2026 passed: 26 tests, no TypeScript or ESLint errors, five ESLint warnings relating to native image elements, and a successful production build. The Node.js test runner also reported module-type warnings. These results are a dated development snapshot, not an automated CI status; the badge above reflects the CI workflow. See the [technical review](docs/technical-review.md) for remaining checks.
+
 ### Continuous Integration
 
 GitHub Actions automatically validates every push to the `main` branch through dependency installation, Next.js type generation, TypeScript checking, ESLint, automated regression tests and production builds.
@@ -148,12 +164,13 @@ These controls were reviewed against the current development database configurat
 - [Typography](docs/typography.md)
 - [Shared game components](docs/shared-game-components.md)
 - [Catalogue and database](docs/game-catalog.md)
+- [Number Balloons navigation and responsive layout](docs/number-balloons-navigation.md)
+- [Sentence Scramble navigation and answer feedback](docs/sentence-scramble-navigation.md)
 - [Development guidelines](AGENTS.md)
 - [Technical review and remaining work](docs/technical-review.md)
 
 ## Roadmap
 
-- Continuous integration and a hosted demo
 - Complete database schema and safe seed data for reproducible setup
 - Broader automated gameplay, accessibility and responsive-layout testing
 - Shared audio and pronunciation utilities
