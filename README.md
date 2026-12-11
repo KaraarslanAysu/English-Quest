@@ -9,6 +9,8 @@ An interactive, game-based English practice platform for individual learners and
 
 **Deployment:** hosted on Vercel.
 
+[![Live Demo](https://img.shields.io/badge/Live_Demo-Visit_EnglishQuest-8057B5?logo=vercel&logoColor=white)](https://englishquest-aysu.vercel.app/)
+
 ![EnglishQuest homepage with skill, topic and game-type filters and game cards](docs/images/homepage.webp)
 
 *Homepage and database-driven game catalogue. All previews are screenshots of the application, not design mock-ups.*
