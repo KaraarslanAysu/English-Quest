@@ -1,7 +1,10 @@
 import type { NextConfig } from "next";
+import { getPublicStorageImagePatterns } from "./lib/game-image-sources";
 
 const nextConfig: NextConfig = {
-  /* config options here */
+  images: {
+    remotePatterns: getPublicStorageImagePatterns(process.env.NEXT_PUBLIC_SUPABASE_URL),
+  },
   experimental: {
     agentFeedback: true,
   },
