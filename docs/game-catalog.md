@@ -18,7 +18,7 @@ For example, Number Balloons has `['Listening', 'Vocabulary']`, `['Numbers']` an
 
 ## Data access and security
 
-The public client reads `games`, `words`, `game_items` and `who_is_it_characters`; Who Is It also uses public Storage URLs. Configure RLS and storage policies to expose only intended public content and deny anonymous writes unless explicitly required. Do not rely on client-side filters as an authorization boundary. Live policies and the full schema have not been audited. Maintain a schema/seed migration set before claiming that a new database can be provisioned from the repository alone.
+The public client reads `games`, `words`, `game_items` and `who_is_it_characters`; Who Is It also uses public Storage URLs. Configure RLS and storage policies to expose only intended public content and deny anonymous writes unless explicitly required. Do not rely on client-side filters as an authorization boundary. Live table grants, selected RLS and Storage policies, and anonymous API reads were reviewed on 12 December 2026; see [database access review](database-access-review.md). The full schema and live write paths were not audited. Maintain a schema/seed migration set before claiming that a new database can be provisioned from the repository alone.
 
 ## Verification
 

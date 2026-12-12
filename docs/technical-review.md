@@ -1,28 +1,40 @@
 # Technical review
 
-## Verified in the source snapshot
+## Current implementation
 
-- Five playable game routes and an alphabet activity; catalogue metadata is database-driven.
-- Central CSS entry point, tokens, shared component styles and two shared game setup screens.
-- Local database client configuration is read from environment variables; the supplied archive contained no `.env` files.
-- The catalogue migration is now included in the repository. It does not represent a full database schema.
+- Five playable games and a separate Alphabet Practice area; catalogue facets are driven by database metadata.
+- Shared CSS tokens, typography, UI controls and reusable paper-themed setup components preserve individual game themes.
+- Route-scoped transient game sessions reset on fresh entry; returning to edit a teacher challenge preserves the draft within its session.
+- House Explorer includes shuffled item order, responsive furniture placement, keyboard-visible SVG-aligned room controls and independent room pronunciation. Who Is It? includes character inspection and compact mobile controls. Alphabet Practice supports pronunciation speed and playback controls.
+- House Explorer and Who Is It? use shared image handling with a restricted public Storage optimizer pattern and fallback. No measured performance improvement is claimed.
+- The obsolete `components/HousePartsGame.tsx` and eight unused empty modules were removed in the local cleanup. The development diagnostic route `/test-supabase` is absent from the production build route list.
 
-## Subsequent local verification
+## Local verification — 12 December 2026
 
-- Local verification on 10 December 2026 passed Next.js route type generation, TypeScript, all 26 regression tests and a production build (15/15 static generation steps). ESLint reported zero errors and five native-image warnings; the test runner also reported module-type warnings. The previous Number Balloons missing-dependency warning is no longer present.
-- Database metadata confirmed RLS on all five current public tables. The read-only privileges migration was applied and the reported grants for `anon` and `authenticated` were reduced to SELECT on the four public content tables. The reviewed Storage policies did not grant public writes. These checks are not a full security audit or API-level authorization test.
-- The diagnostic route `/test-supabase` was removed and is absent from the subsequent production build route list.
-- GitHub Actions was configured and its first successful run was observed. Vercel reported a successful initial production deployment. CI and deployment results for subsequent commits should be checked independently.
-- Number Balloons now has distinct setup and play routes. Sentence Scramble uses canonical return paths, session-scoped teacher drafts, inline solo feedback and a retryable teacher result dialog. The developer reported successful local manual checks of these changes. See the [Number Balloons](number-balloons-navigation.md) and [Sentence Scramble](sentence-scramble-navigation.md) notes for regression checks.
-- The README uses application screenshots supplied during development; the updated Number Balloons gameplay and Sentence Scramble feedback screenshots reflect the recent changes.
+The developer ran the following checks after the responsive and accessibility refinements and the switch to Node.js 24.24.0 (npm 11.21.3, Next.js 16.4.6):
+
+| Check | Result |
+| --- | --- |
+| `npx next typegen` | Passed |
+| `npm run typecheck` | Passed |
+| `npm run lint` | No errors or warnings |
+| `npm test` | 42 passed; 0 failed, skipped or cancelled |
+| `npm run build` | Passed; 15/15 static generation steps |
+| `git diff --check` | No output |
+
+The module-type warnings seen in earlier runs are no longer present following the ESM configuration change. `.nvmrc` specifies 24 and `package.json` specifies `engines.node` as `24.x`. GitHub Actions already uses Node.js 24. Vercel's next deployment is intended to use 24.x; the saved dashboard setting and subsequent build/runtime have not yet been independently verified.
+
+The developer approved the responsive game designs and final House Explorer keyboard focus appearance. Individual feature notes document earlier isolated browser checks; those fixture-based checks are not equivalent to a full live browser suite. The latest local build supersedes older build-pending notes for the assembled source, but does not establish full browser compatibility, image delivery performance or accessibility conformance.
+
+## Database access review
+
+Database metadata and live anonymous read results were reviewed on 12 December 2026. Public content is readable and direct player history access is denied. Both client roles lack table/column write privileges. Storage and event-trigger configuration were reviewed. See [database access review](database-access-review.md) for the full scope and limitations.
 
 ## Follow-up work
 
-- Test authorization through the public API, including denial of unauthorized anonymous writes. Review public content exposure and supply a complete schema and safe seed dataset for reproducible setup.
-- `components/HousePartsGame.tsx` has no discovered route import; the active route uses `games/house-parts/HousePartGame.tsx`. Review whether the legacy component can be removed before deleting it.
-- Recheck route navigation, session cleanup, answer feedback and retry behaviour on the latest production deployment, including direct route entry and browser Back.
-- Review remaining lint warnings: five native image usages. Review the Node.js test runner module-type warnings separately; avoid a package-wide module configuration change without compatibility checks. Avoid changing animation behaviour or image layout without browser regression tests.
-- Add end-to-end coverage for complete gameplay, restart, teacher flows, keyboard interactions and responsive layouts.
-- Update database descriptions for Hangman, Sentence Scramble and Who Is It to match their actual gameplay. These are content changes, not source-code fixes.
-- Refresh README screenshots after significant visual changes.
-- Verify ownership and licensing of game artwork and audio before public distribution. No license is assumed or assigned by this review.
+- The Sentence Scramble desktop gameplay preview and ten mobile screenshots were refreshed from application captures on 12 December 2026. Other desktop previews were retained; update those if later changes make them misleading.
+- Confirm the next GitHub Actions run and Vercel deployment, including the Node major version. Smoke-test direct route entry, browser Back, session cleanup, audio, image delivery and gameplay on the published version.
+- Extend automated coverage for complete gameplay, restart, teacher flows, keyboard interactions and responsive layouts. Verify physical devices and Safari, and review accessibility beyond the current focused improvements.
+- Review asset ownership and licensing before public distribution. No license is assumed or assigned here.
+- Supply a complete initial schema and safe seed dataset for reproducible setup; the current migrations are incremental. Review catalogue descriptions and public content fields before expanding the application.
+- Before enabling accounts or personal progress, implement and test per-user authorization. Live write denial, authenticated API sessions and a comprehensive security audit remain outside the completed review.

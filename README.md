@@ -13,7 +13,7 @@ An interactive, game-based English practice platform for individual learners and
 
 ![EnglishQuest homepage with skill, topic and game-type filters and game cards](docs/images/homepage.webp)
 
-*Homepage and database-driven game catalogue. All previews are screenshots of the application, not design mock-ups.*
+*Homepage and database-driven game catalogue. Desktop previews are application screenshots captured during development; the Sentence Scramble gameplay preview and mobile gallery were refreshed on 12 December 2026. Other desktop previews are retained from earlier revisions.*
 
 ## Interactive games
 
@@ -34,10 +34,10 @@ An interactive, game-based English practice platform for individual learners and
     <td width="50%" valign="top">
       <img src="docs/images/house-explorer.webp" alt="House Explorer: furniture cards and four illustrated rooms" width="100%" />
       <br /><strong>House Explorer</strong><br />
-      Match household objects to their rooms and practise everyday vocabulary.
+      Match household objects to illustrated rooms using drag-and-drop, touch or keyboard controls, and listen to room pronunciation.
     </td>
     <td width="50%" valign="top">
-      <img src="docs/images/sentence-scramble.webp" alt="Sentence Scramble solo mode: a correct sentence and inline feedback beside the instruction heading" width="100%" />
+      <img src="docs/images/sentence-scramble.webp" alt="Sentence Scramble solo mode: progress counters, an empty sentence area, a shuffled word bank and answer controls" width="100%" />
       <br /><strong>Sentence Scramble</strong><br />
       Rearrange words into sentences in solo or teacher-created challenges, with inline solo feedback and retryable teacher challenges.
     </td>
@@ -46,7 +46,7 @@ An interactive, game-based English practice platform for individual learners and
     <td colspan="2" valign="top">
       <img src="docs/images/who-is-it.webp" alt="Who Is It: character board, question selection and elimination history" width="100%" />
       <br /><strong>Who Is It?</strong><br />
-      Ask questions, eliminate characters and identify the mystery person while practising descriptive language and reading comprehension.
+      Ask questions, inspect portraits, eliminate characters and identify the mystery person while practising descriptive language.
     </td>
   </tr>
 </table>
@@ -72,7 +72,76 @@ An interactive, game-based English practice platform for individual learners and
 
 ![Alphabet Practice with letter cards, audio controls and Listen and Find activity](docs/images/alphabet-practice.webp)
 
-**Alphabet Practice** is a separate learning area for exploring letters, hearing pronunciation and reinforcing letter recognition through listening activities.
+**Alphabet Practice** is a separate learning area for exploring letters, hearing pronunciation at normal or slow speed and reinforcing letter recognition through the Listen & Find activity.
+
+## Mobile experience
+
+The mobile layouts adapt the catalogue, game controls and learning activities to narrow screens. The following screenshots show the application in use on 12 December 2026.
+
+<table>
+  <tr>
+    <td width="33%" align="center" valign="top">
+      <strong>Homepage</strong><br />
+      <img src="docs/images/mobile/homepage.webp" alt="Mobile homepage with EnglishQuest navigation, hero illustration and learning links" width="220" />
+    </td>
+    <td width="33%" align="center" valign="top">
+      <strong>Game catalogue</strong><br />
+      <img src="docs/images/mobile/game-catalog.webp" alt="Mobile game catalogue with skill filters, topic and game type dropdowns and game cards" width="220" />
+    </td>
+    <td width="33%" align="center" valign="top">
+      <strong>Number Balloons</strong><br />
+      <img src="docs/images/mobile/number-balloons.webp" alt="Mobile Number Balloons gameplay with the written prompt twelve and numbered balloons" width="220" />
+    </td>
+  </tr>
+  <tr>
+    <td width="33%" align="center" valign="top">
+      <strong>Hangman</strong><br />
+      <img src="docs/images/mobile/hangman.webp" alt="Mobile Hangman solo game with drawing, letter keyboard, mistakes and Show Hint" width="220" />
+    </td>
+    <td width="33%" align="center" valign="top">
+      <strong>House Explorer</strong><br />
+      <img src="docs/images/mobile/house-explorer.webp" alt="Mobile House Explorer with four furnished rooms, feedback, progress and remaining objects" width="220" />
+    </td>
+    <td width="33%" align="center" valign="top">
+      <strong>Who Is It?</strong><br />
+      <img src="docs/images/mobile/who-is-it.webp" alt="Mobile character board with eliminated portraits, question categories and question history" width="220" />
+    </td>
+  </tr>
+</table>
+
+### Sentence Scramble — solo and teacher modes
+
+Both modes support touch-based word selection and sentence construction. The teacher-created challenge uses a custom sentence rather than the built-in solo challenges.
+
+<table>
+  <tr>
+    <td width="50%" align="center" valign="top">
+      <strong>Solo mode</strong><br />
+      <img src="docs/images/mobile/sentence-scramble-solo.webp" alt="Mobile Sentence Scramble hard-level solo challenge with two selected words and a word bank" width="260" />
+    </td>
+    <td width="50%" align="center" valign="top">
+      <strong>Teacher mode</strong><br />
+      <img src="docs/images/mobile/sentence-scramble-teacher.webp" alt="Mobile Sentence Scramble teacher-created challenge with fifteen scrambled words and answer controls" width="260" />
+    </td>
+  </tr>
+</table>
+
+### Alphabet Practice — Explore and Listen & Find
+
+Letter pronunciation and the listening activity have separate layouts, with speed and accent controls available in both modes.
+
+<table>
+  <tr>
+    <td width="50%" align="center" valign="top">
+      <strong>Explore</strong><br />
+      <img src="docs/images/mobile/alphabet-explore.webp" alt="Mobile alphabet Explore mode with letter cards and pronunciation controls" width="260" />
+    </td>
+    <td width="50%" align="center" valign="top">
+      <strong>Listen &amp; Find</strong><br />
+      <img src="docs/images/mobile/alphabet-listen-and-find.webp" alt="Mobile alphabet listening quiz with replay, score, mistakes and four letter choices" width="260" />
+    </td>
+  </tr>
+</table>
 
 ## Engineering highlights
 
@@ -80,15 +149,18 @@ An interactive, game-based English practice platform for individual learners and
 - **Reusable components:** shared game setup screens receive state and callbacks through props, while game mechanics remain within their respective modules.
 - **Centralised design system:** common CSS tokens, typography and controls coexist with individual game themes.
 - **Database security:** Row Level Security (RLS), restricted public table privileges and version-controlled SQL migrations.
-- **Route-based gameplay:** Number Balloons uses separate setup and play routes, with validated configuration and transient game sessions. Sentence Scramble preserves teacher drafts when returning within a session and resets them on a fresh launch.
-- **Automated regression coverage:** catalogue normalisation, filters, shared setup rendering, navigation, answer validation and retry shuffling.
+- **Session lifecycle:** route-based setup and gameplay, fresh rounds on re-entry, and teacher drafts preserved when returning to edit within the same session.
+- **Responsive interaction:** compact mobile game layouts, keyboard-visible House Explorer room controls and character inspection in Who Is It?.
+- **Image delivery:** shared Next.js image handling for game assets, with a restricted public Storage optimization pattern and direct-loading fallback.
+- **Automated regression coverage:** catalogue filtering, image source validation, game sessions, navigation, teacher drafts, answer validation, shuffling and shared setup rendering.
 - **Continuous integration:** GitHub Actions runs quality checks and a production build on pushes to `main`. The application is hosted on Vercel.
 
 ## Technology stack
 
 | Area | Technologies |
 | --- | --- |
-| Application | Next.js App Router, React, TypeScript |
+| Application | Next.js 16 (App Router), React 19, TypeScript |
+| Runtime | Node.js 24.x, npm |
 | Styling | Tailwind CSS v4, shared CSS design tokens, scoped game styles |
 | Data | Supabase (PostgreSQL and Storage) |
 | Quality checks | ESLint, TypeScript, Node.js test runner |
@@ -113,9 +185,12 @@ The catalogue separates database access from client-side filtering. Game covers 
 
 ## Getting started
 
-Requirements: Node.js 22 or later, npm and an EnglishQuest-compatible Supabase project.
+Requirements: Node.js 24.x, npm and an EnglishQuest-compatible Supabase project. The Node major version is pinned in `.nvmrc` and `package.json` and used by GitHub Actions.
 
 ```bash
+# With nvm installed
+nvm install
+nvm use
 npm ci
 cp .env.example .env.local
 ```
@@ -140,15 +215,26 @@ npm test
 npm run build
 ```
 
-Tests cover catalogue normalisation, filter combinations, category counts, shared game setup rendering, Number Balloons route parameters, Sentence Scramble navigation, answer validation and retry shuffling. These are focused unit/regression tests, not an end-to-end gameplay suite. Production builds and integration checks require a configured environment and platform-compatible dependencies.
+The focused regression suite covers catalogue filters, image source validation, session boundaries, navigation, teacher form state, furniture shuffling, answer matching and shared setup rendering. It is not a full end-to-end gameplay suite.
 
-The local verification on 10 December 2026 passed: 26 tests, no TypeScript or ESLint errors, five ESLint warnings relating to native image elements, and a successful production build. The Node.js test runner also reported module-type warnings. These results are a dated development snapshot, not an automated CI status; the badge above reflects the CI workflow. See the [technical review](docs/technical-review.md) for remaining checks.
+**Local verification — 12 December 2026** (Node.js 24.24.0, npm 11.21.3, Next.js 16.4.6):
+
+| Check | Result |
+| --- | --- |
+| Next.js route type generation | Passed |
+| TypeScript | No errors |
+| ESLint | No errors or warnings |
+| Automated tests | 42 passed, 0 failed |
+| Production build | Passed (15/15 static generation steps) |
+| `git diff --check` | Passed |
+
+These are local results for the current development changes, not a claim about a new CI run or deployment. See the [technical review](docs/technical-review.md) for scope and outstanding checks.
 
 ### Continuous Integration
 
 GitHub Actions automatically validates every push to the `main` branch through dependency installation, Next.js type generation, TypeScript checking, ESLint, automated regression tests and production builds.
 
-Supabase configuration is supplied through GitHub Actions repository secrets rather than committed to source control.
+The workflow uses Node.js 24 and `npm ci`. Supabase configuration is supplied through repository secrets rather than committed to source control. The next deployment is intended to use Node.js 24.x; its build logs and runtime must be checked after release.
 
 ## Database & security
 
@@ -158,7 +244,7 @@ Supabase configuration is supplied through GitHub Actions repository secrets rat
 - Public Storage buckets serve intended game assets; reviewed policies do not grant anonymous uploads or deletions.
 - The development-only database diagnostic route has been removed.
 
-These controls were reviewed against the current development database configuration. They do not constitute a comprehensive security audit or an end-to-end authorization test.
+On 12 December 2026, database metadata and live anonymous API reads were checked: the four public content tables returned HTTP 200, while direct access to player history was denied with HTTP 401 / PostgreSQL code `42501`. No inactive content was returned. Table and column write privileges were absent for both public client roles. See the [database access review](docs/database-access-review.md) for evidence, scope and limitations. This is a configuration review, not a penetration test.
 
 ## Documentation
 
@@ -168,6 +254,12 @@ These controls were reviewed against the current development database configurat
 - [Catalogue and database](docs/game-catalog.md)
 - [Number Balloons navigation and responsive layout](docs/number-balloons-navigation.md)
 - [Sentence Scramble navigation and answer feedback](docs/sentence-scramble-navigation.md)
+- [Game session lifecycle](docs/game-session-lifecycle.md)
+- [Game image loading](docs/game-image-optimization.md)
+- [House Explorer responsive controls](docs/house-explorer-responsive.md)
+- [Who Is It? responsive controls](docs/who-is-it-responsive.md)
+- [Alphabet responsive layout and audio](docs/alphabet-responsive-audio.md)
+- [Database access review](docs/database-access-review.md)
 - [Development guidelines](AGENTS.md)
 - [Technical review and remaining work](docs/technical-review.md)
 
