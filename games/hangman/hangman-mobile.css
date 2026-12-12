@@ -106,6 +106,12 @@
   .hg-game .hg-keyboard-label { margin-bottom: .3rem; font-size: 1rem; line-height: 1.25; }
   .hg-game .hg-keyboard { grid-template-columns: repeat(7, minmax(0, 1fr)); gap: .25rem; }
   .hg-game .hg-keyboard button { min-width: 0; height: clamp(2.35rem, 11vw, 2.75rem); font-size: 1.125rem; }
+  /* Prefer the approved desktop face; use a calligraphic web font where it is unavailable. */
+  .hg-game .hg-keyboard button > span:first-child,
+  .hg-game .hg-slot > span {
+    font-family: "Apple Chancery", var(--hg-letter-font, "Palatino"), "Palatino Linotype", serif;
+    font-style: normal;
+  }
   .hg-game .hg-keyboard button:focus-visible, .hg-game .hg-back:focus-visible { outline: 2px solid #716493; outline-offset: 2px; }
   .hg-game .hg-keyboard button > span:nth-child(2) { top: -.25rem; right: -.15rem; font-size: 1.15rem; }
   .hg-game .hg-note { margin-top: .65rem; padding-top: .45rem; }

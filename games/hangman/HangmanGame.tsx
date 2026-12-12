@@ -2,8 +2,19 @@
 "use client";
 
 import { useLayoutEffect, useId, useRef, useState } from "react";
+import { Charm } from "next/font/google";
 import HangmanDrawing from "./HangmanDrawing";
 import "./hangman-mobile.css";
+
+// Keep the notebook lettering on devices without the desktop cursive face.
+const letterFont = Charm({
+  subsets: ["latin"],
+  weight: "700",
+  variable: "--hg-letter-font",
+  display: "swap",
+  preload: false,
+  adjustFontFallback: false,
+});
 
 const letters = "ABCDEFGHIJKLMNOPQRSTUVWXYZ".split("");
 const MAX_MISTAKES = 6;
@@ -61,7 +72,7 @@ export default function HangmanGame({ word, hint, mode, onBack }: HangmanProps) 
 
 
   return (
-    <main className="hg-game min-h-screen bg-[#FBEEE7] px-4 py-5 sm:px-8 sm:py-7">
+    <main className={`hg-game ${letterFont.variable} min-h-screen bg-[#FBEEE7] px-4 py-5 sm:px-8 sm:py-7`}>
       <div className="mx-auto max-w-295">
         <section
           className="hg-paper relative overflow-hidden rounded-[5px] border border-[#EAE4DA] bg-[#FDFBF7] px-5 py-6 shadow-[0_18px_55px_rgba(54,48,75,0.12)] sm:px-10 sm:py-8 lg:px-12"
