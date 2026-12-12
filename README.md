@@ -168,7 +168,7 @@ Letter pronunciation and the listening activity have separate layouts, with spee
 - **Session lifecycle:** route-based setup and gameplay, fresh rounds on re-entry, and teacher drafts preserved when returning to edit within the same session.
 - **Responsive interaction:** compact mobile game layouts, keyboard-visible House Explorer room controls and character inspection in Who Is It?.
 - **Image delivery:** shared Next.js image handling for game assets, with a restricted public Storage optimization pattern and direct-loading fallback.
-- **Automated regression coverage:** catalogue filtering, image source validation, game sessions, navigation, teacher drafts, answer validation, shuffling and shared setup rendering.
+- **Automated regression coverage:** catalogue filtering, image source validation, game sessions, UUID generation, navigation, teacher drafts, answer validation, shuffling and shared setup rendering.
 - **Continuous integration:** GitHub Actions runs quality checks and a production build on pushes to `main`. The application is hosted on Vercel.
 
 ## Technology stack
@@ -231,7 +231,7 @@ npm test
 npm run build
 ```
 
-The focused regression suite covers catalogue filters, image source validation, session boundaries, navigation, teacher form state, furniture shuffling, answer matching and shared setup rendering. It is not a full end-to-end gameplay suite.
+The focused regression suite covers catalogue filters, image source validation, session boundaries, session ID generation, navigation, teacher form state, furniture shuffling, answer matching and shared setup rendering. It is not a full end-to-end gameplay suite.
 
 **Local verification — 12 December 2026** (Node.js 24.24.0, npm 11.21.3, Next.js 16.4.6):
 
@@ -240,11 +240,11 @@ The focused regression suite covers catalogue filters, image source validation, 
 | Next.js route type generation | Passed |
 | TypeScript | No errors |
 | ESLint | No errors or warnings |
-| Automated tests | 42 passed, 0 failed |
+| Automated tests | 45 passed, 0 failed |
 | Production build | Passed (15/15 static generation steps) |
 | `git diff --check` | Passed |
 
-These are local results for the current development changes, not a claim about a new CI run or deployment. See the [technical review](docs/technical-review.md) for scope and outstanding checks.
+These local results include the mobile Hangman font and local-network session ID fixes. Hangman Solo gameplay was manually checked on an iPhone 17 Pro in Safari and Chrome; the local production-mode Chrome check showed the intended lettering and no visible error overlay. See the [technical review](docs/technical-review.md) for scope and outstanding checks. CI and deployment for these fixes have not yet been verified.
 
 ### Continuous Integration
 

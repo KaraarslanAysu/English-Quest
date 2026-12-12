@@ -11,20 +11,30 @@
 
 ## Local verification — 12 December 2026
 
-The developer ran the following checks after the responsive and accessibility refinements and the switch to Node.js 24.24.0 (npm 11.21.3, Next.js 16.4.6):
+The developer ran the following checks after the mobile Hangman font and local-network session ID fixes, using Node.js 24.24.0 (npm 11.21.3, Next.js 16.4.6):
 
 | Check | Result |
 | --- | --- |
 | `npx next typegen` | Passed |
 | `npm run typecheck` | Passed |
 | `npm run lint` | No errors or warnings |
-| `npm test` | 42 passed; 0 failed, skipped or cancelled |
+| `npm test` | 45 passed; 0 failed, skipped or cancelled |
 | `npm run build` | Passed; 15/15 static generation steps |
 | `git diff --check` | No output |
 
 The module-type warnings seen in earlier runs are no longer present following the ESM configuration change. `.nvmrc` specifies 24 and `package.json` specifies `engines.node` as `24.x`. GitHub Actions already uses Node.js 24. The Vercel production deployment of commit `ae77722` was marked Ready on 12 December 2026, and the build log confirmed the switch from Node.js 26.x to 24.x. GitHub Actions CI #8 passed for the same commit. These observations confirm the deployment and CI status, not every live runtime interaction.
 
 The developer approved the responsive game designs and final House Explorer keyboard focus appearance. Individual feature notes document earlier isolated browser checks; those fixture-based checks are not equivalent to a full live browser suite. The latest local build supersedes older build-pending notes for the assembled source, but does not establish full browser compatibility, image delivery performance or accessibility conformance.
+
+## Mobile Hangman and local-network compatibility — 12 December 2026
+
+- Hangman mobile keyboard and revealed word letters prefer Apple Chancery, with a bundled Charm Bold web font as a fallback and a final serif fallback. `next/font/google` provides the web font. The CSS applies below 768 CSS pixels and preserves the notebook theme and existing desktop styling. The font faces are similar, not guaranteed to be visually identical across devices.
+- Hangman, Sentence Scramble and Number Balloons use `lib/game-session-id.ts` for transient launch identifiers. It prefers `crypto.randomUUID()` when available and uses cryptographically random bytes from `crypto.getRandomValues()` to construct a UUID v4 when the native method is unavailable (for example, on a local HTTP connection). These identifiers are not authentication tokens. Three new regression tests cover native UUID generation, fallback version/variant bits and valid distinct fallback IDs.
+- Manual checks on an iPhone 17 Pro showed the intended keyboard appearance and working Hangman Solo controls in Safari and Chrome. A subsequent local production-mode Chrome check showed the desired design without a visible error overlay. This does not establish full Teacher Mode coverage, all game flows, or behaviour on other devices.
+- During local development, Chrome on iOS displayed a React hydration attribute mismatch on the root HTML element involving `__gcrremoteframetoken`. The observed attribute is consistent with browser-injected metadata. No corresponding visible error was reported in the Safari check. No hydration warning suppression was added; the absence of a development overlay in production does not prove that the underlying mismatch is gone.
+- A temporary local development origin allowance was removed before committing. Local HTTP support is for development and testing; production should continue to use HTTPS.
+
+The local verification table above reflects the assembled changes (45 tests). The source fixes are recorded in commits `9d3ceab` and `733db4d`; their CI and production deployment have not yet been verified. The published deployment evidence above applies to the earlier commit `ae77722`.
 
 ## Database access review
 
@@ -33,7 +43,9 @@ Database metadata and live anonymous read results were reviewed on 12 December 2
 ## Follow-up work
 
 - The Sentence Scramble and Who Is It? desktop gameplay previews and eleven mobile screenshots were refreshed from application captures on 12 December 2026, including the Who Is It? character preview dialog. Other desktop previews were retained; update those if later changes make them misleading.
-- Smoke-test direct route entry, browser Back, session cleanup, audio, image delivery and gameplay on the published version.
+- Verify CI and the production deployment for the mobile font and session ID fixes; smoke-test direct route entry, browser Back, session cleanup, audio, image delivery and gameplay on the published version.
+- Repeat Hangman Solo and Teacher flows on physical iOS devices over HTTPS; check remaining game flows and investigate any reproducible hydration mismatch without globally suppressing warnings.
+- Revisit ESLint 10 when the import, React and JSX accessibility plugins declare compatible peer dependencies. A strict dry-run installation was blocked; ESLint 9.39.5 is retained temporarily. Investigate the Vercel npm `cache-dir` warning separately; its source has not been established.
 - Extend automated coverage for complete gameplay, restart, teacher flows, keyboard interactions and responsive layouts. Verify physical devices and Safari, and review accessibility beyond the current focused improvements.
 - Review asset ownership and licensing before public distribution. No license is assumed or assigned here.
 - Supply a complete initial schema and safe seed dataset for reproducible setup; the current migrations are incremental. Review catalogue descriptions and public content fields before expanding the application.
