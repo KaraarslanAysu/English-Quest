@@ -22,7 +22,7 @@ The developer ran the following checks after the responsive and accessibility re
 | `npm run build` | Passed; 15/15 static generation steps |
 | `git diff --check` | No output |
 
-The module-type warnings seen in earlier runs are no longer present following the ESM configuration change. `.nvmrc` specifies 24 and `package.json` specifies `engines.node` as `24.x`. GitHub Actions already uses Node.js 24. Vercel's next deployment is intended to use 24.x; the saved dashboard setting and subsequent build/runtime have not yet been independently verified.
+The module-type warnings seen in earlier runs are no longer present following the ESM configuration change. `.nvmrc` specifies 24 and `package.json` specifies `engines.node` as `24.x`. GitHub Actions already uses Node.js 24. The Vercel production deployment of commit `ae77722` was marked Ready on 12 December 2026, and the build log confirmed the switch from Node.js 26.x to 24.x. GitHub Actions CI #8 passed for the same commit. These observations confirm the deployment and CI status, not every live runtime interaction.
 
 The developer approved the responsive game designs and final House Explorer keyboard focus appearance. Individual feature notes document earlier isolated browser checks; those fixture-based checks are not equivalent to a full live browser suite. The latest local build supersedes older build-pending notes for the assembled source, but does not establish full browser compatibility, image delivery performance or accessibility conformance.
 
@@ -32,8 +32,8 @@ Database metadata and live anonymous read results were reviewed on 12 December 2
 
 ## Follow-up work
 
-- The Sentence Scramble desktop gameplay preview and ten mobile screenshots were refreshed from application captures on 12 December 2026. Other desktop previews were retained; update those if later changes make them misleading.
-- Confirm the next GitHub Actions run and Vercel deployment, including the Node major version. Smoke-test direct route entry, browser Back, session cleanup, audio, image delivery and gameplay on the published version.
+- The Sentence Scramble and Who Is It? desktop gameplay previews and eleven mobile screenshots were refreshed from application captures on 12 December 2026, including the Who Is It? character preview dialog. Other desktop previews were retained; update those if later changes make them misleading.
+- Smoke-test direct route entry, browser Back, session cleanup, audio, image delivery and gameplay on the published version.
 - Extend automated coverage for complete gameplay, restart, teacher flows, keyboard interactions and responsive layouts. Verify physical devices and Safari, and review accessibility beyond the current focused improvements.
 - Review asset ownership and licensing before public distribution. No license is assumed or assigned here.
 - Supply a complete initial schema and safe seed dataset for reproducible setup; the current migrations are incremental. Review catalogue descriptions and public content fields before expanding the application.

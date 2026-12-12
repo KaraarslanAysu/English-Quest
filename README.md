@@ -13,7 +13,7 @@ An interactive, game-based English practice platform for individual learners and
 
 ![EnglishQuest homepage with skill, topic and game-type filters and game cards](docs/images/homepage.webp)
 
-*Homepage and database-driven game catalogue. Desktop previews are application screenshots captured during development; the Sentence Scramble gameplay preview and mobile gallery were refreshed on 12 December 2026. Other desktop previews are retained from earlier revisions.*
+*Homepage and database-driven game catalogue. Desktop previews are application screenshots captured during development; the Sentence Scramble and Who Is It? gameplay previews and mobile gallery were refreshed on 12 December 2026. Other desktop previews are retained from earlier revisions.*
 
 ## Interactive games
 
@@ -44,7 +44,7 @@ An interactive, game-based English practice platform for individual learners and
   </tr>
   <tr>
     <td colspan="2" valign="top">
-      <img src="docs/images/who-is-it.webp" alt="Who Is It: character board, question selection and elimination history" width="100%" />
+      <img src="docs/images/who-is-it.webp" alt="Who Is It: character board with individual portrait preview icons, elimination controls and question history" width="100%" />
       <br /><strong>Who Is It?</strong><br />
       Ask questions, inspect portraits, eliminate characters and identify the mystery person while practising descriptive language.
     </td>
@@ -80,20 +80,23 @@ The mobile layouts adapt the catalogue, game controls and learning activities to
 
 <table>
   <tr>
-    <td width="33%" align="center" valign="top">
+    <td width="50%" align="center" valign="top">
       <strong>Homepage</strong><br />
-      <img src="docs/images/mobile/homepage.webp" alt="Mobile homepage with EnglishQuest navigation, hero illustration and learning links" width="220" />
+      <img src="docs/images/mobile/homepage.webp" alt="Mobile homepage with EnglishQuest navigation, hero illustration and learning links" width="260" />
     </td>
-    <td width="33%" align="center" valign="top">
+    <td width="50%" align="center" valign="top">
       <strong>Game catalogue</strong><br />
-      <img src="docs/images/mobile/game-catalog.webp" alt="Mobile game catalogue with skill filters, topic and game type dropdowns and game cards" width="220" />
+      <img src="docs/images/mobile/game-catalog.webp" alt="Mobile game catalogue with skill filters, topic and game type dropdowns and game cards" width="260" />
     </td>
+  </tr>
+</table>
+
+<table>
+  <tr>
     <td width="33%" align="center" valign="top">
       <strong>Number Balloons</strong><br />
       <img src="docs/images/mobile/number-balloons.webp" alt="Mobile Number Balloons gameplay with the written prompt twelve and numbered balloons" width="220" />
     </td>
-  </tr>
-  <tr>
     <td width="33%" align="center" valign="top">
       <strong>Hangman</strong><br />
       <img src="docs/images/mobile/hangman.webp" alt="Mobile Hangman solo game with drawing, letter keyboard, mistakes and Show Hint" width="220" />
@@ -102,9 +105,22 @@ The mobile layouts adapt the catalogue, game controls and learning activities to
       <strong>House Explorer</strong><br />
       <img src="docs/images/mobile/house-explorer.webp" alt="Mobile House Explorer with four furnished rooms, feedback, progress and remaining objects" width="220" />
     </td>
-    <td width="33%" align="center" valign="top">
-      <strong>Who Is It?</strong><br />
-      <img src="docs/images/mobile/who-is-it.webp" alt="Mobile character board with eliminated portraits, question categories and question history" width="220" />
+  </tr>
+</table>
+
+### Who Is It? — gameplay and character preview
+
+Players can use the eye icon to inspect an enlarged character portrait without changing their elimination or guess selection.
+
+<table>
+  <tr>
+    <td width="50%" align="center" valign="top">
+      <strong>Gameplay</strong><br />
+      <img src="docs/images/mobile/who-is-it.webp" alt="Mobile character board with eliminated portraits, question categories and question history" width="260" />
+    </td>
+    <td width="50%" align="center" valign="top">
+      <strong>Character preview</strong><br />
+      <img src="docs/images/mobile/who-is-it-character-preview.webp" alt="Mobile Who Is It character preview dialog with an enlarged portrait and Close button" width="260" />
     </td>
   </tr>
 </table>
@@ -234,7 +250,7 @@ These are local results for the current development changes, not a claim about a
 
 GitHub Actions automatically validates every push to the `main` branch through dependency installation, Next.js type generation, TypeScript checking, ESLint, automated regression tests and production builds.
 
-The workflow uses Node.js 24 and `npm ci`. Supabase configuration is supplied through repository secrets rather than committed to source control. The next deployment is intended to use Node.js 24.x; its build logs and runtime must be checked after release.
+The workflow uses Node.js 24 and `npm ci`. Supabase configuration is supplied through repository secrets rather than committed to source control. The 12 December 2026 production deployment of commit `ae77722` was marked Ready on Vercel, with build logs confirming Node.js 24.x. GitHub Actions CI #8 passed for the same commit. Live gameplay and runtime checks are tracked separately.
 
 ## Database & security
 
