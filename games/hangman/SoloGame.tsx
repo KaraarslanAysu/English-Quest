@@ -5,6 +5,7 @@ import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { supabase } from "@/lib/supabase";
 import HangmanGame from "./HangmanGame";
+import { returnToSetup, soloPath } from "./navigation";
 
 type Difficulty = "easy" | "medium" | "hard";
 
@@ -15,10 +16,12 @@ interface WordEntry {
 
 interface SoloGameProps {
   difficulty: Difficulty;
+  session: string | null;
 }
 
-export default function SoloGame({ difficulty }: SoloGameProps) {
+export default function SoloGame({ difficulty, session }: SoloGameProps) {
   const router = useRouter();
+  const goBack = () => returnToSetup(router, soloPath, session);
 
   const [selectedWord, setSelectedWord] = useState<WordEntry | null>(null);
   const [loading, setLoading] = useState(true);
@@ -103,7 +106,7 @@ export default function SoloGame({ difficulty }: SoloGameProps) {
 
           <button
             type="button"
-            onClick={() => router.push("/games/hangman")}
+            onClick={goBack}
             className="mt-4 font-semibold text-[#A56B26] hover:underline"
           >
             ← Back to Main Menu
@@ -118,7 +121,7 @@ export default function SoloGame({ difficulty }: SoloGameProps) {
       word={selectedWord.word.toUpperCase()}
       hint={selectedWord.definition}
       mode="solo"
-      onBack={() => router.push("/games/hangman")}
+      onBack={goBack}
     />
   );
 }

@@ -1,8 +1,9 @@
 
 "use client";
 
-import { useState } from "react";
+import { useLayoutEffect, useId, useRef, useState } from "react";
 import HangmanDrawing from "./HangmanDrawing";
+import "./hangman-mobile.css";
 
 const letters = "ABCDEFGHIJKLMNOPQRSTUVWXYZ".split("");
 const MAX_MISTAKES = 6;
@@ -16,6 +17,26 @@ interface HangmanProps {
 
 export default function HangmanGame({ word, hint, mode, onBack }: HangmanProps) {
   const [guessedLetters, setGuessedLetters] = useState<string[]>([]);
+  const hintText = hint || "No hint available. Good luck!";
+  const hintDialogRef = useRef<HTMLDialogElement>(null);
+  const hintDialogTitleId = useId();
+  const hasHint = hint.trim().length > 0;
+
+  // A mobile-only dialog must not remain open after leaving the route or
+  // switching to the desktop layout.
+  useLayoutEffect(() => {
+    const dialog = hintDialogRef.current;
+    const mobile = window.matchMedia("(max-width: 767px)");
+    const closeOnDesktop = () => {
+      if (!mobile.matches && dialog?.open) dialog.close();
+    };
+    mobile.addEventListener("change", closeOnDesktop);
+    return () => {
+      mobile.removeEventListener("change", closeOnDesktop);
+      if (dialog?.open) dialog.close();
+    };
+  }, [hasHint]);
+
   const normalizedWord = word.toUpperCase();
   const wrongGuesses = guessedLetters.filter(
     (letter) => !normalizedWord.includes(letter)
@@ -40,10 +61,10 @@ export default function HangmanGame({ word, hint, mode, onBack }: HangmanProps) 
 
 
   return (
-    <main className="min-h-screen bg-[#FBEEE7] px-4 py-5 sm:px-8 sm:py-7">
+    <main className="hg-game min-h-screen bg-[#FBEEE7] px-4 py-5 sm:px-8 sm:py-7">
       <div className="mx-auto max-w-295">
         <section
-          className="relative overflow-hidden rounded-[5px] border border-[#EAE4DA] bg-[#FDFBF7] px-5 py-6 shadow-[0_18px_55px_rgba(54,48,75,0.12)] sm:px-10 sm:py-8 lg:px-12"
+          className="hg-paper relative overflow-hidden rounded-[5px] border border-[#EAE4DA] bg-[#FDFBF7] px-5 py-6 shadow-[0_18px_55px_rgba(54,48,75,0.12)] sm:px-10 sm:py-8 lg:px-12"
           style={{
             backgroundImage:
               "radial-gradient(#DED8CE 1px, transparent 1px)",
@@ -51,21 +72,21 @@ export default function HangmanGame({ word, hint, mode, onBack }: HangmanProps) 
           }}
         >
           {/* Notebook margin */}
-          <div className="absolute bottom-0 left-8 top-0 w-px bg-[#EABBC6] opacity-70 sm:left-12" />
+          <div className="hg-margin absolute bottom-0 left-8 top-0 w-px bg-[#EABBC6] opacity-70 sm:left-12" />
 
           {/* Back button */}
           <button
             type="button"
             onClick={onBack}
-            className="relative z-10 mb-4 rounded-full bg-[#EAE2F7] px-4 py-2 text-sm font-semibold text-[#716493] transition hover:bg-[#DDD2F0]"
+            className="hg-back relative z-10 mb-4 rounded-full bg-[#EAE2F7] px-4 py-2 text-sm font-semibold text-[#716493] transition hover:bg-[#DDD2F0]"
           >
             ← Back
           </button>
 
           {/* Header */}
-          <header className="relative mb-5 flex flex-col justify-between gap-3 sm:flex-row sm:items-start">
-            <div className="pl-2">
-              <p className="mb-1 text-xs font-bold uppercase tracking-[0.3em] text-[#A69BCB]">
+          <header className="hg-header relative mb-5 flex flex-col justify-between gap-3 sm:flex-row sm:items-start">
+            <div className="hg-title pl-2">
+              <p className="hg-eyebrow mb-1 text-xs font-bold uppercase tracking-[0.3em] text-[#A69BCB]">
                 English Quest
               </p>
 
@@ -87,30 +108,30 @@ export default function HangmanGame({ word, hint, mode, onBack }: HangmanProps) 
               </svg>
             </div>
 
-            <div className="flex flex-wrap items-center gap-3 pl-2 sm:pt-5">
+            <div className="hg-mode flex flex-wrap items-center gap-3 pl-2 sm:pt-5">
               <span className="-rotate-2 rounded-full bg-[#EAE2F7] px-5 py-2 font-medium text-[#716493]">
                 {mode === "solo" ? "Solo Mode" : "Teacher Mode"}
               </span>
             </div>
 
-            <span className="absolute right-1 top-0 rotate-12 text-4xl text-[#E8C9A9] sm:right-0">
+            <span className="hg-header-star absolute right-1 top-0 rotate-12 text-4xl text-[#E8C9A9] sm:right-0">
               ✳
             </span>
           </header>
 
           {/* Main game area */}
-          <div className="relative grid items-start gap-6 lg:grid-cols-[390px_minmax(0,1fr)] lg:gap-9">
+          <div className="hg-board relative grid items-start gap-6 lg:grid-cols-[390px_minmax(0,1fr)] lg:gap-9">
 
             {/* Left: Polaroid */}
-            <div className="relative mx-auto mt-3 w-full max-w-97.5">
-              <div className="absolute -top-3 left-1/2 z-10 h-7 w-28 -translate-x-1/2 -rotate-2 bg-[#C7DEF7]/90 shadow-sm" />
+            <div className="hg-polaroid relative mx-auto mt-3 w-full max-w-97.5">
+              <div className="hg-tape absolute -top-3 left-1/2 z-10 h-7 w-28 -translate-x-1/2 -rotate-2 bg-[#C7DEF7]/90 shadow-sm" />
 
-              <div className="-rotate-1 border border-[#EEE9E0] bg-white p-4 pb-5 shadow-[0_5px_18px_rgba(50,45,40,0.10)]">
-                <div className="flex h-97.5 items-center justify-center bg-[#FBEEE7] p-4 sm:h-107.5">
+              <div className="hg-photo -rotate-1 border border-[#EEE9E0] bg-white p-4 pb-5 shadow-[0_5px_18px_rgba(50,45,40,0.10)]">
+                <div className="hg-drawing flex h-97.5 items-center justify-center bg-[#FBEEE7] p-4 sm:h-107.5">
                   <HangmanDrawing wrongGuesses={wrongGuesses} />
                 </div>
 
-                <p className="pt-3 text-center font-[cursive] text-2xl text-[#48516A]">
+                <p className="hg-photo-caption pt-3 text-center font-[cursive] text-2xl text-[#48516A]">
                   {isWon
                     ? "Well done!"
                     : isLost
@@ -119,17 +140,17 @@ export default function HangmanGame({ word, hint, mode, onBack }: HangmanProps) 
                 </p>
               </div>
 
-              <span className="absolute -bottom-5 -right-2 rotate-12 text-3xl text-[#B9DCCF]">
+              <span className="hg-photo-star absolute -bottom-5 -right-2 rotate-12 text-3xl text-[#B9DCCF]">
                 ✦
               </span>
             </div>
 
             {/* Right: Game details */}
-            <div className="min-w-0 pt-2">
+            <div className="hg-details min-w-0 pt-2">
 
               {/* Word area */}
-              <div className="mb-5">
-                <p className="mb-3 font-[cursive] text-2xl text-[#59647D]">
+              <div className="hg-word mb-5">
+                <p className={`hg-word-label ${gameFinished ? "" : "hg-word-prompt"} mb-3 font-[cursive] text-2xl text-[#59647D]`}>
                   {isWon
                     ? "You found the word!"
                     : isLost
@@ -137,7 +158,7 @@ export default function HangmanGame({ word, hint, mode, onBack }: HangmanProps) 
                       : "Guess the hidden word..."}
                 </p>
 
-                <div className="flex flex-wrap gap-2 sm:gap-3">
+                <div className="hg-word-slots flex flex-wrap gap-2 sm:gap-3">
                   {normalizedWord.split("").map((letter, index) => {
                     const isRevealed =
                       guessedLetters.includes(letter) || isLost;
@@ -145,7 +166,7 @@ export default function HangmanGame({ word, hint, mode, onBack }: HangmanProps) 
                     return (
                       <div
                         key={index}
-                        className="flex h-14 w-9 items-end justify-center sm:w-12"
+                        className="hg-slot flex h-14 w-9 items-end justify-center sm:w-12"
                       >
                         <span className="mb-1 flex h-full w-full items-end justify-center border-b-[3px] border-[#59647D] pb-1 font-[cursive] text-2xl font-bold text-[#34415C] sm:text-3xl">
                           {isRevealed ? letter : ""}
@@ -157,18 +178,18 @@ export default function HangmanGame({ word, hint, mode, onBack }: HangmanProps) 
               </div>
 
               {/* Hint and stamp */}
-              <div className="mb-5 flex flex-wrap items-center gap-4">
-                <div className="w-full max-w-62.5 -rotate-1 rounded-[3px_3px_14px_3px] bg-[#DCEBFA] px-4 py-3 shadow-[2px_4px_10px_rgba(50,50,70,0.06)]">
+              <div className="hg-hint-row mb-5 flex flex-wrap items-center gap-4">
+                <div className="hg-hint w-full max-w-62.5 -rotate-1 rounded-[3px_3px_14px_3px] bg-[#DCEBFA] px-4 py-3 shadow-[2px_4px_10px_rgba(50,50,70,0.06)]">
                   <p className="mb-1 text-xs font-bold uppercase tracking-[0.18em] text-[#6683A2]">
                     A little hint
                   </p>
 
-                  <p className="font-[cursive] text-2xl leading-tight text-[#34415C]">
-                    {hint || "No hint available. Good luck!"}
+                  <p className="hg-hint-text font-[cursive] text-2xl leading-tight text-[#34415C]">
+                    {hintText}
                   </p>
                 </div>
 
-                <div className="rotate-3 rounded-xl border-2 border-[#D68CA3] p-1 text-center text-[#C36F89]">
+                <div className="hg-stamp rotate-3 rounded-xl border-2 border-[#D68CA3] p-1 text-center text-[#C36F89]">
                   <div className="rounded-lg border border-[#D68CA3] px-3 py-2">
                     <p className="font-[cursive] text-xl leading-none">
                       GOOD LUCK!
@@ -181,7 +202,7 @@ export default function HangmanGame({ word, hint, mode, onBack }: HangmanProps) 
               </div>
 
               {/* Mistake tracker */}
-              <div className="mb-4 flex flex-wrap items-center gap-3 pl-1">
+              <div className="hg-mistakes mb-4 flex flex-wrap items-center gap-3 pl-1">
                 <span className="font-[cursive] text-xl text-[#59647D]">
                   Mistakes:
                 </span>
@@ -202,15 +223,38 @@ export default function HangmanGame({ word, hint, mode, onBack }: HangmanProps) 
                 <span className="font-[cursive] text-lg text-[#8C829A]">
                   {wrongGuesses} / {MAX_MISTAKES}
                 </span>
+                {hasHint && (
+                  <button
+                    type="button"
+                    className="hg-show-hint"
+                    aria-haspopup="dialog"
+                    onClick={() => hintDialogRef.current?.showModal()}
+                  >
+                    <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+                      <path d="M9 18h6m-5 4h4m-5-7c0-2-3-3-3-7a6 6 0 0 1 12 0c0 4-3 5-3 7" />
+                    </svg>
+                    Show Hint
+                  </button>
+                )}
               </div>
+
+              {hasHint && (
+                <dialog ref={hintDialogRef} className="hg-hint-dialog" aria-labelledby={hintDialogTitleId}>
+                  <h2 id={hintDialogTitleId}>A little hint</h2>
+                  <p>{hintText}</p>
+                  <button type="button" onClick={() => hintDialogRef.current?.close()}>
+                    Continue Playing
+                  </button>
+                </dialog>
+              )}
 
               {/* Keyboard */}
               <div>
-                <p className="mb-2 font-[cursive] text-xl text-[#59647D]">
+                <p className="hg-keyboard-label mb-2 font-[cursive] text-xl text-[#59647D]">
                   Choose a letter
                 </p>
 
-                <div className="grid grid-cols-7 gap-1.5 sm:gap-2"> 
+                <div className="hg-keyboard grid grid-cols-7 gap-1.5 sm:gap-2">
                     {letters.map((letter, index) => {
                     const isGuessed = guessedLetters.includes(letter);
                     const isCorrect = normalizedWord.includes(letter);
@@ -271,11 +315,11 @@ export default function HangmanGame({ word, hint, mode, onBack }: HangmanProps) 
               </div>
 
               {/* Game result */}
-              
+
                 {/* Game Result Popup */}
                 {gameFinished && (
-                <div className="fixed inset-0 z-50 flex items-center justify-center bg-[#34415C]/50 px-4 py-6 backdrop-blur-sm">
-                    <div className="relative w-full max-w-md animate-[fadeIn_0.3s_ease-out] rounded-[28px] border-2 border-[#E5D9F0] bg-[#FFFCF8] p-7 text-center shadow-[0_20px_70px_rgba(40,35,65,0.25)] sm:p-9">
+                <div className="hg-result-overlay fixed inset-0 z-50 flex items-center justify-center bg-[#34415C]/50 px-4 py-6 backdrop-blur-sm">
+                    <div className="hg-result relative w-full max-w-md animate-[fadeIn_0.3s_ease-out] rounded-[28px] border-2 border-[#E5D9F0] bg-[#FFFCF8] p-7 text-center shadow-[0_20px_70px_rgba(40,35,65,0.25)] sm:p-9">
 
                     {/* Decorative elements */}
                     <span className="absolute left-5 top-4 rotate-[-15deg] text-3xl text-[#E8C9A9]">
@@ -336,14 +380,14 @@ export default function HangmanGame({ word, hint, mode, onBack }: HangmanProps) 
           </div>
 
           {/* Footer note */}
-          <div className="relative mt-6 border-t border-dashed border-[#DCD5CA] pt-3 text-center">
+          <div className="hg-note relative mt-6 border-t border-dashed border-[#DCD5CA] pt-3 text-center">
             <p className="font-[cursive] text-lg text-[#9290A0]">
               ✎ Every letter brings you closer to the answer!
             </p>
           </div>
         </section>
 
-        <p className="mt-3 text-center text-sm text-[#9993A8]">
+        <p className="hg-footer mt-3 text-center text-sm text-[#9993A8]">
           English Quest · Learn through play
         </p>
       </div>

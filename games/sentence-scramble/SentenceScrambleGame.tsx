@@ -39,6 +39,21 @@ export default function SentenceScrambleGame({
   const [teacherWords, setTeacherWords] = useState<string[] | null>(null);
   const [teacherResult, setTeacherResult] = useState<"correct" | "incorrect" | null>(null);
   const feedbackRef = useRef<HTMLDivElement>(null);
+  const answerWordsRef = useRef<HTMLDivElement>(null);
+  const previousWordCount = useRef(0);
+  const soloSuccess = mode === "solo" && feedbackType === "success";
+
+  // Scroll the answer itself, rather than moving the whole page as words are added.
+  useEffect(() => {
+    const answer = answerWordsRef.current;
+    if (answer) {
+      if (selectedWords.length === 0) answer.scrollTop = 0;
+      else if (selectedWords.length > previousWordCount.current && answer.scrollHeight > answer.clientHeight) {
+        answer.scrollTop = answer.scrollHeight;
+      }
+    }
+    previousWordCount.current = selectedWords.length;
+  }, [selectedWords.length]);
   const words = mode === "teacher" && teacherWords ? teacherWords : question.words;
 
   // Keep the result visible after checking at the bottom of a short viewport.
@@ -165,7 +180,7 @@ export default function SentenceScrambleGame({
             </div>
           </div>
 
-          <div className="flex flex-wrap gap-2">
+          <div className="scramble-navigation flex flex-wrap gap-2">
             {onBack && (
               <button
                 className="scramble-restart"
@@ -184,52 +199,54 @@ export default function SentenceScrambleGame({
           </div>
         </header>
 
-        <section className="scramble-stats">
-          <div className="stat-card">
-            <span>⭐</span>
-            <div>
-              <small>Score</small>
-              <strong>{score}</strong>
+        <div className="scramble-summary">
+          <section className="scramble-stats" aria-label="Game statistics">
+            <div className="stat-card">
+              <span>⭐</span>
+              <div>
+                <small>Score</small>
+                <strong>{score}</strong>
+              </div>
             </div>
-          </div>
 
-          <div className="stat-card">
-            <span>🏆</span>
-            <div>
-              <small>Question</small>
+            <div className="stat-card scramble-question-stat">
+              <span>🏆</span>
+              <div>
+                <small>Question</small>
+                <strong>
+                  {questionIndex + 1}/{questions.length}
+                </strong>
+              </div>
+            </div>
+
+            <div className="stat-card">
+              <span>💡</span>
+              <div>
+                <small>Mistakes</small>
+                <strong>{mistakes}</strong>
+              </div>
+            </div>
+          </section>
+
+          <section className="scramble-progress" aria-label="Game progress">
+            <div className="progress-label">
+              <span>Your adventure</span>
               <strong>
-                {questionIndex + 1}/{questions.length}
+                {completed ? questions.length : questionIndex + (feedbackType === "success" ? 1 : 0)}
+                /{questions.length} completed
               </strong>
             </div>
-          </div>
 
-          <div className="stat-card">
-            <span>💡</span>
-            <div>
-              <small>Mistakes</small>
-              <strong>{mistakes}</strong>
+            <div className="scramble-progress-track" role="progressbar" aria-label="Challenges completed" aria-valuemin={0} aria-valuemax={100} aria-valuenow={progress}>
+              <div
+                className="scramble-progress-fill"
+                style={{ width: `${progress}%` }}
+              />
             </div>
-          </div>
-        </section>
+          </section>
+        </div>
 
-        <section className="scramble-progress">
-          <div className="progress-label">
-            <span>Your adventure</span>
-            <strong>
-              {completed ? questions.length : questionIndex + (feedbackType === "success" ? 1 : 0)}
-              /{questions.length} completed
-            </strong>
-          </div>
-
-          <div className="progress-track">
-            <div
-              className="progress-fill"
-              style={{ width: `${progress}%` }}
-            />
-          </div>
-        </section>
-
-        <section className="scramble-game-card">
+        <section className={`scramble-game-card${soloSuccess ? " is-solo-success" : ""}`}>
           <div className="game-card-top">
             <span className="level-badge">
               {question.level} Level
@@ -239,17 +256,18 @@ export default function SentenceScrambleGame({
             </span>
           </div>
 
-          <div className="game-instruction">
+          <div className={`game-instruction${feedback && !teacherResult ? " has-feedback" : ""}`}>
             <div className="instruction-icon">🚀</div>
             <div>
               <h2>Build the sentence!</h2>
-              <p>
+              <p className="scramble-desktop-instruction">
                 Drag the words or tap them to put them in order.
               </p>
+              <p className="scramble-mobile-instruction">Tap or drag the words into the correct order.</p>
             </div>
             {feedback && !teacherResult && (
               <div ref={feedbackRef} className={`scramble-inline-feedback ${feedbackType}`} role="status">
-                <strong><span aria-hidden="true">{feedbackType === "success" ? "✓" : "✕"}</span>{" "}{feedbackType === "success" ? "Correct!" : feedback.startsWith("Add all") ? "Not finished!" : "Incorrect!"}</strong>
+                <strong><span aria-hidden="true">{feedbackType === "success" ? "✓" : "✕"}</span>{" "}{feedbackType === "success" ? "Correct!" : feedback.startsWith("Add all") ? "Not finished!" : <><span className="scramble-desktop-label">Incorrect!</span><span className="scramble-mobile-label">Try again!</span></>}</strong>
                 <p>{feedback}</p>
                 {mode === "solo" && feedbackType === "success" && (
                   <p className="scramble-inline-meaning"><b>Meaning:</b> {question.translation}</p>
@@ -265,7 +283,7 @@ export default function SentenceScrambleGame({
           >
             <p className="area-label">YOUR SENTENCE</p>
 
-            <div className="answer-words">
+            <div className="answer-words" ref={answerWordsRef}>
               {selectedWords.length === 0 && (
                 <span className="answer-placeholder">
                   Drop the words here...
@@ -313,7 +331,7 @@ export default function SentenceScrambleGame({
               className="hint-button"
               onClick={() => setShowHint((current) => !current)}
             >
-              💡 {showHint ? "Hide hint" : "Need a hint?"}
+              💡 <span className="scramble-desktop-label">{showHint ? "Hide hint" : "Need a hint?"}</span><span className="scramble-mobile-label">{showHint ? "Hide hint" : "Hint"}</span>
             </button>
 
             {mode === "solo" && feedbackType === "success" ? (

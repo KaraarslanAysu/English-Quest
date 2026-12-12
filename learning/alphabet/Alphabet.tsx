@@ -1,7 +1,8 @@
 
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
+import "./alphabet-responsive.css";
 
 const alphabet = [
   ["A", "a", "Apple", "🍎", "#F2A5B5", "#FFF1F4"],
@@ -42,64 +43,82 @@ export default function Alphabet() {
   const [selectedAnswer, setSelectedAnswer] = useState<string | null>(null);
   const [quizAnswered, setQuizAnswered] = useState(false);
   const [score, setScore] = useState(0);
-  const [streak, setStreak] = useState(0);
+  const [mistakes, setMistakes] = useState(0);
 
+  const [sequenceStatus, setSequenceStatus] = useState<"idle" | "playing" | "replay">("idle");
+  const sequenceActiveRef = useRef(false);
+  const slowRef = useRef(false);
   const audioRef = useRef<HTMLAudioElement | null>(null);
+  const cancelTrackRef = useRef<(() => void) | null>(null);
   const quizHistoryRef = useRef(false);
+  const navigationPendingRef = useRef(false);
   const playbackIdRef = useRef(0);
 
-  const stopAudio = () => {
+  const cancelPlayback = useCallback(() => {
+    // Invalidate the sequence before resolving its pending track.
     playbackIdRef.current += 1;
+    sequenceActiveRef.current = false;
+    const audio = audioRef.current;
+    cancelTrackRef.current?.();
+    if (audio) {
+      audio.pause();
+      audio.currentTime = 0;
+    }
+  }, []);
 
+  const stopAudio = useCallback(() => {
+    cancelPlayback();
+    setSequenceStatus((previous) => previous === "playing" ? "replay" : previous);
+  }, [cancelPlayback]);
+
+  const changeSpeed = (nextSlow: boolean) => {
+    // The ref is shared by the current track and every subsequent track.
+    slowRef.current = nextSlow;
+    setSlow(nextSlow);
     if (audioRef.current) {
-      const currentAudio = audioRef.current;
-      audioRef.current = null;
-      currentAudio.pause();
-      currentAudio.currentTime = 0;
+      audioRef.current.defaultPlaybackRate = nextSlow ? 0.7 : 1;
+      audioRef.current.playbackRate = nextSlow ? 0.7 : 1;
     }
   };
 
-  const playFile = (
-    path: string,
-    playbackId: number
-  ): Promise<void> => {
+  const playFile = (path: string, playbackId: number): Promise<boolean> => {
     return new Promise((resolve) => {
       if (playbackId !== playbackIdRef.current) {
-        resolve();
+        resolve(false);
         return;
       }
 
       const audio = new Audio(path);
       audio.preload = "auto";
-      audio.playbackRate = slow ? 0.8 : 1;
-
+      audio.defaultPlaybackRate = slowRef.current ? 0.7 : 1;
+      audio.playbackRate = audio.defaultPlaybackRate;
+      audio.preservesPitch = true;
       audioRef.current = audio;
-
       let finished = false;
 
-      const finish = () => {
+      const finish = (completed: boolean) => {
         if (finished) return;
         finished = true;
-
+        audio.onended = null;
+        audio.onerror = null;
+        audio.onpause = null;
         if (audioRef.current === audio) {
           audioRef.current = null;
+          cancelTrackRef.current = null;
         }
-
-        resolve();
+        resolve(completed);
       };
 
-      audio.onended = finish;
-
+      cancelTrackRef.current = () => finish(false);
+      audio.onended = () => finish(true);
+      audio.onpause = () => finish(audio.ended);
       audio.onerror = () => {
         console.error("Audio file not found:", path);
-        finish();
+        finish(false);
       };
-
-      audio.onpause = finish;
-
       audio.play().catch((error) => {
-        console.error("Audio playback failed:", path, error);
-        finish();
+        if (!finished) console.error("Audio playback failed:", path, error);
+        finish(false);
       });
     });
   };
@@ -118,31 +137,36 @@ export default function Alphabet() {
     stopAudio();
 
     const accentFolder = accent.toLowerCase();
-    const fileName = encodeURIComponent(`${letter}_${word}`);
+    const fileName = encodeURIComponent(`${letter}_${word.replace(/ /g, "_")}`);
     const path = `/audio/alphabet/${accentFolder}/words/${fileName}.mp3`;
 
     void playFile(path, playbackIdRef.current);
   };
 
   const playAlphabet = async () => {
+    if (sequenceActiveRef.current) {
+      stopAudio();
+      return;
+    }
     stopAudio();
-
     const currentPlaybackId = playbackIdRef.current;
     const accentFolder = accent.toLowerCase();
+    sequenceActiveRef.current = true;
+    setSequenceStatus("playing");
 
-    for (const item of alphabet) {
-      if (currentPlaybackId !== playbackIdRef.current) {
-        return;
-      }
-
-      const letter = item[0];
-      const path = `/audio/alphabet/${accentFolder}/${letter}.mp3`;
-
-      await playFile(path, currentPlaybackId);
+    for (const [letter] of alphabet) {
+      if (currentPlaybackId !== playbackIdRef.current) return;
+      const completed = await playFile(`/audio/alphabet/${accentFolder}/${letter}.mp3`, currentPlaybackId);
+      if (!completed) break;
+    }
+    // A canceled sequence must not overwrite the state of a newer one.
+    if (currentPlaybackId === playbackIdRef.current) {
+      sequenceActiveRef.current = false;
+      setSequenceStatus("replay");
     }
   };
 
-  const startQuizQuestion = () => {
+  const prepareQuizQuestion = useCallback(() => {
     const shuffled = [...alphabet].sort(() => Math.random() - 0.5);
     const question = shuffled[0][0];
 
@@ -156,42 +180,53 @@ export default function Alphabet() {
     setSelectedAnswer(null);
     setQuizAnswered(false);
 
-    speakLetter(question);
+    return question;
+  }, []);
+
+  const startQuizQuestion = () => {
+    speakLetter(prepareQuizQuestion());
+  };
+
+  const resetQuiz = useCallback(() => {
+    stopAudio();
+    setScore(0);
+    setMistakes(0);
+    return prepareQuizQuestion();
+  }, [stopAudio, prepareQuizQuestion]);
+
+  const restartQuiz = () => {
+    speakLetter(resetQuiz());
   };
 
   const openQuiz = () => {
-  stopAudio();
+    // Selecting the active tab must not reset an in-progress quiz.
+    if (mode === "quiz" || navigationPendingRef.current) return;
 
-  // Add a history entry when entering the quiz so Back can return to Explore.
-  if (mode !== "quiz") {
+    // Keep browser Back navigation between the quiz and Explore.
     window.history.pushState(
-      {
-        ...(window.history.state ?? {}),
-        alphabetView: "quiz",
-      },
+      { ...(window.history.state ?? {}), alphabetView: "quiz" },
       "",
-      window.location.href
+      window.location.href,
     );
-
     quizHistoryRef.current = true;
-  }
+    setMode("quiz");
+    setSequenceStatus("idle");
+    restartQuiz();
+  };
 
-  setMode("quiz");
-  setScore(0);
-  setStreak(0);
-  startQuizQuestion();
-};
+  const openExplore = () => {
+    if (mode === "explore" || navigationPendingRef.current) return;
+    stopAudio();
+    setSequenceStatus("idle");
 
-const openExplore = () => {
-  stopAudio();
+    if (quizHistoryRef.current) {
+      navigationPendingRef.current = true;
+      window.history.back();
+      return;
+    }
 
-  if (mode === "quiz" && quizHistoryRef.current) {
-    window.history.back();
-    return;
-  }
-
-  setMode("explore");
-};
+    setMode("explore");
+  };
   const checkAnswer = (answer: string) => {
     if (quizAnswered) return;
 
@@ -200,46 +235,37 @@ const openExplore = () => {
 
     if (answer === quizQuestion) {
       setScore((previous) => previous + 1);
-      setStreak((previous) => previous + 1);
     } else {
-      setStreak(0);
+      setMistakes((previous) => previous + 1);
     }
   };
-useEffect(() => {
-  const handlePopState = (event: PopStateEvent) => {
-    if (event.state?.alphabetView === "quiz") {
-      setMode("quiz");
-      quizHistoryRef.current = true;
-    } else {
-      stopAudio();
-      setMode("explore");
-      quizHistoryRef.current = false;
-    }
-  };
-
-  window.addEventListener("popstate", handlePopState);
-
-  return () => {
-    window.removeEventListener("popstate", handlePopState);
-  };
-}, []);
   useEffect(() => {
-    return () => {
-      playbackIdRef.current += 1;
-
-      if (audioRef.current) {
-        audioRef.current.pause();
-        audioRef.current = null;
+    const handlePopState = (event: PopStateEvent) => {
+      navigationPendingRef.current = false;
+      stopAudio();
+      setSequenceStatus("idle");
+      if (event.state?.alphabetView === "quiz") {
+        // Forward navigation starts a fresh quiz without unsolicited audio.
+        if (!quizHistoryRef.current) resetQuiz();
+        setMode("quiz");
+        quizHistoryRef.current = true;
+      } else {
+        setMode("explore");
+        quizHistoryRef.current = false;
       }
     };
-  }, []);
+
+    window.addEventListener("popstate", handlePopState);
+    return () => window.removeEventListener("popstate", handlePopState);
+  }, [stopAudio, resetQuiz]);
+  useEffect(() => cancelPlayback, [cancelPlayback]);
 
   return (
-    <div className="min-h-screen bg-[#F7F9FC] text-[#29283B]">
+    <div className="eq-alphabet min-h-screen bg-[#F7F9FC] text-[#29283B]">
       {/* Header */}
-      <header className="sticky top-0 z-30 border-b border-[#E5EAF0] bg-white/90 backdrop-blur-xl">
-        <div className="mx-auto flex max-w-7xl flex-col gap-4 px-4 py-4 lg:flex-row lg:items-center lg:justify-between sm:px-6">
-          <div className="flex items-center gap-3">
+      <header className="eq-alpha-header sticky top-0 z-30 border-b border-[#E5EAF0] bg-white/90 backdrop-blur-xl">
+        <div className="eq-alpha-header-inner mx-auto flex max-w-7xl flex-col gap-4 px-4 py-4 lg:flex-row lg:items-center lg:justify-between sm:px-6">
+          <div className="eq-alpha-brand flex items-center gap-3">
             <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-[#EAE7FA] font-bold text-xl text-[#8174C7]">
               Aa
             </div>
@@ -248,14 +274,14 @@ useEffect(() => {
               <h1 className="text-lg font-extrabold tracking-tight sm:text-xl">
                 English Alphabet
               </h1>
-              <p className="text-xs text-[#85839A]">
+              <p className="eq-alpha-subtitle text-xs text-[#85839A]">
                 Listen, learn and practice
               </p>
             </div>
           </div>
 
-          <div className="flex flex-wrap items-center gap-2">
-            <div className="flex rounded-xl bg-[#F0F3F8] p-1">
+          <div className="eq-alpha-controls flex flex-wrap items-center gap-2">
+            <div className="eq-alpha-mode flex rounded-xl bg-[#F0F3F8] p-1">
               <button
                 type="button"
                 onClick={openExplore}
@@ -281,7 +307,7 @@ useEffect(() => {
               </button>
             </div>
 
-            <div className="flex rounded-xl bg-[#F0F3F8] p-1">
+            <div className="eq-alpha-accent flex rounded-xl bg-[#F0F3F8] p-1">
               <button
                 type="button"
                 onClick={() => {
@@ -313,10 +339,11 @@ useEffect(() => {
               </button>
             </div>
 
-            <div className="flex rounded-xl bg-[#F0F3F8] p-1">
+            <div className="eq-alpha-speed flex rounded-xl bg-[#F0F3F8] p-1">
               <button
                 type="button"
-                onClick={() => setSlow(false)}
+                aria-pressed={!slow}
+                onClick={() => changeSpeed(false)}
                 className={`rounded-lg px-3 py-2 text-sm font-semibold ${
                   !slow
                     ? "bg-white text-[#7166B5] shadow-sm"
@@ -328,7 +355,8 @@ useEffect(() => {
 
               <button
                 type="button"
-                onClick={() => setSlow(true)}
+                aria-pressed={slow}
+                onClick={() => changeSpeed(true)}
                 className={`rounded-lg px-3 py-2 text-sm font-semibold ${
                   slow
                     ? "bg-white text-[#7166B5] shadow-sm"
@@ -343,20 +371,22 @@ useEffect(() => {
               <button
                 type="button"
                 onClick={playAlphabet}
-                className="rounded-xl bg-[#548BBE] px-4 py-2.5 text-sm font-bold text-white shadow-md shadow-[#548BBE]/20 transition hover:bg-[#3F78A8]"
+                aria-label={sequenceStatus === "playing" ? "Pause alphabet" : sequenceStatus === "replay" ? "Replay alphabet" : "Play alphabet"}
+                className="eq-alpha-play rounded-xl bg-[#548BBE] px-4 py-2.5 text-sm font-bold text-white shadow-md shadow-[#548BBE]/20 transition hover:bg-[#3F78A8]"
               >
-                ▶ Play A–Z
+                {sequenceStatus === "playing" ? "⏸ Pause A–Z" : sequenceStatus === "replay" ? "↻ Replay A–Z" : "▶ Play A–Z"}
               </button>
             )}
+
           </div>
         </div>
       </header>
 
-      <main className="mx-auto max-w-7xl px-4 py-7 sm:px-6 sm:py-9">
+      <main className="eq-alpha-main mx-auto max-w-7xl px-4 py-7 sm:px-6 sm:py-9">
         {mode === "explore" ? (
           <>
             {/* Listen & Find featured game card */}
-            <section className="relative mb-7 overflow-hidden rounded-4xl border border-[#C7E2F8] bg-[#DCEEFF] p-6 shadow-[0_8px_28px_rgba(84,139,190,0.10)] sm:p-8 lg:p-9">
+            <section className="eq-alpha-feature relative mb-7 overflow-hidden rounded-4xl border border-[#C7E2F8] bg-[#DCEEFF] p-6 shadow-[0_8px_28px_rgba(84,139,190,0.10)] sm:p-8 lg:p-9">
               <div className="pointer-events-none absolute -right-10 -top-14 h-52 w-52 rounded-full bg-white/40" />
               <div className="pointer-events-none absolute -bottom-20 right-36 h-48 w-48 rounded-full bg-[#BBDCF7]/50" />
 
@@ -426,7 +456,7 @@ useEffect(() => {
             </section>
 */}
             {/* Alphabet title */}
-            <div className="mb-5 flex items-end justify-between">
+            <div className="eq-alpha-section-title mb-5 flex items-end justify-between">
               <div>
                 <p className="mb-1 text-xs font-bold uppercase tracking-[0.16em] text-[#9489D0]">
                   Let&apos;s learn together
@@ -442,24 +472,24 @@ useEffect(() => {
             </div>
 
             {/* Alphabet cards */}
-            <section className="grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6">
+            <section className="eq-alpha-grid grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6">
               {alphabet.map((item) => (
                 <article
                   key={item[0]}
                   onClick={() => speakLetter(item[0])}
-                  className="group cursor-pointer rounded-3xl border border-[#EAE8F1] bg-white p-3.5 shadow-[0_4px_18px_rgba(80,70,130,0.035)] hover:border-[#D9D3F3] sm:p-4
+                  className="eq-alpha-card group cursor-pointer rounded-3xl border border-[#EAE8F1] bg-white p-3.5 shadow-[0_4px_18px_rgba(80,70,130,0.035)] hover:border-[#D9D3F3] sm:p-4
                   transition-all duration-200 ease-out
 hover:-translate-y-1
 hover:bg-[#E8F5FF]
 hover:shadow-md"
                 >
-                  <div className="mb-3 flex items-center justify-end">
+                  <div className="eq-alpha-wave mb-3 flex items-center justify-end">
                     <span className="text-sm text-[#B8B4CC] transition group-hover:text-[#8174C7]">
                       〰
                     </span>
                   </div>
 
-                  <div className="py-2 text-center">
+                  <div className="eq-alpha-letters py-2 text-center">
                     <div className="font-[Arial] text-5xl font-[number:var(--eq-font-weight-art)] tracking-tight text-[#343249] sm:text-6xl group-hover:text-[#347FB8] transition-colors duration-200">
                       {item[0]}
                       <span className="ml-1 text-4xl font-semibold text-[#C7C4D5] sm:text-5xl group-hover:text-[#80919e] transition-colors duration-200">
@@ -468,9 +498,9 @@ hover:shadow-md"
                     </div>
                   </div>
 
-                  <div className="mt-4 border-t border-[#F0EEF5] pt-3">
-                    <div className="flex items-center justify-between gap-2 rounded-2xl bg-[#F8F7FB] px-2.5 py-2.5">
-                      <div className="flex min-w-0 items-center gap-2">
+                  <div className="eq-alpha-word mt-4 border-t border-[#F0EEF5] pt-3">
+                    <div className="eq-alpha-word-row flex items-center justify-between gap-2 rounded-2xl bg-[#F8F7FB] px-2.5 py-2.5">
+                      <div className="eq-alpha-word-label flex min-w-0 items-center gap-2">
                         <span className="text-xl">{item[3]}</span>
 
                         <p className="truncate text-xs font-bold text-[#48455D]">
@@ -504,27 +534,31 @@ hover:shadow-md"
           </>
         ) : (
           /* Listen & Find game */
-          <section className="mx-auto max-w-2xl">
-            <div className="mb-6 rounded-4xl border border-[#C7E2F8] bg-[#DCEEFF] px-5 py-7 text-center sm:px-8">
-              <div className="mx-auto mb-3 flex h-16 w-16 items-center justify-center rounded-2xl bg-white text-3xl text-[#548BBE] shadow-sm">
+          <section className="eq-alpha-quiz mx-auto max-w-2xl">
+            <div className="eq-alpha-quiz-banner mb-6 rounded-4xl border border-[#C7E2F8] bg-[#DCEEFF] px-5 py-7 text-center sm:px-8">
+              <div className="eq-alpha-quiz-banner-icon flex h-16 w-16 shrink-0 items-center justify-center rounded-2xl bg-white text-3xl text-[#548BBE] shadow-sm" aria-hidden="true">
                 ♫
               </div>
-
-              <p className="mb-2 text-xs font-extrabold uppercase tracking-[0.16em] text-[#548BBE]">
-                Listening Game
-              </p>
-
-              <h2 className="text-2xl font-extrabold tracking-tight text-[#365D83] sm:text-3xl">
-                Listen & Find
-              </h2>
-
-              <p className="mt-2 text-sm text-[#557795]">
-                Which letter did you hear?
-              </p>
+              <div className="eq-alpha-quiz-banner-copy min-w-0">
+                <p className="mb-1 text-xs font-extrabold uppercase tracking-[0.16em] text-[#548BBE]">
+                  Listening Game
+                </p>
+                <h2 className="text-2xl font-extrabold tracking-tight text-[#365D83]">
+                  Listen & Find
+                </h2>
+                <p className="mt-1 text-sm text-[#557795]">
+                  Which letter did you hear?
+                </p>
+              </div>
+              <button type="button" className="eq-alpha-restart eq-alpha-desktop-restart" onClick={restartQuiz}>↻ Restart</button>
             </div>
 
-            {/* Score and streak */}
-            <div className="mb-5 grid grid-cols-2 gap-3">
+            <div className="eq-alpha-quiz-heading">
+              <h2>♫ Listen &amp; Find</h2>
+              <button type="button" className="eq-alpha-restart" onClick={restartQuiz}>↻ Restart</button>
+            </div>
+            {/* Score and mistakes */}
+            <div className="eq-alpha-stats mb-5 grid grid-cols-2 gap-3">
               <div className="rounded-2xl border border-[#DCEAF6] bg-white p-4 text-center shadow-[0_4px_18px_rgba(80,120,160,0.05)]">
                 <p className="text-xs font-semibold text-[#7C98B0]">
                   Score
@@ -536,42 +570,44 @@ hover:shadow-md"
 
               <div className="rounded-2xl border border-[#DCEAF6] bg-white p-4 text-center shadow-[0_4px_18px_rgba(80,120,160,0.05)]">
                 <p className="text-xs font-semibold text-[#7C98B0]">
-                  Streak
+                  Mistakes
                 </p>
-                <p className="mt-1 text-2xl font-extrabold text-[#E6A66F]">
-                  {streak} 🔥
+                <p className="mt-1 text-2xl font-extrabold text-[#B95762]">
+                  {mistakes}
                 </p>
               </div>
             </div>
 
             {/* Quiz card */}
-            <div className="rounded-3xl border border-[#DCEAF6] bg-white p-6 shadow-[0_8px_30px_rgba(80,120,160,0.07)] sm:p-9">
-              <div className="mb-7 text-center">
-                <div className="mx-auto mb-4 flex h-28 w-28 items-center justify-center rounded-full border-8 border-[#EAF5FF] bg-[#DCEEFF] text-5xl text-[#548BBE]">
+            <div className="eq-alpha-quiz-card rounded-3xl border border-[#DCEAF6] bg-white p-6 shadow-[0_8px_30px_rgba(80,120,160,0.07)] sm:p-9">
+              <div className="eq-alpha-listen mb-7 text-center">
+                <div className="eq-alpha-desktop-note mx-auto mb-4 flex h-28 w-28 items-center justify-center rounded-full border-8 border-[#EAF5FF] bg-[#DCEEFF] text-5xl text-[#548BBE]">
                   ♫
                 </div>
 
-                <p className="mb-4 text-sm font-semibold text-[#6F8DA8]">
+                <button type="button" className="eq-alpha-sound-circle" aria-label="Play letter again" onClick={() => speakLetter(quizQuestion)}>🔊</button>
+                <p className="eq-alpha-mobile-prompt">Which letter did you hear?</p>
+                <p className="eq-alpha-desktop-prompt mb-4 text-sm font-semibold text-[#6F8DA8]">
                   Listen to the sound
                 </p>
 
                 <button
                   type="button"
                   onClick={() => speakLetter(quizQuestion)}
-                  className="inline-flex items-center gap-2 rounded-2xl bg-[#548BBE] px-8 py-4 text-sm font-semibold text-white shadow-lg shadow-[#548BBE]/20 transition hover:-translate-y-0.5 hover:bg-[#3F78A8] active:translate-y-0"
+                  className="eq-alpha-desktop-play inline-flex items-center gap-2 rounded-2xl bg-[#548BBE] px-8 py-4 text-sm font-semibold text-white shadow-lg shadow-[#548BBE]/20 transition hover:-translate-y-0.5 hover:bg-[#3F78A8] active:translate-y-0"
                 >
                   <span className="text-lg">🔊</span>
                   Play Again
                 </button>
               </div>
 
-              <div className="mb-4 text-center">
+              <div className="eq-alpha-choice-label mb-4 text-center">
                 <h3 className="text-sm font-bold text-[#365D83]">
                   Choose the letter
                 </h3>
               </div>
 
-              <div className="grid grid-cols-2 gap-3">
+              <div className="eq-alpha-choices grid grid-cols-2 gap-3">
                 {quizChoices.map((choice) => {
                   const isCorrect = choice === quizQuestion;
                   const isSelected = choice === selectedAnswer;
@@ -603,7 +639,7 @@ hover:shadow-md"
 
               {quizAnswered && (
                 <div
-                  className={`mt-5 rounded-2xl p-4 text-center ${
+                  className={`eq-alpha-feedback mt-5 rounded-2xl p-4 text-center ${
                     selectedAnswer === quizQuestion
                       ? "bg-[#EDFAF4] text-[#368568]"
                       : "bg-[#FFF1F4] text-[#C45F7D]"
@@ -621,14 +657,14 @@ hover:shadow-md"
                 <button
                   type="button"
                   onClick={startQuizQuestion}
-                  className="mt-5 w-full rounded-2xl bg-[#548BBE] px-5 py-4 text-sm font-semibold text-white shadow-md shadow-[#548BBE]/20 transition hover:bg-[#3F78A8]"
+                  className="eq-alpha-next mt-5 w-full rounded-2xl bg-[#548BBE] px-5 py-4 text-sm font-semibold text-white shadow-md shadow-[#548BBE]/20 transition hover:bg-[#3F78A8]"
                 >
                   Next Question →
                 </button>
               )}
             </div>
 
-            <p className="mt-6 text-center text-xs text-[#8299AE]">
+            <p className="eq-alpha-quiz-footer mt-6 text-center text-xs text-[#8299AE]">
               💙 Take your time. You can listen again!
             </p>
           </section>

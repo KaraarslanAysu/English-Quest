@@ -3,6 +3,7 @@
 
 import { Suspense } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
+import GameSessionBoundary from "@/components/game/GameSessionBoundary";
 import SentenceScrambleGame from "@/games/sentence-scramble/SentenceScrambleGame";
 import { sentenceQuestions } from "@/lib/sentence-scramble";
 import { setupPath, wasLaunchedFromSetup } from "@/games/sentence-scramble/navigation";
@@ -23,15 +24,17 @@ function SoloPageContent() {
   );
 
   return (
-    <SentenceScrambleGame
-      key={session ?? difficulty}
-      questions={questions}
-      mode="solo"
-      onBack={() => {
-        if (wasLaunchedFromSetup(session)) router.back();
-        else router.replace(setupPath);
-      }}
-    />
+    <GameSessionBoundary>
+      <SentenceScrambleGame
+        key={session ?? difficulty}
+        questions={questions}
+        mode="solo"
+        onBack={() => {
+          if (wasLaunchedFromSetup(session)) router.back();
+          else router.replace(setupPath);
+        }}
+      />
+    </GameSessionBoundary>
   );
 }
 

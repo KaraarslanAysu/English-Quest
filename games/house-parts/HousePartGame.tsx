@@ -1,9 +1,12 @@
 
 "use client";
 
-import { useEffect, useState } from "react";
+import GameImage from "@/components/game/GameImage";
+
+import { useEffect, useLayoutEffect, useState } from "react";
 import { supabase } from "@/lib/supabase";
 import HouseScene from "./HouseScene";
+import { shuffleItems } from "./shuffle-items";
 
 type RoomId = "bedroom" | "bathroom" | "living" | "kitchen";
 
@@ -30,11 +33,13 @@ const rooms: {
 
 export default function HousePartsGame() {
   const [items, setItems] = useState<GameItem[]>([]);
+  const [paletteItems, setPaletteItems] = useState<GameItem[]>([]);
   const [placed, setPlaced] = useState<string[]>([]);
   const [selected, setSelected] = useState<string | null>(null);
   const [draggedItem, setDraggedItem] = useState<string | null>(null);
   const [dragOver, setDragOver] = useState<RoomId | null>(null);
   const [mistakes, setMistakes] = useState(0);
+  const [feedback, setFeedback] = useState<"neutral" | "correct" | "incorrect">("neutral");
 
   const [message, setMessage] = useState(
     "Let's furnish the house! Find the right room for every item."
@@ -77,6 +82,7 @@ export default function HousePartsGame() {
       ) as GameItem[];
 
       setItems(validItems);
+      setPaletteItems(shuffleItems(validItems));
       setLoading(false);
     }
 
@@ -85,6 +91,11 @@ export default function HousePartsGame() {
     return () => {
       cancelled = true;
     };
+  }, []);
+
+  // Stop pronunciation when the route is hidden or the game unmounts.
+  useLayoutEffect(() => () => {
+    if ("speechSynthesis" in window) window.speechSynthesis.cancel();
   }, []);
 
   const remainingItems = items.filter(
@@ -117,6 +128,7 @@ export default function HousePartsGame() {
 
     if (item.room === roomId) {
       setPlaced((current) => [...current, itemId]);
+      setFeedback("correct");
       setSelected(null);
       setDraggedItem(null);
 
@@ -131,6 +143,7 @@ export default function HousePartsGame() {
       speak(item.name);
     } else {
       setMistakes((current) => current + 1);
+      setFeedback("incorrect");
 
       setMessage(
         `Almost! Try another room for the ${item.name}.`
@@ -142,11 +155,14 @@ export default function HousePartsGame() {
   }
 
   function resetGame() {
+  // Only a new round changes the palette order; keep the scene order intact.
+  setPaletteItems(shuffleItems(items));
   setPlaced([]);
   setSelected(null);
   setDraggedItem(null);
   setDragOver(null);
   setMistakes(0);
+  setFeedback("neutral");
   setMessage("A fresh start! Let's furnish the house.");
 }
 
@@ -180,17 +196,17 @@ export default function HousePartsGame() {
   }
 
   return (
-    <main className="min-h-screen bg-[#F5F1E7] px-4 py-7 text-[#39483B] sm:px-6">
+    <main className="house-explorer-page min-h-screen bg-[#F5F1E7] px-4 py-7 text-[#39483B] sm:px-6">
       <div className="house-game mx-auto max-w-[1280px]">
 
-        <header className="mb-6 flex flex-wrap items-center justify-between gap-4">
-          <div className="flex items-center gap-4">
-            <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-white text-3xl shadow-sm">
+        <header className="house-explorer-header mb-6 flex flex-wrap items-center justify-between gap-4">
+          <div className="house-explorer-heading flex items-center gap-4">
+            <div className="house-explorer-icon flex h-14 w-14 items-center justify-center rounded-2xl bg-white text-3xl shadow-sm">
               🏡
             </div>
 
             <div>
-              <p className="text-sm font-medium uppercase tracking-[.2em] text-[#A77C4E]">
+              <p className="house-explorer-eyebrow text-sm font-medium uppercase tracking-[.2em] text-[#A77C4E]">
                 EnglishQuest • Play & Learn
               </p>
 
@@ -198,7 +214,7 @@ export default function HousePartsGame() {
                 House Explorer
               </h1>
 
-              <p className="mt-1 text-sm font-normal text-[#8A8B73] sm:text-base">
+              <p className="house-explorer-subtitle mt-1 text-sm font-normal text-[#8A8B73] sm:text-base">
                 Let&apos;s find the perfect place for everything!
               </p>
             </div>
@@ -206,15 +222,15 @@ export default function HousePartsGame() {
 
           <button
             onClick={resetGame}
-            className="rounded-2xl border border-[#DFD5C1] bg-white px-5 py-3 font-medium text-[#58745B] shadow-sm transition hover:-translate-y-1 hover:shadow-md"
+            className="house-explorer-restart rounded-2xl border border-[#DFD5C1] bg-white px-5 py-3 font-medium text-[#58745B] shadow-sm transition hover:-translate-y-1 hover:shadow-md"
           >
             ↻ Restart
           </button>
         </header>
 
-        <section className="mb-6 rounded-3xl border border-[#E8DECB] bg-[#FFFEFA] p-4 shadow-sm sm:p-5">
-          <div className="mb-3 flex flex-wrap items-center justify-between gap-3">
-            <div className="min-w-0">
+        <section className="house-explorer-progress mb-6 rounded-3xl border border-[#E8DECB] bg-[#FFFEFA] p-4 shadow-sm sm:p-5">
+          <div className="house-explorer-progress-row mb-3 flex flex-wrap items-center justify-between gap-3">
+            <div className="house-explorer-desktop-message min-w-0">
               <p className="font-semibold text-[#49664D]">
                 Your house is coming together!
               </p>
@@ -224,27 +240,34 @@ export default function HousePartsGame() {
               </p>
             </div>
 
-            <span className="rounded-full bg-[#E4EDDE] px-4 py-2 text-sm font-medium text-[#557A59]">
+            <span className="house-explorer-count rounded-full bg-[#E4EDDE] px-4 py-2 text-sm font-medium text-[#557A59]">
               {placed.length} / {items.length} items
             </span>
 
-             <span className="rounded-full px-4 py-2 text-sm font-medium text-[#557A59]">
-            <span className="rounded-2xl border border-[#E8DECB] bg-white px-5 py-3 text-sm font-medium text-[#58745B] shadow-sm">
+             <span className="house-explorer-stats rounded-full px-4 py-2 text-sm font-medium text-[#557A59]">
+            <span className="house-explorer-stat rounded-2xl border border-[#E8DECB] bg-white px-5 py-3 text-sm font-medium text-[#58745B] shadow-sm">
               ⭐ Correct: {placed.length}
             </span>
 
-            <span className="rounded-2xl border border-[#E8DECB] bg-white px-5 py-3 text-sm font-medium text-[#A77C4E] shadow-sm">
+            <span className="house-explorer-stat rounded-2xl border border-[#E8DECB] bg-white px-5 py-3 text-sm font-medium text-[#A77C4E] shadow-sm">
               💡 Tries: {placed.length + mistakes}
             </span>
 
-            <span className="rounded-2xl border border-[#E8DECB] bg-white px-5 py-3 text-sm font-medium text-[#C36F59] shadow-sm">
+            <span className="house-explorer-stat rounded-2xl border border-[#E8DECB] bg-white px-5 py-3 text-sm font-medium text-[#C36F59] shadow-sm">
               ❌ Mistakes: {mistakes}
             </span>
              </span>
           </div>
 
           
-          <div className="h-3 overflow-hidden rounded-full bg-[#EAE4D6]">
+          <div
+            className="house-explorer-track h-3 overflow-hidden rounded-full bg-[#EAE4D6]"
+            role="progressbar"
+            aria-label="Items placed"
+            aria-valuemin={0}
+            aria-valuemax={100}
+            aria-valuenow={progress}
+          >
             <div
               className="h-full rounded-full bg-[#91AD79] transition-all duration-500"
               style={{ width: `${progress}%` }}
@@ -252,12 +275,7 @@ export default function HousePartsGame() {
           </div>
         </section>
 
-        <div
-          className="game-scene grid items-stretch gap-5"
-          style={{
-            gridTemplateColumns: "minmax(290px, 380px) minmax(0, 1.5fr)",
-          }}
-        >
+        <div className="game-scene grid items-stretch gap-5">
           
             <section className="palette-section">
             <div className="palette-box">
@@ -269,12 +287,22 @@ export default function HousePartsGame() {
                 </div>
 
                 <div className="palette-grid">
-                {items.map((item) => {
+                {paletteItems.map((item) => {
                     const isUsed = placed.includes(item.id);
 
                     return (
                     <div
                         key={item.id}
+                        role="button"
+                        tabIndex={isUsed ? -1 : 0}
+                        aria-label={item.name}
+                        aria-pressed={selected === item.id}
+                        aria-disabled={isUsed}
+                        onKeyDown={(event) => {
+                          if (event.key !== "Enter" && event.key !== " ") return;
+                          event.preventDefault();
+                          if (!event.repeat && !isUsed) event.currentTarget.click();
+                        }}
                         draggable={!isUsed}
                         onDragStart={(event) => {
                         event.dataTransfer.setData("text/plain", item.id);
@@ -292,6 +320,7 @@ export default function HousePartsGame() {
                             selected === item.id ? null : item.id
                         );
 
+                        setFeedback("neutral");
                         setMessage(`Now choose a room for ${item.name}.`);
                         speak(item.name);
                         }}
@@ -301,8 +330,12 @@ export default function HousePartsGame() {
                         title={item.name}
                     >
                         {item.image_url ? (
-                        <img
+                        <GameImage
                             src={item.image_url}
+                            width={128}
+                            height={128}
+                            sizes="(max-width: 960px) 25vw, 128px"
+                            loading="eager"
                             alt={item.name}
                             draggable={false}
                         />
@@ -332,6 +365,7 @@ export default function HousePartsGame() {
                 onDragOver={setDragOver}
                 onDragLeave={() => setDragOver(null)}
                 onDrop={placeItem}
+                onRoomPronounce={speak}
                 onRoomClick={(roomId) => {
                   if (selected) {
                     placeItem(selected, roomId);
@@ -340,6 +374,9 @@ export default function HousePartsGame() {
               />
             </div>
           </section>
+          <p className="house-mobile-feedback" role="status" data-feedback={feedback}>
+            {selected || feedback !== "neutral" ? message : "Tap an item, then choose a room."}
+          </p>
         </div>
 
 {isComplete && (
@@ -348,7 +385,7 @@ export default function HousePartsGame() {
       role="dialog"
       aria-modal="true"
       aria-labelledby="completion-title"
-      className="w-full max-w-md rounded-[28px] border border-[#E8DECB] bg-[#FFFEFA] p-8 text-center shadow-2xl"
+      className="house-explorer-completion w-full max-w-md rounded-[28px] border border-[#E8DECB] bg-[#FFFEFA] p-8 text-center shadow-2xl"
     >
       <div className="text-6xl">🎉🏡✨</div>
 

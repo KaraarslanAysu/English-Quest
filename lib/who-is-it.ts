@@ -228,7 +228,7 @@ export const questions: Question[] = [
 export async function fetchWhoIsItCharacters(): Promise<Character[]> {
   const { data, error } = await supabase
     .from("who_is_it_characters")
-    .select("*")
+    .select("id, name, image_path, hair_color, eye_color, gender, has_glasses, has_hat, hair_type, hair_length, has_beard, has_mustache, skin_tone, is_active, sort_order")
     .eq("is_active", true)
     .order("sort_order", { ascending: true });
 

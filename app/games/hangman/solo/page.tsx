@@ -3,6 +3,7 @@
 
 import { Suspense } from "react";
 import { useSearchParams } from "next/navigation";
+import GameSessionBoundary from "@/components/game/GameSessionBoundary";
 import SoloGame from "@/games/hangman/SoloGame";
 
 type Difficulty = "easy" | "medium" | "hard";
@@ -16,7 +17,13 @@ function SoloPageContent() {
       ? selectedDifficulty
       : "easy";
 
-  return <SoloGame difficulty={difficulty} />;
+  const session = searchParams.get("session");
+
+  return (
+    <GameSessionBoundary>
+      <SoloGame key={session ?? difficulty} difficulty={difficulty} session={session} />
+    </GameSessionBoundary>
+  );
 }
 
 export default function SoloPage() {

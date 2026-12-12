@@ -1,7 +1,9 @@
 
 "use client";
 
-import { useEffect, useState } from "react";
+import GameImage from "@/components/game/GameImage";
+
+import { useEffect, useRef, useState } from "react";
 import {
   fetchWhoIsItCharacters,
   getAnswer,
@@ -38,6 +40,45 @@ function getQuestionCategory(text: string): QuestionCategory {
   return "Appearance";
 }
 
+function CharacterPreview({ character, onClose }: {
+  character: Character;
+  onClose: () => void;
+}) {
+  const dialogRef = useRef<HTMLDialogElement>(null);
+
+  useEffect(() => {
+    const dialog = dialogRef.current;
+    if (!dialog) return;
+    // Native modal focus handling keeps the board inert while inspecting a portrait.
+    if (!dialog.open) dialog.showModal();
+    return () => { if (dialog.open) dialog.close(); };
+  }, []);
+
+  return (
+    <dialog
+      ref={dialogRef}
+      className="who-preview-dialog"
+      aria-label="Character preview"
+      onCancel={(event) => { event.preventDefault(); onClose(); }}
+      onClick={(event) => { if (event.target === event.currentTarget) onClose(); }}
+    >
+      <div className="who-preview-content">
+        <button type="button" className="who-preview-dismiss" aria-label="Close character preview" onClick={onClose}>×</button>
+        <GameImage
+          src={character.imageUrl}
+          alt={character.name}
+          width={512}
+          height={512}
+          sizes="(max-width: 420px) calc(100vw - 60px), 360px"
+          loading="eager"
+          draggable={false}
+        />
+        <button type="button" className="who-preview-close" onClick={onClose}>Close</button>
+      </div>
+    </dialog>
+  );
+}
+
 export default function WhoIsItGame() {
   const [characters, setCharacters] = useState<Character[]>([]);
   const [secret, setSecret] = useState<Character | null>(null);
@@ -64,6 +105,16 @@ export default function WhoIsItGame() {
   const [guessMode, setGuessMode] = useState(false);
 
   const [selectedGuess, setSelectedGuess] = useState<string | null>(null);
+  const [previewCharacter, setPreviewCharacter] = useState<Character | null>(null);
+  const [historyOpen, setHistoryOpen] = useState(false);
+  const questionListRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    // A new category should start with its first question visible on phones.
+    if (window.matchMedia("(max-width: 760px)").matches && questionListRef.current) {
+      questionListRef.current.scrollTop = 0;
+    }
+  }, [selectedCategory]);
 
   const [message, setMessage] = useState("");
   const [gameWon, setGameWon] = useState(false);
@@ -220,7 +271,7 @@ export default function WhoIsItGame() {
   if (selectedGuess === getCharacterId(secret.id)) {
     setGuessResult({
       correct: true,
-      message: `Correct! The mystery character was ${secret.name}. You win!`,
+      message: "You found the mystery character!",
     });
 
     setGameWon(true);
@@ -267,6 +318,9 @@ export default function WhoIsItGame() {
     setAnswer(null);
     setQuestionCount(0);
     setHistory([]);
+    setHistoryOpen(false);
+    setPreviewCharacter(null);
+    setGuessResult(null);
 
     setSelectedGuess(null);
 
@@ -299,7 +353,10 @@ export default function WhoIsItGame() {
 
     if (markingMode) {
       toggleElimination(characterId);
+      return;
     }
+
+    setPreviewCharacter(character);
   };
 
   // =========================================
@@ -395,11 +452,11 @@ export default function WhoIsItGame() {
         <section className="">
           {/* GAME CONTROLS */}
 
-        <div className="who-controls-row">
+        <div className={`who-controls-row${guessMode ? " is-guessing" : markingMode ? " is-marking" : ""}`}>
 
           {/* PENCIL MODE */}
 
-          <section className="who-panel-box">
+          <section className="who-panel-box who-marking-controls">
 
           {/*  <h2>ELIMINATE CHARACTERS</h2>*/}
 
@@ -432,7 +489,7 @@ export default function WhoIsItGame() {
 
           {/* GUESS MODE */}
 
-          <section className="who-panel-box">
+          <section className="who-panel-box who-guess-controls">
 
             {/* <h2 >MAKE YOUR GUESS</h2> */}
 
@@ -454,15 +511,8 @@ export default function WhoIsItGame() {
 
               <>
 
-                <p className="who-help">
-                  Selected:{" "}
-                  <strong>
-                    {characters.find(
-                      (character) =>
-                        getCharacterId(character.id) ===
-                        selectedGuess
-                    )?.name || "None"}
-                  </strong>
+                <p className="who-help who-guess-selection" role="status">
+                  {selectedGuess ? "Character selected" : "Select a character"}
                 </p>
 
                 <button
@@ -476,8 +526,7 @@ export default function WhoIsItGame() {
 
                 <button
                   type="button"
-                  className="who-pencil-button"
-                  style={{ marginTop: 10 }}
+                  className="who-pencil-button who-cancel-guess"
                   onClick={cancelGuess}
                 >
                   CANCEL GUESS
@@ -488,6 +537,9 @@ export default function WhoIsItGame() {
             )}
 
           </section>
+          {markingMode && (
+            <p className="who-marking-hint">Tap a character to eliminate or restore it.</p>
+          )}
           </div>
           <section className="who-board-section">
           <div
@@ -507,14 +559,13 @@ export default function WhoIsItGame() {
 
               return (
 
+                <div className="who-character-tile" key={characterId}>
                 <button
                   type="button"
-                  key={characterId}
                   disabled={
                     !gameReady ||
                     gameWon ||
-                    (guessMode && isEliminated) ||
-                    (!guessMode && !markingMode)
+                    (guessMode && isEliminated)
                   }
                   className={[
                     "who-character",
@@ -527,14 +578,19 @@ export default function WhoIsItGame() {
                   onClick={() =>
                     handleCharacterClick(character)
                   }
-                  aria-pressed={isSelected}
+                  aria-pressed={guessMode ? isSelected : markingMode ? isEliminated : undefined}
+                  aria-haspopup={!guessMode && !markingMode ? "dialog" : undefined}
                   aria-label={`Character ${character.name}, ${
                     isEliminated ? "eliminated" : "available"
                   }`}
                 >
 
-                  <img
+                  <GameImage
                     src={character.imageUrl}
+                    width={160}
+                    height={200}
+                    sizes="(max-width: 349px) 25vw, (max-width: 379px) 20vw, (max-width: 760px) 17vw, 160px"
+                    loading="eager"
                     alt={character.name}
                     className="who-character-image"
                     draggable={false}
@@ -543,13 +599,27 @@ export default function WhoIsItGame() {
                   <span>{character.name}</span>
 
                 </button>
+                <button
+                  type="button"
+                  className="who-character-preview"
+                  aria-label={`View ${character.name}`}
+                  aria-haspopup="dialog"
+                  title="View character"
+                  onClick={() => setPreviewCharacter(character)}
+                >
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                    <path d="M2 12s3.6-6 10-6 10 6 10 6-3.6 6-10 6-10-6-10-6Z" />
+                    <circle cx="12" cy="12" r="2.8" />
+                  </svg>
+                </button>
+                </div>
 
               );
             })}
 
           </div>
 </section>
-          <div className="who-board-hint">
+          <div className={`who-board-hint${markingMode || guessMode ? " is-mode-active" : ""}`}>
 
             {!gameReady
               ? "Preparing your game..."
@@ -559,7 +629,12 @@ export default function WhoIsItGame() {
               ? "🎯 GUESS MODE: Select the character you think is correct."
               : markingMode
               ? "✏️ Click characters to cross them out. Click again to restore."
-              : "ℹ️ Activate pencil mode to eliminate characters."}
+              : (
+                <>
+                  <span className="who-hint-wide">ℹ️ Tap a portrait to view it. Activate pencil mode to eliminate characters.</span>
+                  <span className="who-hint-compact">ℹ️ Tap to view. Use pencil mode to eliminate.</span>
+                </>
+              )}
 
           </div>
 
@@ -654,7 +729,7 @@ export default function WhoIsItGame() {
 
   {/* QUESTIONS */}
 
-  <div className="who-category-questions">
+  <div className="who-category-questions" ref={questionListRef}>
 
     {questions
       .filter(
@@ -726,11 +801,14 @@ export default function WhoIsItGame() {
 </section>
           {/* QUESTION HISTORY */}
 
-          <section className="who-panel-box who-history">
+          <section className={`who-panel-box who-history${historyOpen ? " is-open" : ""}`}>
 
             <h2>QUESTION HISTORY</h2>
+            <button type="button" className="who-history-toggle" aria-expanded={historyOpen} aria-controls="who-history-list" onClick={() => setHistoryOpen((open) => !open)}>
+              QUESTION HISTORY ({history.length}) <span aria-hidden="true">{historyOpen ? "⌃" : "⌄"}</span>
+            </button>
 
-            <div className="who-history-list">
+            <div className="who-history-list" id="who-history-list">
 
               {history.length === 0 ? (
 
@@ -748,7 +826,7 @@ export default function WhoIsItGame() {
                   >
 
                     <p>
-                      <strong>You:</strong>{" "}
+                      <strong className="who-history-speaker">You: </strong>
                       {item.question}
                     </p>
 
@@ -759,7 +837,9 @@ export default function WhoIsItGame() {
                           : "answer-no"
                       }
                     >
-                      → {item.answer ? "YES" : "NO"}
+                      <span className="who-history-arrow" aria-hidden="true">→ </span>
+                      <span className="who-history-symbol" aria-hidden="true">{item.answer ? "✓ " : "✗ "}</span>
+                      {item.answer ? "YES" : "NO"}
                     </span>
 
                   </div>
@@ -779,7 +859,7 @@ export default function WhoIsItGame() {
             <p
               className={`who-message ${
                 gameWon ? "success" : ""
-              }`}
+              }${guessMode && !selectedGuess && message === "Select the character you think is the mystery character." ? " who-guess-instruction" : ""}`}
               role="status"
             >
               {message}
@@ -799,6 +879,10 @@ export default function WhoIsItGame() {
       {/* QUESTION SELECTION BAR */}
       {/* ================================= */}
 
+      {previewCharacter && (
+        <CharacterPreview character={previewCharacter} onClose={() => setPreviewCharacter(null)} />
+      )}
+
       {guessResult && (
         <div className="who-popup-overlay">
           <div
@@ -814,6 +898,18 @@ export default function WhoIsItGame() {
               {guessResult.correct ? "Correct Guess!" : "Wrong Guess!"}
             </h2>
 
+            {guessResult.correct && (
+              <GameImage
+                width={150}
+                height={150}
+                sizes="150px"
+                loading="eager"
+                className="who-winning-portrait"
+                src={secret.imageUrl}
+                alt="The mystery character"
+                draggable={false}
+              />
+            )}
             <p>{guessResult.message}</p>
 
             <button

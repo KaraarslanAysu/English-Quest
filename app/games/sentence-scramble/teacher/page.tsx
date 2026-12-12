@@ -4,6 +4,7 @@
 import { Suspense, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { setupPath, teacherHref, wasLaunchedFromSetup } from "@/games/sentence-scramble/navigation";
+import GameSessionBoundary from "@/components/game/GameSessionBoundary";
 import SentenceScrambleGame from "@/games/sentence-scramble/SentenceScrambleGame";
 import type { SentenceQuestion } from "@/lib/sentence-scramble";
 
@@ -14,7 +15,11 @@ function TeacherPageContent() {
   // Next.js can preserve inactive pages. A fresh launch must own a fresh form,
   // while form-to-game navigation retains the same session key.
   const session = searchParams.get("session");
-  return <TeacherSession key={session ?? "direct"} session={session} play={searchParams.get("play")} />;
+  return (
+    <GameSessionBoundary>
+      <TeacherSession key={session ?? "direct"} session={session} play={searchParams.get("play")} />
+    </GameSessionBoundary>
+  );
 }
 
 function TeacherSession({ session, play }: { session: string | null; play: string | null }) {
@@ -126,11 +131,12 @@ function TeacherSession({ session, play }: { session: string | null; play: strin
               Create Your Sentence
             </h2>
 
-            <label className="mb-2 block text-sm font-bold text-[#80542F]">
+            <label htmlFor="scramble-teacher-sentence" className="mb-2 block text-sm font-bold text-[#80542F]">
               English Sentence
             </label>
 
             <textarea
+              id="scramble-teacher-sentence"
               value={teacherSentence}
               onChange={(e) => {
                 setTeacherSentence(e.target.value);
@@ -142,7 +148,7 @@ function TeacherSession({ session, play }: { session: string | null; play: strin
               className="mb-5 w-full resize-none rounded-xl border border-[#E9C99D] bg-white px-4 py-3 text-[#59452F] outline-none focus:border-[#E98D55] focus:ring-2 focus:ring-[#E98D55]/20"
             />
 
-            <label className="mb-2 block text-sm font-bold text-[#80542F]">
+            <label htmlFor="scramble-teacher-translation" className="mb-2 block text-sm font-bold text-[#80542F]">
               Turkish Translation{" "}
               <span className="font-normal text-[#A58B70]">
                 (Optional)
@@ -150,6 +156,7 @@ function TeacherSession({ session, play }: { session: string | null; play: strin
             </label>
 
             <input
+              id="scramble-teacher-translation"
               type="text"
               value={teacherTranslation}
               onChange={(e) => setTeacherTranslation(e.target.value)}
@@ -158,7 +165,7 @@ function TeacherSession({ session, play }: { session: string | null; play: strin
               className="mb-5 w-full rounded-xl border border-[#E9C99D] bg-white px-4 py-3 text-[#59452F] outline-none focus:border-[#E98D55] focus:ring-2 focus:ring-[#E98D55]/20"
             />
 
-            <label className="mb-2 block text-sm font-bold text-[#80542F]">
+            <label htmlFor="scramble-teacher-hint" className="mb-2 block text-sm font-bold text-[#80542F]">
               Hint{" "}
               <span className="font-normal text-[#A58B70]">
                 (Optional)
@@ -166,6 +173,7 @@ function TeacherSession({ session, play }: { session: string | null; play: strin
             </label>
 
             <textarea
+              id="scramble-teacher-hint"
               value={teacherHint}
               onChange={(e) => setTeacherHint(e.target.value)}
               placeholder="Write a little hint for your students..."

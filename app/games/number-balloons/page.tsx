@@ -2,6 +2,7 @@
 
 import { Suspense, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
+import GameSessionBoundary from "@/components/game/GameSessionBoundary";
 import StartPage from "@/games/number-balloons/StartPage";
 import {
   isValidRange,
@@ -41,7 +42,11 @@ function Setup({ initial }: { initial: GameSettings }) {
 function SetupContent() {
   const params = useSearchParams();
   const settings = readSettings(params);
-  return <Setup key={settingsHref(setupPath, settings)} initial={settings} />;
+  return (
+    <GameSessionBoundary preserveOnBack>
+      <Setup key={settingsHref(setupPath, settings)} initial={settings} />
+    </GameSessionBoundary>
+  );
 }
 
 export default function NumberBalloonsPage() {

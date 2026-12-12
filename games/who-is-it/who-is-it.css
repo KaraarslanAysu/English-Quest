@@ -1035,3 +1035,223 @@
     transform: scale(1);
   }
 }
+/* Independent preview control: a sibling button never triggers the card action. */
+.who-character-tile {
+  position: relative;
+  min-width: 0;
+}
+.who-character-tile .who-character { width: 100%; }
+.who-character-preview {
+  position: absolute;
+  top: 3px;
+  right: 3px;
+  z-index: 2;
+  display: grid;
+  place-items: start end;
+  width: 38px;
+  height: 38px;
+  padding: 2px;
+  border: 0;
+  background: transparent;
+  color: #fff;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+.who-character-preview svg {
+  width: 23px;
+  height: 23px;
+  padding: 4px;
+  box-sizing: border-box;
+  border: 1px solid #ffffff80;
+  border-radius: 50%;
+  background: #142b3de8;
+}
+.who-character-preview:focus-visible { outline: 2px solid #ffe19a; border-radius: 6px; }
+.who-preview-dialog {
+  box-sizing: border-box;
+  width: min(390px, calc(100vw - 32px));
+  max-height: calc(100dvh - 24px);
+  max-width: none;
+  margin: auto;
+  padding: 0;
+  border: 2px solid #d6b66f;
+  border-radius: 16px;
+  background: #263b45;
+  color: #f3f0e5;
+  box-shadow: 0 20px 60px #0008;
+  overflow: auto;
+}
+.who-preview-dialog::backdrop { background: #08141dcc; backdrop-filter: blur(4px); }
+.who-preview-content { position: relative; display: grid; gap: 12px; padding: 12px; }
+.who-preview-content img {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-height: min(65dvh, 500px);
+  object-fit: contain;
+  border-radius: 9px;
+}
+.who-preview-dismiss {
+  position: absolute;
+  top: 16px;
+  right: 16px;
+  width: 44px;
+  height: 44px;
+  border: 1px solid #e8dfce;
+  border-radius: 50%;
+  background: #142b3de8;
+  color: #fff;
+  font-size: 24px;
+  cursor: pointer;
+}
+.who-preview-close {
+  min-height: 44px;
+  border: 1px solid #e5c06c;
+  border-radius: 8px;
+  background: #d6b66f;
+  color: #263b45;
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+.who-history-toggle,
+.who-hint-compact,
+.who-history-symbol { display: none; }
+
+/* Compact phone layout; wider screens retain the existing board and question panel. */
+@media (max-width: 760px) {
+  .who-game { padding: 8px 8px 16px; }
+  .who-header {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 0;
+    min-height: 0;
+    padding: 8px;
+    margin-bottom: 8px;
+    border-radius: 12px;
+  }
+  .who-brand { grid-column: 1; grid-row: 1; gap: 6px; min-width: 0; margin-bottom: 8px; }
+  .who-logo { width: 34px; height: 36px; flex: 0 0 34px; font-size: 9px; border-radius: 7px; }
+  .who-header h1 { font-size: clamp(16px, 4.5vw, 23px); white-space: nowrap; }
+  .who-brand p { display: none; }
+  .who-stats { display: contents; }
+  .who-stats button { grid-column: 2; grid-row: 1; min-height: 40px; padding: 6px 9px; font-size: 12px; margin-bottom: 8px; white-space: nowrap; }
+  .who-header .who-remaining, .who-stat {
+    grid-row: 2;
+    align-self: stretch;
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    margin: 0;
+    padding: 7px 8px;
+    background: #243d50;
+    box-shadow: none;
+    border: 1px solid #53697a;
+    font-size: 12px;
+    font-weight: 500;
+    white-space: normal;
+  }
+  .who-header .who-remaining { grid-column: 1; border-radius: 8px 0 0 8px; }
+  .who-remaining strong { font-size: 15px; }
+  .who-stat { grid-column: 2; border-left: 0; border-radius: 0 8px 8px 0; justify-content: center; white-space: nowrap; }
+  .who-layout { gap: 8px; }
+  .who-layout > section, .who-panel { gap: 8px; }
+  .who-controls-row { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 7px; }
+  .who-controls-row .who-panel-box { min-height: 0; padding: 0; border: 0; border-radius: 8px; background: none; box-shadow: none; }
+  .who-controls-row button { min-height: 44px; padding: 4px; font-size: 11px; line-height: 1.15; }
+  .who-guess-icon { font-size: 16px; margin-right: 1px; }
+  .who-help { margin-top: 5px; font-size: 11px; }
+  .who-help:empty { display: none; }
+  .who-board-section { padding: 5px; border-width: 4px; border-radius: 12px; }
+  .who-board { grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 4px; }
+  .who-character { padding: 2px; border-width: 2px; border-radius: 6px; aspect-ratio: .82; }
+  .who-character:hover { transform: none; }
+  .who-character-preview { top: 1px; right: 1px; width: 32px; height: 32px; padding: 1px; }
+  .who-character-preview svg { width: 18px; height: 18px; padding: 2px; }
+  .who-board-hint { margin: 0; padding: 5px 6px; font-size: 11px; }
+  .who-panel-box { padding: 9px; border-radius: 11px; }
+  .who-question-builder { gap: 5px; padding: 8px; }
+  .who-hint-wide { display: none; }
+  .who-hint-compact { display: inline; }
+  .who-panel h2 { margin: 0; padding-bottom: 6px; font-size: 14px; }
+  .who-category-list { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px; padding: 0; border: 0; background: transparent; }
+  .who-category-list::before, .who-category-questions::before { display: none; }
+  .who-category-button { min-height: 40px; padding: 4px 2px; font-size: 11px; line-height: 1.25; letter-spacing: 0; }
+  .who-category-questions { gap: 4px; max-height: 142px; padding-right: 0; }
+  .who-category-questions .who-question-option { flex-shrink: 0; }
+  .who-question-option { min-height: 40px; padding: 7px 8px; font-size: 13px; }
+  .who-selected-question { display: none; }
+  .who-ask-button { min-height: 44px; min-width: 0; padding: 7px; font-size: 13px; }
+  .who-history { min-height: 0; flex: none; padding: 0; }
+  .who-history h2 { display: none; }
+  .who-history-toggle { display: flex; justify-content: space-between; align-items: center; min-height: 44px; padding: 7px 10px; background: transparent; border: 0; color: #e7dfc9; font: inherit; font-size: 13px; font-weight: 700; cursor: pointer; }
+  .who-history:not(.is-open) .who-history-list { display: none; }
+  /* Keep the history readable without allowing it to grow with every question. */
+  .who-history-list { padding: 0 8px 8px; gap: 5px; max-height: 180px; }
+  .who-history-item {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 8px;
+    flex-shrink: 0;
+    padding: 7px 8px;
+  }
+  .who-history-item p { margin: 0; overflow-wrap: anywhere; }
+  .who-history-item > .answer-yes,
+  .who-history-item > .answer-no { font-size: 13px; white-space: nowrap; }
+  .who-history-speaker, .who-history-arrow { display: none; }
+  .who-history-symbol { display: inline; }
+}
+@media (max-width: 379px) {
+  .who-board { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .who-header .who-remaining, .who-stat { font-size: 11px; }
+}
+@media (min-width: 350px) and (max-width: 379px) {
+  .who-board { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+}
+
+/* Keep mode controls aligned on phones without changing the desktop arrangement. */
+.who-marking-hint { display: none; }
+.who-cancel-guess { margin-top: 10px; }
+
+/* The winning portrait replaces the internal character identifier. */
+.who-popup.correct {
+  max-height: calc(100dvh - 40px);
+  overflow-y: auto;
+}
+.who-winning-portrait {
+  display: block;
+  width: min(100%, 150px);
+  height: auto;
+  max-height: min(150px, 30dvh);
+  aspect-ratio: 1;
+  object-fit: contain;
+  margin: 0 auto 14px;
+  border: 2px solid #d6b66f;
+  border-radius: 10px;
+  background: #172f3e;
+}
+@media (max-width: 760px) {
+  .who-controls-row.is-marking .who-marking-controls .who-help { display: none; }
+  .who-controls-row.is-marking .who-panel-box { justify-content: flex-start; }
+  .who-marking-hint {
+    display: block;
+    grid-column: 1 / -1;
+    margin: 0;
+    color: #bbcdd5;
+    font-size: 11px;
+    text-align: center;
+  }
+  .who-controls-row.is-guessing .who-marking-controls { display: none; }
+  .who-controls-row.is-guessing .who-guess-controls { display: contents; }
+  .who-guess-selection {
+    grid-column: 1 / -1;
+    margin: 0;
+  }
+  .who-controls-row.is-guessing .who-cancel-guess { margin-top: 0; }
+  .who-board-hint.is-mode-active, .who-guess-instruction { display: none; }
+  .who-popup.correct { padding: 18px 16px; }
+  .who-popup.correct .who-popup-icon { margin-bottom: 4px; }
+  .who-popup.correct p { margin-bottom: 14px; }
+}

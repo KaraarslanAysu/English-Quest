@@ -5,6 +5,7 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import PaperGameStart from "@/components/game/PaperGameStart";
 import HangmanDrawing from "./HangmanDrawing";
+import { launchHref, soloPath, teacherPath } from "./navigation";
 
 type Difficulty = "easy" | "medium" | "hard";
 
@@ -15,11 +16,11 @@ export default function StartPage() {
     useState<Difficulty>("easy");
 
   const startSoloMode = () => {
-    router.push(`/games/hangman/solo?difficulty=${selectedDifficulty}`);
+    router.push(launchHref(soloPath, crypto.randomUUID(), selectedDifficulty));
   };
 
   const openTeacherMode = () => {
-    router.push("/games/hangman/teacher");
+    router.push(launchHref(teacherPath, crypto.randomUUID()));
   };
 
   return (

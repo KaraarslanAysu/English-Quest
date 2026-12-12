@@ -1,17 +1,41 @@
 
 "use client";
 
-import { useState } from "react";
-import { useRouter } from "next/navigation";
+import { Suspense, useCallback, useLayoutEffect, useState } from "react";
+import { useRouter, useSearchParams } from "next/navigation";
 import HangmanGame from "@/games/hangman/HangmanGame";
+import { returnToSetup, teacherPath } from "@/games/hangman/navigation";
 
-export default function TeacherPage() {
+const MAX_HINT_LENGTH = 150;
+
+function TeacherPageContent() {
+  const session = useSearchParams().get("session");
+  return <TeacherSession key={session ?? "direct"} session={session} />;
+}
+
+function TeacherSession({ session }: { session: string | null }) {
   const router = useRouter();
 
   const [teacherWord, setTeacherWord] = useState("");
   const [teacherHint, setTeacherHint] = useState("");
   const [error, setError] = useState("");
   const [gameStarted, setGameStarted] = useState(false);
+
+  const resetTeacherSession = useCallback(() => {
+    setTeacherWord("");
+    setTeacherHint("");
+    setError("");
+    setGameStarted(false);
+  }, []);
+
+  // Cache Components preserve hidden routes. End the teacher session when
+  // leaving this route, but keep the draft when returning from gameplay.
+  useLayoutEffect(() => resetTeacherSession, [resetTeacherSession]);
+
+  const leaveTeacherMode = () => {
+    resetTeacherSession();
+    returnToSetup(router, teacherPath, session);
+  };
 
   const startTeacherGame = () => {
     const cleanWord = teacherWord.trim();
@@ -48,7 +72,7 @@ export default function TeacherPage() {
         <section className="rounded-[24px] border-2 border-[#F2D9B6] bg-[#FFFCF5] p-6 shadow-[0_18px_55px_rgba(115,79,42,0.12)] sm:p-10">
           <button
             type="button"
-            onClick={() => router.push("/games/hangman")}
+            onClick={leaveTeacherMode}
             className="mb-7 font-semibold text-[#A56B26] transition hover:text-[#80542F]"
           >
             ← Back to Hangman
@@ -73,11 +97,12 @@ export default function TeacherPage() {
               Create Your Word
             </h2>
 
-            <label className="mb-2 block text-sm font-bold text-[#80542F]">
+            <label htmlFor="hangman-teacher-word" className="mb-2 block text-sm font-bold text-[#80542F]">
               Secret Word
             </label>
 
             <input
+              id="hangman-teacher-word"
               type="text"
               value={teacherWord}
               onChange={(e) => {
@@ -89,7 +114,7 @@ export default function TeacherPage() {
               className="mb-5 w-full rounded-xl border border-[#E9C99D] bg-white px-4 py-3 text-[#59452F] outline-none focus:border-[#E98D55] focus:ring-2 focus:ring-[#E98D55]/20"
             />
 
-            <label className="mb-2 block text-sm font-bold text-[#80542F]">
+            <label htmlFor="hangman-teacher-hint" className="mb-2 block text-sm font-bold text-[#80542F]">
               Hint{" "}
               <span className="font-normal text-[#A58B70]">
                 (Optional)
@@ -97,13 +122,20 @@ export default function TeacherPage() {
             </label>
 
             <textarea
+              id="hangman-teacher-hint"
+              aria-describedby="hangman-teacher-hint-count"
               value={teacherHint}
-              onChange={(e) => setTeacherHint(e.target.value)}
+              onChange={(e) => setTeacherHint(e.target.value.slice(0, MAX_HINT_LENGTH))}
               placeholder="Write a little hint for your students..."
-              maxLength={120}
+              maxLength={MAX_HINT_LENGTH}
               rows={3}
-              className="mb-4 w-full resize-none rounded-xl border border-[#E9C99D] bg-white px-4 py-3 text-[#59452F] outline-none focus:border-[#E98D55] focus:ring-2 focus:ring-[#E98D55]/20"
+              className="mb-1 w-full resize-none rounded-xl border border-[#E9C99D] bg-white px-4 py-3 text-[#59452F] outline-none focus:border-[#E98D55] focus:ring-2 focus:ring-[#E98D55]/20"
             />
+
+            <div id="hangman-teacher-hint-count" className="mb-4 flex flex-wrap items-center justify-between gap-1 text-xs text-[#80542F]">
+              <span>Keep your hint short and clear.</span>
+              <span>{teacherHint.length} / {MAX_HINT_LENGTH}</span>
+            </div>
 
             {error && (
               <p className="mb-4 text-sm font-medium text-red-600">
@@ -126,5 +158,13 @@ export default function TeacherPage() {
         </p>
       </div>
     </main>
+  );
+}
+
+export default function TeacherPage() {
+  return (
+    <Suspense fallback={<main className="flex min-h-screen items-center justify-center bg-[#FFF3DF]">Loading game...</main>}>
+      <TeacherPageContent />
+    </Suspense>
   );
 }

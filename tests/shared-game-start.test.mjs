@@ -66,13 +66,11 @@ for (const game of games) {
       const solo = new URL(h.routes.at(-1), 'https://example.test');
       assert.equal(solo.pathname, `/games/${game}/solo`);
       assert.equal(solo.searchParams.get('difficulty'), level);
-      if (game === 'sentence-scramble') assert.ok(solo.searchParams.get('session'));
-      else assert.equal(solo.searchParams.get('session'), null);
+      assert.ok(solo.searchParams.get('session'));
     }
     buttons().find(x=>x.props.className==='eq-paper-game-teacher').props.onClick();
     const teacher = new URL(h.routes.at(-1), 'https://example.test');
     assert.equal(teacher.pathname, `/games/${game}/teacher`);
-    if (game === 'sentence-scramble') assert.ok(teacher.searchParams.get('session'));
-    else assert.equal(teacher.searchParams.get('session'), null);
+    assert.ok(teacher.searchParams.get('session'));
   });
 }

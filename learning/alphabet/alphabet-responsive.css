@@ -1,0 +1,85 @@
+/* Compact quiz heading and circular replay control are mobile-only. */
+.eq-alphabet .eq-alpha-quiz-heading,
+.eq-alphabet .eq-alpha-sound-circle,
+.eq-alphabet .eq-alpha-mobile-prompt { display: none; }
+
+@media (max-width: 639px) {
+  .eq-alphabet .eq-alpha-header { position: static; }
+  .eq-alphabet .eq-alpha-header-inner { gap: 8px; padding: 10px 12px; }
+  .eq-alphabet .eq-alpha-brand { gap: 8px; }
+  .eq-alphabet .eq-alpha-brand > div:first-child { width: 36px; height: 36px; border-radius: 12px; }
+  .eq-alphabet .eq-alpha-brand h1 { font-size: clamp(18px, 5vw, 23px); }
+  .eq-alphabet .eq-alpha-subtitle { display: none; }
+  .eq-alphabet .eq-alpha-controls { display: grid; grid-template-columns: minmax(0, 1.65fr) minmax(0, 1fr); gap: 6px; }
+  .eq-alphabet .eq-alpha-controls > div { min-width: 0; padding: 2px; }
+  .eq-alphabet .eq-alpha-controls > div > button { flex: 1; min-width: 0; padding: 4px 3px; min-height: 44px; font-size: clamp(11px, 3.2vw, 14px); line-height: 1.15; white-space: normal; }
+  .eq-alphabet .eq-alpha-play { min-height: 44px; min-width: 0; font-size: clamp(11px, 3.2vw, 14px); padding: 4px; white-space: normal; }
+  .eq-alphabet .eq-alpha-main { padding: 12px; }
+  .eq-alphabet .eq-alpha-feature { display: none; }
+  .eq-alphabet .eq-alpha-section-title { margin-bottom: 10px; }
+  .eq-alphabet .eq-alpha-section-title h2 { font-size: 20px; }
+  .eq-alphabet .eq-alpha-section-title p { font-size: 10px; }
+  .eq-alphabet .eq-alpha-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+  .eq-alphabet .eq-alpha-card { padding: 7px; border-radius: 16px; min-width: 0; }
+  .eq-alphabet .eq-alpha-wave { margin-bottom: 0; line-height: 1; }
+  .eq-alphabet .eq-alpha-letters { padding: 8px 0; }
+  .eq-alphabet .eq-alpha-letters > div { font-size: clamp(30px, 9vw, 48px); line-height: 1.15; }
+  .eq-alphabet .eq-alpha-letters > div > span { font-size: .75em; margin-left: 2px; }
+  .eq-alphabet .eq-alpha-word { margin-top: 5px; padding-top: 6px; }
+  .eq-alphabet .eq-alpha-word-row { padding: 4px; gap: 3px; border-radius: 10px; flex-wrap: wrap; }
+  .eq-alphabet .eq-alpha-word-label { gap: 3px; flex: 1 1 100%; justify-content: center; }
+  .eq-alphabet .eq-alpha-word-label > span { font-size: 16px; }
+  .eq-alphabet .eq-alpha-word-label > p { font-size: 12px; white-space: normal; overflow-wrap: anywhere; text-align: center; line-height: 1.15; }
+  .eq-alphabet .eq-alpha-word-row > button { width: 100%; height: 44px; border-radius: 8px; font-size: 18px; }
+  .eq-alphabet .eq-alpha-quiz-banner, .eq-alphabet .eq-alpha-desktop-note, .eq-alphabet .eq-alpha-desktop-prompt, .eq-alphabet .eq-alpha-desktop-play, .eq-alphabet .eq-alpha-quiz-footer { display: none; }
+  .eq-alphabet .eq-alpha-quiz-heading { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 8px; color: #365D83; }
+  .eq-alphabet .eq-alpha-quiz-heading h2 { font-weight: 700; font-size: 20px; }
+  .eq-alphabet .eq-alpha-stats { gap: 0; margin-bottom: 10px; border: 1px solid #DCEAF6; background: white; border-radius: 12px; overflow: hidden; }
+  .eq-alphabet .eq-alpha-stats > div { display: flex; justify-content: center; align-items: center; gap: 8px; border: 0; border-radius: 0; box-shadow: none; padding: 8px 3px; }
+  .eq-alphabet .eq-alpha-stats > div + div { border-left: 1px solid #DCEAF6; }
+  .eq-alphabet .eq-alpha-stats > div p { margin: 0; font-size: 14px; }
+  .eq-alphabet .eq-alpha-quiz-card { padding: 12px; border-radius: 18px; }
+  .eq-alphabet .eq-alpha-listen { margin-bottom: 8px; }
+  .eq-alphabet .eq-alpha-sound-circle { display: flex; align-items: center; justify-content: center; margin: 0 auto 8px; width: clamp(54px, 12vh, 82px); aspect-ratio: 1; border-radius: 50%; border: 6px solid #DCEEFF; background: #548BBE; color: white; font-size: 28px; }
+  .eq-alphabet .eq-alpha-mobile-prompt { display: block; font-size: 16px; font-weight: 700; color: #365D83; }
+  .eq-alphabet .eq-alpha-choice-label { margin-bottom: 6px; }
+  .eq-alphabet .eq-alpha-choices { gap: 8px; }
+  .eq-alphabet .eq-alpha-choices > button { height: clamp(48px, 10vh, 78px); font-size: clamp(26px, 7vw, 36px); border-radius: 12px; }
+  .eq-alphabet .eq-alpha-feedback { margin-top: 8px; padding: 6px; }
+  .eq-alphabet .eq-alpha-next { margin-top: 8px; min-height: 44px; padding: 6px; }
+}
+@media (max-width: 349px) {
+  .eq-alphabet .eq-alpha-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (min-width: 480px) and (max-width: 639px), (max-width: 349px) {
+  .eq-alphabet .eq-alpha-word-row { flex-wrap: nowrap; }
+  .eq-alphabet .eq-alpha-word-label { flex: 1 1 auto; justify-content: flex-start; }
+  .eq-alphabet .eq-alpha-word-row > button { width: 44px; flex: 0 0 44px; }
+}
+
+/* Keep the Explore feature intact; the quiz needs only a compact introduction. */
+@media (min-width: 640px) {
+  .eq-alphabet .eq-alpha-quiz-banner {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    padding: 14px 20px;
+    margin-bottom: 16px;
+    text-align: left;
+  }
+  .eq-alphabet .eq-alpha-quiz-banner-icon { width: 52px; height: 52px; }
+}
+
+/* Both layouts invoke the same restart action; only one control is visible. */
+.eq-alphabet .eq-alpha-restart {
+  background: #EAE7FA;
+  color: #7166B5;
+  padding: 5px 10px;
+  min-height: 44px;
+  border-radius: 10px;
+  font-size: 13px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.eq-alphabet .eq-alpha-restart:hover { background: #DED9F5; }
+.eq-alphabet .eq-alpha-desktop-restart { margin-left: auto; flex-shrink: 0; }
