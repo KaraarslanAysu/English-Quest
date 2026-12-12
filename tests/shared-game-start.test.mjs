@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { resolve, dirname } from 'node:path';
 import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
@@ -25,7 +25,10 @@ function harness(root) {
     const localRequire = name => {
       if (name==='next/navigation') return {useRouter:()=>({push:url=>routes.push(url)})};
       if (name==='react') return {...React,useState:()=>[selected, value=>{ selected=value; }]};
-      if (name.startsWith('@/')) return load(resolve(root,name.slice(2)+'.tsx'));
+      if (name.startsWith('@/')) {
+        const base = resolve(root, name.slice(2));
+        return load(existsSync(base + '.ts') ? base + '.ts' : base + '.tsx');
+      }
       if (name === './navigation') return load(resolve(dirname(path), 'navigation.ts'));
       if (name.startsWith('.')) return load(resolve(dirname(path),name+'.tsx'));
       return require(name);

@@ -1,5 +1,7 @@
 "use client";
 
+import { createGameSessionId } from "@/lib/game-session-id";
+
 import { Suspense, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import GameSessionBoundary from "@/components/game/GameSessionBoundary";
@@ -21,7 +23,7 @@ function Setup({ initial }: { initial: GameSettings }) {
   function startGame() {
     if (!isValidRange(settings.minNumber, settings.maxNumber)) return;
 
-    const session = crypto.randomUUID();
+    const session = createGameSessionId();
     registerLaunch(session);
     // Save the chosen settings in the existing history entry for browser Back.
     window.history.replaceState(null, "", settingsHref(setupPath, settings));

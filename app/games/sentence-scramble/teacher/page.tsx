@@ -1,6 +1,8 @@
 
 "use client";
 
+import { createGameSessionId } from "@/lib/game-session-id";
+
 import { Suspense, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { setupPath, teacherHref, wasLaunchedFromSetup } from "@/games/sentence-scramble/navigation";
@@ -65,7 +67,7 @@ function TeacherSession({ session, play }: { session: string | null; play: strin
       translation: teacherTranslation.trim() || "No translation provided.",
     };
 
-    const playId = crypto.randomUUID();
+    const playId = createGameSessionId();
     setGameQuestion({ id: playId, question });
     setError("");
 

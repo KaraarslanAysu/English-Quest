@@ -1,6 +1,8 @@
 
 "use client";
 
+import { createGameSessionId } from "@/lib/game-session-id";
+
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import PaperGameStart from "@/components/game/PaperGameStart";
@@ -16,12 +18,12 @@ export default function SentenceScrambleStartPage() {
 
   const startSoloMode = () => {
     router.push(
-      launchHref(soloPath, crypto.randomUUID(), selectedDifficulty)
+      launchHref(soloPath, createGameSessionId(), selectedDifficulty)
     );
   };
 
   const openTeacherMode = () => {
-    router.push(launchHref(teacherPath, crypto.randomUUID()));
+    router.push(launchHref(teacherPath, createGameSessionId()));
   };
 
   return (
