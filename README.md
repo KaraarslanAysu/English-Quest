@@ -233,7 +233,7 @@ npm run build
 
 The focused regression suite covers catalogue filters, image source validation, session boundaries, session ID generation, navigation, teacher form state, furniture shuffling, answer matching and shared setup rendering. It is not a full end-to-end gameplay suite.
 
-**Local verification — 12 December 2026** (Node.js 24.24.0, npm 11.21.3, Next.js 16.4.6):
+**Local verification — 13 December 2026** (Node.js 24.24.0, npm 11.21.3, Next.js 16.4.6):
 
 | Check | Result |
 | --- | --- |
@@ -244,7 +244,7 @@ The focused regression suite covers catalogue filters, image source validation, 
 | Production build | Passed (15/15 static generation steps) |
 | `git diff --check` | Passed |
 
-These local results include the mobile Hangman font and local-network session ID fixes. Hangman Solo gameplay was manually checked on an iPhone 17 Pro in Safari and Chrome; the local production-mode Chrome check showed the intended lettering and no visible error overlay. See the [technical review](docs/technical-review.md) for scope and outstanding checks. CI and deployment for these fixes have not yet been verified.
+These local results include the mobile Hangman font, route-scoped font preloading and local-network session ID fixes. Hangman Solo gameplay was manually checked on an iPhone 17 Pro in Safari and Chrome; the local production-mode Chrome check showed the intended lettering and no visible error overlay. A subsequent local check confirmed that the brief visible font change was no longer observed after enabling preloading. See the [technical review](docs/technical-review.md) for scope and outstanding checks. CI and production deployment of the latest changes have not yet been verified.
 
 ### Continuous Integration
 
