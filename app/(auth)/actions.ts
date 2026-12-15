@@ -1,5 +1,6 @@
 'use server';
 
+import { gameDestination } from '@/lib/auth/destinations';
 import { redirect, notFound } from 'next/navigation';
 import { authClient } from '@/lib/auth/server';
 import { localAuthOrigin } from '@/lib/auth/local';
@@ -16,7 +17,8 @@ export async function signIn(data: FormData) {
     email: field(data, 'email').trim(),
     password: field(data, 'password'),
   });
-  redirect(error ? '/sign-in?status=failed' : '/account');
+  const game = gameDestination(data.get('returnTo'));
+  redirect(error ? '/sign-in?status=failed' + (game ? '&returnTo=' + encodeURIComponent(game) : '') : game ?? '/account');
 }
 
 export async function register(data: FormData) {
@@ -101,4 +103,19 @@ export async function resetPassword(data: FormData) {
   cookieStore.delete('eq-recovery');
   const { error: signOutError } = await client.auth.signOut({ scope: 'global' });
   redirect(signOutError ? '/account?status=failed' : '/sign-in?status=reset');
+}
+
+export async function signInWithGoogle() {
+  const origin = localAuthOrigin();
+  if (!origin) notFound();
+  const client = await authClient(true);
+  const { data, error } = await client.auth.signInWithOAuth({
+    provider: 'google',
+    options: { redirectTo: origin + '/auth/google', skipBrowserRedirect: true },
+  });
+  if (error || !data.url) redirect('/sign-in?status=google');
+  const target = new URL(data.url);
+  if (target.origin !== process.env.NEXT_PUBLIC_SUPABASE_URL ||
+      target.pathname !== '/auth/v1/authorize') redirect('/sign-in?status=google');
+  redirect(target.toString());
 }

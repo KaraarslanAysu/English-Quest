@@ -35,22 +35,25 @@ async function linkFor(email, type, subject, previousLink) {
   throw Error('Expected message did not reach Mailpit: ' + JSON.stringify((await messages(email)).map(item => item.Subject)));
 }
 
-export async function verifyMail(url, key, mailpit) {
+export async function verifyMail(url, key, mailpit, adminKey) {
   assert.equal(url, 'http://127.0.0.1:56621');
   const app = spawn(process.execPath, ['node_modules/next/dist/bin/next', 'dev', '-H', '127.0.0.1', '-p', '56631'], {
     env: { PATH: process.env.PATH, HOME: process.env.HOME, NEXT_TELEMETRY_DISABLED: '1',
-      EQ_LOCAL_AUTH_ORIGIN: origin, NEXT_PUBLIC_SUPABASE_URL: url, NEXT_PUBLIC_SUPABASE_ANON_KEY: key },
+      EQ_LOCAL_AUTH_ORIGIN: origin, EQ_LOCAL_AUTH_ADMIN_KEY: adminKey, NEXT_PUBLIC_SUPABASE_URL: url, NEXT_PUBLIC_SUPABASE_ANON_KEY: key },
     stdio: 'ignore',
   });
 
   async function visit(input) {
     return fetch(input, { redirect: 'manual', signal: AbortSignal.timeout(30000) });
   }
-  async function submit(path, fields, cookies = '') {
+  async function submit(path, fields, cookies = '', fieldName) {
     const headers = cookies ? { Cookie: cookies } : {};
     const page = await fetch(origin + path, { headers, redirect: 'manual' });
     assert(page.ok, 'Expected Auth form unavailable');
-    const action = (await page.text()).match(/name="(\$ACTION_ID_[^"]+)"/)?.[1];
+    const html = await page.text();
+    const form = fieldName ? [...html.matchAll(/<form\b[^>]*>.*?<\/form>/gs)]
+      .find(match => match[0].includes('name="' + fieldName + '"'))?.[0] : html;
+    const action = form?.match(/name="(\$ACTION_ID_[^"]+)"/)?.[1];
     assert(action, 'Expected server action missing');
     const body = new FormData();
     body.set(action, '');
@@ -102,7 +105,20 @@ export async function verifyMail(url, key, mailpit) {
     const resent = await submit('/verify-email', { email });
     assert.equal(resent.headers.get('location'), '/verify-email?status=retry', 'Confirmation resend failed');
     const confirmation = await linkFor(email, 'email', confirmationSubject, originalConfirmation);
-    await follow(confirmation, '/account');
+    const confirmed = await follow(confirmation, '/account');
+    const accountCookies = confirmed.headers.getSetCookie().map(value => value.split(';')[0]).join('; ');
+    const onboarding = await submit('/account/onboarding', {
+      displayName: 'Mail Test Player', avatar: 'bloom', teacher: 'yes', organisation: 'Test Organisation',
+    }, accountCookies);
+    assert.equal(onboarding.headers.get('location'), '/account');
+    const teacherPage = await fetch(origin + '/account/teacher', { headers: { Cookie: accountCookies } });
+    assert(teacherPage.ok && (await teacherPage.text()).includes('Test Organisation'), 'Teacher profile not visible');
+    const edited = await submit('/account/settings', { displayName: 'Revised Player', avatar: 'spark' },
+      accountCookies, 'displayName');
+    assert.equal(edited.headers.get('location'), '/account/settings?status=saved');
+    const hub = await fetch(origin + '/hub', { headers: { Cookie: accountCookies } });
+    assert(hub.ok && (await hub.text()).includes('Alphabet Practice'), 'Game Hub unavailable');
+
     await follow(confirmation, '/verify-email');
     assert(!(await client.auth.signInWithPassword({ email, password })).error, 'Confirmed sign-in failed');
     console.log('Confirmation delivery, SMTP failure, throttling, resend and one-time link passed');
@@ -128,7 +144,18 @@ export async function verifyMail(url, key, mailpit) {
     assert.equal(updated.headers.get('location'), '/sign-in?status=reset', 'Reset form failed');
     assert((await client.auth.signInWithPassword({ email, password })).error, 'Old password still works');
     assert(!(await client.auth.signInWithPassword({ email, password: newPassword })).error, 'New password did not work');
-    console.log('Recovery delivery, SMTP failure, retry and one-time link passed');
+    const login = await submit('/sign-in', { email, password: newPassword });
+    const signedIn = login.headers.getSetCookie().map(value => value.split(';')[0]).join('; ');
+    const rejected = await submit('/account/settings', { confirmation: 'DELETE', currentPassword: password },
+      signedIn, 'confirmation');
+    assert.equal(rejected.headers.get('location'), '/account/settings?status=reauthenticate');
+    const deleted = await submit('/account/settings', { confirmation: 'DELETE', currentPassword: newPassword },
+      signedIn, 'confirmation');
+    assert.equal(deleted.headers.get('location'), '/sign-in');
+    assert((await client.auth.signInWithPassword({ email, password: newPassword })).error, 'Deleted test account could sign in');
+    const afterDeletion = await fetch(origin + '/account/player', { headers: { Cookie: signedIn }, redirect: 'manual' });
+    assert.equal(afterDeletion.headers.get('location'), '/sign-in');
+    console.log('Recovery delivery, retry, onboarding, profile editing, Game Hub and synthetic account deletion passed');
   } finally {
     app.kill();
   }

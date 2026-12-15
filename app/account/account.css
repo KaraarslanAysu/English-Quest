@@ -1,0 +1,12 @@
+.eq-account-shell { max-width: 46rem; padding-block: clamp(1.5rem, 5vw, 4rem); }
+.eq-account-card { padding: clamp(1rem, 4vw, 2rem); }
+.eq-avatar-options { display: flex; flex-wrap: wrap; gap: .75rem 1rem; }
+.eq-avatar-options label { display: inline-flex; gap: .4rem; align-items: center; }
+.eq-avatar { display: inline-grid; place-items: center; inline-size: 2rem; block-size: 2rem;
+  border-radius: 50%; color: var(--eq-color-brand-dark); background: var(--eq-color-lavender); }
+.eq-avatar--blue { background: #e4effa; }
+.eq-avatar--gold { background: var(--eq-color-gold); }
+.eq-avatar--mint { background: #e2f2eb; }
+.eq-account-dialog { inline-size: min(28rem, calc(100vw - 2rem)); margin: auto;
+  max-block-size: calc(100dvh - 2rem); overflow: auto; padding: 1.5rem; }
+.eq-account-dialog::backdrop { background: rgb(26 18 42 / .52); }

@@ -6,7 +6,7 @@ import { createClient } from '@supabase/supabase-js';
 
 const options = { auth: { autoRefreshToken: false, persistSession: false, detectSessionInUrl: false } };
 
-export async function verifyAuth(url, status, sql) {
+export async function verifyAuth(url, status) {
   assert.equal(url, 'http://127.0.0.1:56421');
   const admin = createClient(url, status.SERVICE_ROLE_KEY, options);
   const guest = createClient(url, status.ANON_KEY, options);
@@ -25,13 +25,13 @@ export async function verifyAuth(url, status, sql) {
     assert(!verified.error && verified.data.session, 'Signup confirmation failed');
     const signIn = await user.auth.signInWithPassword({ email, password });
     assert(!signIn.error && signIn.data.session, 'Verified account could not sign in');
-    sql(`INSERT INTO public.profiles(user_id, display_name) VALUES ('${id}', 'Synthetic Player');`);
+    assert(!(await user.from('profiles').insert({ user_id: id, display_name: 'Synthetic Player' })).error, 'Profile onboarding failed');
     return { user, id, email };
   }
 
   const owner = await account();
   const other = await account();
-  sql(`INSERT INTO public.teacher_profiles(user_id, organisation_name) VALUES ('${owner.id}', 'Test Organisation');`);
+  assert(!(await owner.user.from('teacher_profiles').insert({ user_id: owner.id, organisation_name: 'Test Organisation' })).error);
   assert((await guest.from('profiles').select('user_id')).error, 'Anonymous profile read succeeded');
   for (const table of ['profiles', 'teacher_profiles']) {
     const own = await owner.user.from(table).select('user_id').eq('user_id', owner.id);
@@ -39,9 +39,16 @@ export async function verifyAuth(url, status, sql) {
     const foreign = await other.user.from(table).select('user_id').eq('user_id', owner.id);
     assert.deepEqual(foreign.data, []);
   }
-  assert((await other.user.from('teacher_profiles').insert({ user_id: other.id })).error, 'Unauthorized activation succeeded');
-  assert((await owner.user.from('profiles').update({ display_name: 'Unexpected' }).eq('user_id', owner.id)).error,
-    'Direct profile mutation succeeded');
+  assert((await other.user.from('teacher_profiles').insert({ user_id: owner.id })).error, 'Cross-account Teacher activation succeeded');
+  assert(!(await other.user.from('teacher_profiles').insert({ user_id: other.id })).error, 'Own Teacher activation failed');
+  const foreignUpdate = await other.user.from('profiles').update({ display_name: 'Unexpected' })
+    .eq('user_id', owner.id).select('user_id');
+  assert.deepEqual(foreignUpdate.data, []);
+  assert((await owner.user.from('profiles').update({ avatar_id: 'https://example.test/avatar' }).eq('user_id', owner.id)).error);
+  assert((await owner.user.from('profiles').update({ created_at: new Date().toISOString() }).eq('user_id', owner.id)).error);
+  const ownUpdate = await owner.user.from('profiles').update({ display_name: 'Updated Player', avatar_id: 'spark' })
+    .eq('user_id', owner.id).select('avatar_id').single();
+  assert.equal(ownUpdate.data?.avatar_id, 'spark');
   const recovery = await admin.auth.admin.generateLink({ type: 'recovery', email: owner.email });
   assert(!recovery.error, 'Local recovery fixture failed');
   const tokenHash = recovery.data.properties.hashed_token;
@@ -97,7 +104,9 @@ async function verifyRoutes(url, status, admin, email) {
     const reset = await request('/reset-password', { Cookie: cookies });
     assert.equal(reset.status, 200);
     const account = await request('/account', { Cookie: cookies });
-    assert.equal(account.status, 200);
+    assert.equal(account.status, 307);
+    assert.equal(account.headers.get('location'), '/account/teacher');
+    assert.equal((await request('/account/teacher', { Cookie: cookies })).status, 200);
     console.log('Local SSR callback, session cookies and protected routes passed');
   } finally {
     server.kill();

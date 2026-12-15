@@ -1,11 +1,10 @@
 import Link from "next/link";
 import Image from "next/image";
 import type { Metadata } from "next";
-import { connection } from "next/server";
 import { Suspense } from "react";
-import GameCatalog from "@/components/GameCatalog";
-import type { CatalogGame } from "@/lib/game-categories";
-import { supabase } from "@/lib/supabase";
+import GamesSection from '@/components/GameCatalogueSection';
+import AccountNav from '@/components/account/AccountNav';
+import { localAuthOrigin } from '@/lib/auth/local';
 import "./englishquest-home.css";
 
 export const metadata: Metadata = {
@@ -33,19 +32,6 @@ const features: { icon: IconName; title: string; text: string }[] = [
   { icon: "users", title: "For Everyone", text: "For individual learners and classrooms." },
 ];
 
-async function GamesSection() {
-  await connection();
-  const { data: games, error } = await supabase
-    .from("games")
-    .select("id, slug, title, description, categories, topics, game_types, color, image_url, icon, href, coming_soon")
-    .eq("is_active", true)
-    .order("sort_order", { ascending: true });
-  if (error) console.error("Games fetch error:", error.message);
-  return error ? (
-    <p role="alert" className="eqh-notice">Games could not be loaded. Please refresh the page to try again.</p>
-  ) : <GameCatalog games={(games ?? []) as CatalogGame[]} />;
-}
-
 export default function Home() {
   return (
     <div className="eqh-home" id="top">
@@ -56,6 +42,7 @@ export default function Home() {
             <Link href="#top" className="eqh-homeLink" aria-current="page" replace>Home</Link><Link href="#games" replace>Games</Link><Link href="#learning" replace>Learning</Link><Link href="#classroom" replace>For classrooms</Link>
           </div>
           <Link href="#games" className={`eq-btn eq-btn--primary eq-lift eqh-navCta`} replace>Get started <Icon name="arrow" /></Link>
+          {localAuthOrigin() && <Suspense fallback={null}><AccountNav /></Suspense>}
         </nav>
       </header>
       <main>

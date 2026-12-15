@@ -5,7 +5,7 @@ import { localAuthOrigin } from '@/lib/auth/local';
 export async function proxy(request: NextRequest) {
   const origin = localAuthOrigin();
   if (!origin || request.headers.get('host') !== new URL(origin).host) {
-    return new NextResponse(null, { status: 404 });
+    return request.nextUrl.pathname === '/' ? NextResponse.next() : new NextResponse(null, { status: 404 });
   }
 
   let response = NextResponse.next({ request });
@@ -24,11 +24,11 @@ export async function proxy(request: NextRequest) {
       },
     },
   );
-  if (request.nextUrl.pathname !== '/auth/confirm') await client.auth.getClaims();
+  if (!request.nextUrl.pathname.startsWith('/auth/')) await client.auth.getClaims();
   response.headers.set('Cache-Control', 'private, no-store');
   return response;
 }
 
 export const config = {
-  matcher: ['/account/:path*', '/auth/:path*', '/sign-in', '/register', '/verify-email', '/forgot-password', '/reset-password'],
+  matcher: ['/', '/hub', '/account/:path*', '/auth/:path*', '/sign-in', '/register', '/verify-email', '/forgot-password', '/reset-password'],
 };

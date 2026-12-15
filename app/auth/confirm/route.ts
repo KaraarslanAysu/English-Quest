@@ -10,6 +10,15 @@ export async function GET(request: NextRequest) {
   const hash = request.nextUrl.searchParams.get('token_hash');
   const type = request.nextUrl.searchParams.get('type');
   const failure = () => NextResponse.redirect(new URL('/verify-email?status=invalid', origin));
+  const code = request.nextUrl.searchParams.get('code');
+  if (code && !hash && code.length <= 1024) {
+    const client = await authClient(true);
+    const { error } = await client.auth.exchangeCodeForSession(code);
+    const response = NextResponse.redirect(new URL(error ? '/verify-email?status=invalid' : '/account/settings', origin));
+    response.headers.set('Referrer-Policy', 'no-referrer');
+    response.headers.set('Cache-Control', 'private, no-store');
+    return response;
+  }
   if (!hash || (type !== 'email' && type !== 'recovery')) return failure();
 
   const client = await authClient(true);

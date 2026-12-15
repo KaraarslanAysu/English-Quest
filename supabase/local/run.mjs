@@ -228,7 +228,7 @@ if (task === 'bootstrap') {
 }
 const applied = sql("SELECT project || ':' || version FROM eq_local.applied ORDER BY version;");
 assert(applied === versions.map(v => project + ':' + v).join('\n'), 'Unexpected local version records');
-if (task === 'auth-test' || task === 'auth-dev') {
+if (['auth-test', 'auth-dev', 'mail-test'].includes(task)) {
   const phase = '20261215000000_account_profiles';
   const recorded = sql("SELECT to_regclass('eq_local.phase_one') IS NOT NULL;");
   if (recorded === 'f') {
@@ -237,14 +237,20 @@ if (task === 'auth-test' || task === 'auth-dev') {
     sql(source.replace(/COMMIT;\s*$/, "CREATE TABLE eq_local.phase_one(version text PRIMARY KEY); "
       + "INSERT INTO eq_local.phase_one VALUES ('" + phase + "'); COMMIT;"));
   }
-  assert(sql('SELECT version FROM eq_local.phase_one;') === phase, 'Unexpected Phase 1 version');
+  assert(sql("SELECT version FROM eq_local.phase_one WHERE version = '" + phase + "';") === phase, 'Unexpected Phase 1 version');
+  const access = '20261215010000_profile_self_service';
+  if (sql("SELECT count(*) FROM eq_local.phase_one WHERE version = '" + access + "';") === '0') {
+    const source = read('migrations/' + access + '.sql');
+    assert(source.startsWith('BEGIN;') && source.trimEnd().endsWith('COMMIT;'));
+    sql(source.replace(/COMMIT;\s*$/, "INSERT INTO eq_local.phase_one VALUES ('" + access + "'); COMMIT;"));
+  }
   if (task === 'auth-test') {
     const { verifyAuth } = await import('./auth-test.mjs');
-    await verifyAuth(url, status, sql);
-  } else {
+    await verifyAuth(url, status);
+  } else if (task === 'auth-dev') {
     const result = spawnSync(process.execPath, ['node_modules/next/dist/bin/next', 'dev', '-H', '127.0.0.1', '-p', '56331'], {
       env: { ...env, EQ_LOCAL_AUTH_ORIGIN: 'http://127.0.0.1:56331', NEXT_PUBLIC_SUPABASE_URL: url,
-        NEXT_PUBLIC_SUPABASE_ANON_KEY: status.ANON_KEY }, stdio: 'inherit',
+        NEXT_PUBLIC_SUPABASE_ANON_KEY: status.ANON_KEY, EQ_LOCAL_AUTH_ADMIN_KEY: status.SERVICE_ROLE_KEY }, stdio: 'inherit',
     });
     process.exit(result.status ?? 1);
   }
@@ -258,7 +264,7 @@ if (task === 'mail-test') {
       await healthy([stack.at(-1)]);
       container('inbucket', true);
     },
-  });
+  }, status.SERVICE_ROLE_KEY);
 }
 if (task === 'verify') {
   sql('BEGIN;\n' + checks + '\nROLLBACK;');
@@ -302,7 +308,7 @@ if (task === 'app') {
       server.stdout.on('data', d => { if (/Ready|ready/i.test(String(d))) { clearTimeout(timer); ok(); } });
       server.once('exit', () => { clearTimeout(timer); fail(Error('Server exited')); });
     });
-    for (const path of ['/sign-in', '/register', '/forgot-password', '/reset-password', '/auth/confirm', '/account']) {
+    for (const path of ['/sign-in', '/register', '/forgot-password', '/reset-password', '/auth/confirm', '/auth/google', '/account', '/account/player', '/account/teacher', '/account/settings', '/hub']) {
       const res = await fetch('http://127.0.0.1:' + port + path, { redirect: 'manual', signal: AbortSignal.timeout(15000) });
       assert.equal(res.status, 404, 'Local Auth route reachable in production build');
     }
