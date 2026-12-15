@@ -47,9 +47,9 @@ export async function verifyAuth(url, status) {
   assert.deepEqual(foreignUpdate.data, []);
   assert((await owner.user.from('profiles').update({ avatar_id: 'https://example.test/avatar' }).eq('user_id', owner.id)).error);
   assert((await owner.user.from('profiles').update({ created_at: new Date().toISOString() }).eq('user_id', owner.id)).error);
-  const ownUpdate = await owner.user.from('profiles').update({ display_name: 'Updated Player', avatar_id: 'spark' })
+  const ownUpdate = await owner.user.from('profiles').update({ display_name: 'Updated Player', avatar_id: 'nova' })
     .eq('user_id', owner.id).select('avatar_id').single();
-  assert.equal(ownUpdate.data?.avatar_id, 'spark');
+  assert.equal(ownUpdate.data?.avatar_id, 'nova');
   const recovery = await admin.auth.admin.generateLink({ type: 'recovery', email: owner.email });
   assert(!recovery.error, 'Local recovery fixture failed');
   const tokenHash = recovery.data.properties.hashed_token;

@@ -244,11 +244,12 @@ if (['auth-test', 'auth-dev', 'mail-test', 'preview-app'].includes(task)) {
       + "INSERT INTO eq_local.phase_one VALUES ('" + phase + "'); COMMIT;"));
   }
   assert(sql("SELECT version FROM eq_local.phase_one WHERE version = '" + phase + "';") === phase, 'Unexpected Phase 1 version');
-  const access = '20261215010000_profile_self_service';
-  if (sql("SELECT count(*) FROM eq_local.phase_one WHERE version = '" + access + "';") === '0') {
-    const source = read('migrations/' + access + '.sql');
-    assert(source.startsWith('BEGIN;') && source.trimEnd().endsWith('COMMIT;'));
-    sql(source.replace(/COMMIT;\s*$/, "INSERT INTO eq_local.phase_one VALUES ('" + access + "'); COMMIT;"));
+  for (const migration of ['20261215010000_profile_self_service', '20261215020000_expand_profile_avatars']) {
+    if (sql("SELECT count(*) FROM eq_local.phase_one WHERE version = '" + migration + "';") === '0') {
+      const source = read('migrations/' + migration + '.sql');
+      assert(source.startsWith('BEGIN;') && source.trimEnd().endsWith('COMMIT;'));
+      sql(source.replace(/COMMIT;\s*$/, "INSERT INTO eq_local.phase_one VALUES ('" + migration + "'); COMMIT;"));
+    }
   }
   if (task === 'auth-test') {
     const { verifyAuth } = await import('./auth-test.mjs');
