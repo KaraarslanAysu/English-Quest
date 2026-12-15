@@ -27,7 +27,7 @@ Before the documentation commit, local HEAD and GitHub main both resolved to `21
 | Vercel | The owner confirmed in the Vercel Dashboard that `englishquest-aysu.vercel.app` served `main` at `212b813`. Status was Ready — Latest, environment Production — Current and deployment duration 18 seconds. |
 | Public site | HTTPS GET returned 200 for the homepage, all six entry routes above and both teacher routes. In the in-app browser, the catalogue linked all five games and all six activity screens rendered. Both Teacher Mode buttons opened their forms and browser Back returned to setup. |
 
-Phase 0 closed on the two owner-verified results above. Two Vercel build warnings remain unreviewed. Their content and impact are unknown.
+Phase 0 closed on the two owner-verified results above. The two warnings on that deployment were unreviewed at Phase 0 closure.
 
 ## Earlier verification limits
 
@@ -37,7 +37,15 @@ The first Codex build could not fetch Charm, Geist or Geist Mono. Both subsequen
 
 The browser checks did not cover completed rounds, draft persistence, media playback, real devices or mobile font rendering. The live homepage title still uses earlier wording. The [brand direction](PRODUCT_VISION.md) does not authorise UI changes. See the [technical review](technical-review.md) for historical results and the [database assessment](database-access-review.md#reproducibility-assessment) for prerequisites.
 
-## Phase 0.5 · Database Foundation
+## Phase 0.5 · Database Foundation · Complete · 15 December 2026
+
+The owner approved technical closure. After the push, local `main` and `origin/main` matched at `b730172` with a clean working tree. [GitHub Actions](https://github.com/KaraarslanAysu/English-Quest/actions/runs/49463376422) passed both jobs and all 52 tests (45 application and 7 isolation). Route type generation, TypeScript, ESLint and the production build passed with 15/15 pages generated.
+
+On Linux, Docker and `ss` agreed on IPv4 loopback only for ports 56421 and 56422. The fresh test stack passed baseline setup, both existing migrations, synthetic seeding, schema checks, RLS, grants, sequence restrictions, default privileges, Storage and anonymous REST checks. The cleanup step stopped the project services.
+
+The owner manually confirmed the [Vercel deployment](https://vercel.com/aysu10/english-quest/GFHQcBM4MNhRm4tJv2Rbtfh7zWiP) as Ready, Latest and Production Current for `main` at `b730172` on [englishquest-aysu.vercel.app](https://englishquest-aysu.vercel.app). Deployment took 15 seconds. Dependency installation and the Next.js 16.4.6 production build succeeded with two [non-blocking npm warnings](technical-review.md#follow-up-work). All nine public HTTP smoke checks returned 200.
+
+Security hardening applies only to isolated development and test databases, including CI. Production permissions, RLS policies and migration history remain unchanged. Production migration adoption requires separate approval. Phase 1 remains unauthorized.
 
 The [owner-verified inventory](database-access-review.md#owner-verified-production-inventory) includes PostgreSQL 17.12, all five application tables, the previously masked definitions and security settings. Follow-up metadata confirmed the absence of production migration and seed history. The [migration evidence](database-access-review.md#migration-evidence) supports structural agreement only. Applied versions remain unknown.
 
@@ -57,7 +65,7 @@ A bounded verification of the existing local test project passed column types, n
 
 After the owner enabled localhost publication by default in Docker Desktop, both existing projects passed `resume`, `verify`, `app` and `stop`. Docker and macOS `lsof` agreed on exactly `127.0.0.1` and `::1` for dev API/database ports 56321/56322 and test ports 56421/56422. Project, network membership, volumes and PostgreSQL 17.12 socket checks passed. Both runs repeated the SQL, Storage and anonymous REST checks above, route generation, typecheck, lint, 45/45 tests, 15/15 build and nine HTTP checks. All 15 project containers were stopped afterwards with no remaining listeners on the checked API, database or smoke server ports.
 
-Seven isolation tests passed, including simulated Linux listener output and IPv4-only mappings. Fresh startup and bootstrap were not repeated against existing resources. Keep Phase 0.5 open pending hosted GitHub Actions verification of the fresh Linux stack. Production adoption remains out of scope. See the [runbook](../README.md#local-database-checks).
+Seven isolation tests passed, including simulated Linux listener output and IPv4-only mappings. Fresh startup and bootstrap were not repeated against existing resources. See the [runbook](../README.md#local-database-checks).
 
 ### Owner-verified local environment
 

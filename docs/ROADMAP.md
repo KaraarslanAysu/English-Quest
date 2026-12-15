@@ -5,7 +5,7 @@ The phases describe approved direction. Each implementation task requires separa
 | Phase | Scope | Deliverables |
 | --- | --- | --- |
 | 0 | Complete · 15 December 2026 | Local build, CI, deployment and guest smoke checks recorded in [development status](DEVELOPMENT_STATUS.md). |
-| 0.5 | Database Foundation · local implementation and verification | Reconcile the schema and migration history, prove clean setup and upgrades in isolation, verify grants, RLS and Storage, and document release safeguards. See the [foundation plan](database-access-review.md#foundation-plan). |
+| 0.5 | Database Foundation · Complete · 15 December 2026 | Verified isolated setup, migrations, permissions, RLS and Storage locally and in [hosted CI](DEVELOPMENT_STATUS.md). [Production migration adoption](database-access-review.md#foundation-plan) remains a separate future task. |
 | 1 | Authentication and profiles | Registration, login, email verification, password recovery, secure sessions, username and avatar, profile editing, account deletion and responsive account navigation. Preserve guest play. Google sign-in is a planned option. |
 | 2 | Shared multiplayer infrastructure | Private rooms, invitations and join codes, waiting lobbies, readiness, real-time communication, connection and reconnection handling, room lifecycle and server-authoritative game state. |
 | 3 | Who Is It? Multiplayer | Two players privately choose characters, take turns asking questions, eliminate candidates and guess the opponent's character. Protect hidden state and handle rematches and disconnects. |
