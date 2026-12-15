@@ -243,6 +243,23 @@ Replace dev with test for the independent disposable project. Development uses p
 
 The runner uses an ignored workdir, rejects inherited connection overrides and checks the Docker socket, project, volume, network, ports and PostgreSQL socket. Automatic migration and seed replay are disabled. Do not run these SQL files directly, link the project or use a remote database. The local baseline precedes the two unchanged increments and [local hardening](docs/database-access-review.md#production-defaults-and-local-hardening). Fixtures include synthetic images only. No reset is part of this procedure. Stop on existing resources or partial setup. Obtain separate approval before destructive recovery.
 
+## Local Auth mail checks
+
+The optional `mail` target creates a separate macOS Docker project and uses the CLI's Mailpit capture service. Docker and OS checks require loopback bindings for Supabase API 56621, PostgreSQL 56622 and Mailpit HTTP 56624. SMTP stays inside the project bridge. The test application binds to 127.0.0.1:56631. Use synthetic addresses only. The test stops and resumes Mailpit to verify failed sends and retries.
+
+On the first run, start and bootstrap the new project, then stop it. Run the last three commands on subsequent runs. Resume starts Kong and Mailpit before Auth so the custom templates are available when Auth loads them.
+
+```bash
+node supabase/local/run.mjs mail start
+node supabase/local/run.mjs mail bootstrap
+node supabase/local/run.mjs mail stop
+node supabase/local/run.mjs mail resume
+node supabase/local/run.mjs mail mail-test
+node supabase/local/run.mjs mail stop
+```
+
+The runner stops the project on failed verification. Synthetic identities can remain in the isolated database. Existing development and testing stacks use their original configuration. Production registration and email infrastructure require separate approval.
+
 ## Testing & code quality
 
 ```bash

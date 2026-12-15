@@ -50,6 +50,18 @@ export async function register(data: FormData) {
   redirect('/verify-email');
 }
 
+export async function resendVerification(data: FormData) {
+  const origin = localAuthOrigin();
+  if (!origin) notFound();
+  const client = await authClient(true);
+  await client.auth.resend({
+    type: 'signup',
+    email: field(data, 'email').trim(),
+    options: { emailRedirectTo: origin + '/auth/confirm' },
+  });
+  redirect('/verify-email?status=retry');
+}
+
 export async function recover(data: FormData) {
   const origin = localAuthOrigin();
   if (!origin) notFound();

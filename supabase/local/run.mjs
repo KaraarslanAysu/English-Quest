@@ -8,16 +8,17 @@ import assert from 'node:assert/strict';
 
 assert(process.argv.length === 4, 'Expected a target and one task');
 const [mode, task] = process.argv.slice(2);
-assert(['start', 'verify', 'bootstrap', 'app', 'assets', 'resume', 'stop', 'auth-test', 'auth-dev'].includes(task));
+assert(['start', 'verify', 'bootstrap', 'app', 'assets', 'resume', 'stop', 'auth-test', 'auth-dev', 'mail-test'].includes(task));
 for (const name of Object.keys(process.env)) {
   if (/^(DOCKER_HOST|DOCKER_CONTEXT|DOCKER_CONFIG|SUPABASE_(DB_.*|ACCESS_TOKEN|PROJECT_ID|URL|SERVICE_ROLE_KEY|ANON_KEY)|PGHOST|PGSERVICE|PGPORT|PGDATABASE|DATABASE_URL|NEXT_PUBLIC_SUPABASE_.*)$/.test(name))
     throw Error('Remove inherited Docker or database overrides before continuing');
 }
-assert(['dev', 'test', 'review'].includes(mode), 'Specify dev, test or review');
+assert(task !== 'mail-test' || mode === 'mail', 'Mail tests require the isolated mail project');
+assert(['dev', 'test', 'review', 'mail'].includes(mode), 'Specify dev, test or review');
 assert(task !== 'auth-test' || mode === 'test', 'Auth tests require the isolated test project');
 assert(task !== 'auth-dev' || (mode === 'dev' && process.platform === 'darwin'), 'Auth development requires the local development project');
 const project = 'englishquest-' + mode;
-const api = { dev: 56321, test: 56421, review: 56521 }[mode];
+const api = { dev: 56321, test: 56421, review: 56521, mail: 56621 }[mode];
 const dir = resolve('.eq-local', mode);
 const ci = process.platform === 'linux' && process.env.GITHUB_ACTIONS === 'true';
 assert(ci ? mode === 'test' : process.platform === 'darwin', 'Unsupported host or CI target');
@@ -42,6 +43,7 @@ env.DOCKER_HOST = host;
 console.log('Local Docker', docker('info', '--format', '{{.ServerVersion}} {{.Architecture}}'), project);
 let network = 'eq_loopback_' + project;
 const services = ['db', 'auth', 'rest', 'storage', 'kong'];
+if (mode === 'mail') services.push('inbucket');
 const nameOf = service => 'supabase_' + service + '_' + project;
 function parseLocal(raw) {
   try { return JSON.parse(raw); }
@@ -66,8 +68,13 @@ if (task === 'stop') {
 const template = readFileSync('supabase/config.toml', 'utf8').replaceAll('\r\n', '\n');
 assert(createHash('sha256').update(template).digest('hex') ===
   'ca42eb4a16d69450ac8ae336851a346ab6e723aebda18bda89bfb1fcee3ac8ba', 'Unreviewed CLI settings');
+const mailConfig = mode === 'mail' ? readFileSync('supabase/local/mail/config.toml', 'utf8') : '';
+if (mailConfig) assert(createHash('sha256').update(mailConfig).digest('hex') ===
+  'f1abe68440e361442d87db6d29d813aeda213a6e1b4361d42ba7a0d6abdec52f', 'Unreviewed mail settings');
 const config = template.replace('englishquest-dev', project)
-  .replace('56321', String(api)).replace('56322', String(api + 1)).replace('56320', String(api - 1));
+  .replace('56321', String(api)).replace('56322', String(api + 1)).replace('56320', String(api - 1))
+  .replace('[local_smtp]\nenabled = false', mode === 'mail'
+    ? '[local_smtp]\nenabled = true\nport = 56624' : '[local_smtp]\nenabled = false') + (mailConfig ? '\n' + mailConfig : '');
 
 mkdirSync('.eq-local', {recursive:true});
 assert(realpathSync('.eq-local') === resolve('.eq-local'));
@@ -98,11 +105,19 @@ function verifyListeners(port, addresses) {
 }
 
 assert(run('supabase', ['--version']).split('\n')[0] === '3.6.0', 'Use Supabase CLI 3.6.0');
+if (mailConfig) {
+  for (const name of ['confirmation.html', 'recovery.html']) {
+    const source = readFileSync('supabase/local/mail/' + name);
+    const target = dir + '/supabase/' + name;
+    if (task === 'start' && !existsSync(target)) writeFileSync(target, source, { flag: 'wx' });
+    else assert(realpathSync(target) === target && source.equals(readFileSync(target)), 'Unexpected Mailpit template');
+  }
+}
 if (task === 'start') {
   for (const [kind, flag, format] of [['ps', '-a', '{{.Names}}'], ['volume', 'ls', '{{.Name}}'], ['network', 'ls', '{{.Name}}']]) {
     assert(!docker(kind, flag, '--format', format).includes(project), 'Existing project resources');
   }
-  for (const port of [api - 1, api, api + 1]) {
+  for (const port of [api - 1, api, api + 1, ...(mode === 'mail' ? [56624, 56631] : [])]) {
     await new Promise((ok, fail) => {
       const s = createServer().once('error', fail);
       s.listen(port, '127.0.0.1', () => s.close(ok));
@@ -115,7 +130,7 @@ if (task === 'start') {
   verifyNetwork();
   stopOnFailure = true;
   console.log('Local ports available, starting platform services');
-  run('supabase', ['start', '--network-id', network, '-x', 'studio,postgres-meta,logflare,vector,supavisor,edge-runtime,realtime,mailpit,imgproxy'], { cwd: dir, timeout: 720000 });
+  run('supabase', ['start', '--network-id', network, '-x', 'studio,postgres-meta,logflare,vector,supavisor,edge-runtime,realtime,imgproxy' + (mode === 'mail' ? '' : ',mailpit')], { cwd: dir, timeout: 720000 });
   console.log('Started');
 }
 assert(realpathSync(file) === file && readFileSync(file, 'utf8') === config);
@@ -130,8 +145,12 @@ function container(service, requireLive) {
   const live = info.State.Running;
   assert(live || (!requireLive && info.State.Status === 'exited'), 'Unexpected service state');
   checkIdentity(info, service, project, bridge, live);
-  const port = { db: 5432, kong: 8000 }[service];
-  const hostPort = service === 'db' ? api + 1 : api;
+  const port = { db: 5432, kong: 8000, inbucket: 8025 }[service];
+  const hostPort = service === 'db' ? api + 1 : service === 'inbucket' ? 56624 : api;
+  if (mode === 'mail' && service === 'auth') {
+    assert(info.Config.Env.includes('GOTRUE_SMTP_HOST=' + nameOf('inbucket')) &&
+      info.Config.Env.includes('GOTRUE_SMTP_PORT=1025'), 'Auth must send only to project Mailpit');
+  }
   const requested = checkPorts(info.HostConfig.PortBindings, port, hostPort, false);
   if (live) {
     const actual = checkPorts(info.NetworkSettings.Ports, port, hostPort, true);
@@ -156,7 +175,13 @@ if (task === 'resume') {
   docker('start', id);
   await healthy([id]);
   assert(container('db', true) === id);
-  docker('start', ...stack.slice(1));
+  if (mode === 'mail') {
+    // Kong serves the custom templates. Auth must see it during startup.
+    const mailDependencies = ['kong', 'inbucket'].map(service => stack[services.indexOf(service)]);
+    docker('start', ...mailDependencies);
+    await healthy(mailDependencies);
+    docker('start', ...stack.slice(1).filter(member => !mailDependencies.includes(member)));
+  } else docker('start', ...stack.slice(1));
 }
 await healthy(stack);
 const current = verifyNetwork();
@@ -223,6 +248,17 @@ if (task === 'auth-test' || task === 'auth-dev') {
     });
     process.exit(result.status ?? 1);
   }
+}
+if (task === 'mail-test') {
+  const { verifyMail } = await import('./mail-test.mjs');
+  await verifyMail(url, status.ANON_KEY, {
+    suspend() { docker('stop', nameOf('inbucket')); },
+    async resume() {
+      docker('start', nameOf('inbucket'));
+      await healthy([stack.at(-1)]);
+      container('inbucket', true);
+    },
+  });
 }
 if (task === 'verify') {
   sql('BEGIN;\n' + checks + '\nROLLBACK;');

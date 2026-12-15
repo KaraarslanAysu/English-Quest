@@ -108,4 +108,8 @@ node supabase/local/run.mjs test stop
 
 The test task applies the profile migration only to the verified test database and generates synthetic Auth identities and verification links. It tests real JWT ownership, client write denial, email confirmation, recovery token replay, password reset and SSR callback cookies. Synthetic identities remain in the isolated test database. For development, run `dev resume` then `dev auth-dev` and open the loopback sign-in route on port 56331. Stop with `dev stop` after closing the application.
 
-The existing stack does not capture outbound Auth mail. Tests exercise Supabase-issued links directly. Mail delivery, confirmation and recovery templates, and delivery failure handling remain release gates. Google configuration and Phase 1E remain outside this checkpoint.
+### Phase 1D · Local SMTP verification complete
+
+A separate `englishquest-mail` project captures Supabase Auth mail in Mailpit. The verification and recovery templates target the local SSR confirmation route. Local integration checks passed for registration, confirmation delivery and resend, recovery delivery and password reset through application forms. The checks confirmed resend throttling, one-time links, old-password rejection and successful retries after a simulated SMTP outage. The existing development and test projects retain their original network, volumes and configuration.
+
+Public registration remains closed pending privacy, eligibility and provider-side controls. Production email configuration and Phase 1E remain outside this checkpoint. See the [local mail runbook](../README.md#local-auth-mail-checks).

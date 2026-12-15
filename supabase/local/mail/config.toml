@@ -1,0 +1,15 @@
+[auth]
+site_url = "http://127.0.0.1:56631"
+additional_redirect_urls = ["http://127.0.0.1:56631/auth/confirm"]
+
+[auth.email]
+enable_confirmations = true
+max_frequency = "2s"
+
+[auth.email.template.confirmation]
+subject = "Confirm your EnglishQuest test account"
+content_path = "./supabase/confirmation.html"
+
+[auth.email.template.recovery]
+subject = "Reset your EnglishQuest test password"
+content_path = "./supabase/recovery.html"
