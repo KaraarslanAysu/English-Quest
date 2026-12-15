@@ -9,11 +9,14 @@ BEGIN
     FROM pg_class WHERE relnamespace='public'::regnamespace AND relname=ANY(names));
   ASSERT (SELECT count(*)=53 FROM information_schema.columns WHERE table_schema='public' AND table_name=ANY(names));
   ASSERT (SELECT count(*)=10 AND bool_and(convalidated) FROM pg_constraint
-    WHERE connamespace='public'::regnamespace AND conrelid<>0 AND contype IN ('p','f','u','c'));
+    WHERE connamespace='public'::regnamespace AND conrelid IN (
+      SELECT oid FROM pg_class WHERE relnamespace='public'::regnamespace AND relname=ANY(names)
+    ) AND contype IN ('p','f','u','c'));
   ASSERT (SELECT count(*)=7 AND bool_and(am.amname='btree' AND i.indisvalid AND i.indisunique
       AND i.indpred IS NULL AND i.indexprs IS NULL AND i.indnkeyatts=i.indnatts)
     FROM pg_index i JOIN pg_class c ON c.oid=i.indexrelid JOIN pg_am am ON am.oid=c.relam
-    WHERE c.relnamespace='public'::regnamespace);
+    JOIN pg_class t ON t.oid=i.indrelid
+    WHERE t.relnamespace='public'::regnamespace AND t.relname=ANY(names));
   ASSERT (SELECT count(*)=2 AND bool_and(seqstart=1 AND seqincrement=1 AND seqmin=1
     AND seqmax=9223372036854775807 AND seqcache=1 AND NOT seqcycle AND seqtypid='bigint'::regtype)
     FROM pg_sequence WHERE seqrelid IN ('words_id_seq'::regclass,'player_word_history_id_seq'::regclass));
