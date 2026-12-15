@@ -1,3 +1,4 @@
+import { assertPageRedirect } from './route-assertions.mjs';
 import assert from 'node:assert/strict';
 import { spawn } from 'node:child_process';
 import { setTimeout as delay } from 'node:timers/promises';
@@ -89,8 +90,16 @@ async function verifyRoutes(url, status, admin, email) {
     }
     assert.equal(signIn?.status, 200, 'Local sign-in route did not start');
     const withoutSession = await request('/account');
-    assert.equal(withoutSession.status, 307);
-    assert.equal(withoutSession.headers.get('location'), '/sign-in');
+    await assertPageRedirect(withoutSession, '/sign-in');
+    for (const [path, message] of [
+      ['/register?status=invalid', 'Check the name fields and confirm your password.'],
+      ['/sign-in?status=failed', 'Sign-in failed.'],
+      ['/forgot-password?status=expired', 'Request a new recovery link to continue.'],
+      ['/verify-email?status=invalid', 'This link could not be verified.'],
+    ]) {
+      const page = await request(path);
+      assert(page.ok && (await page.text()).includes(message), 'URL status was not rendered at ' + path);
+    }
     const invalid = await request('/auth/confirm?type=recovery&token_hash=invalid');
     assert.equal(new URL(invalid.headers.get('location')).pathname, '/verify-email');
 
@@ -104,8 +113,7 @@ async function verifyRoutes(url, status, admin, email) {
     const reset = await request('/reset-password', { Cookie: cookies });
     assert.equal(reset.status, 200);
     const account = await request('/account', { Cookie: cookies });
-    assert.equal(account.status, 307);
-    assert.equal(account.headers.get('location'), '/account/teacher');
+    await assertPageRedirect(account, '/account/teacher');
     assert.equal((await request('/account/teacher', { Cookie: cookies })).status, 200);
     console.log('Local SSR callback, session cookies and protected routes passed');
   } finally {

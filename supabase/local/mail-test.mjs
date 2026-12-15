@@ -1,3 +1,4 @@
+import { assertPageRedirect } from './route-assertions.mjs';
 import assert from 'node:assert/strict';
 import { spawn } from 'node:child_process';
 import { randomUUID } from 'node:crypto';
@@ -154,7 +155,7 @@ export async function verifyMail(url, key, mailpit, adminKey) {
     assert.equal(deleted.headers.get('location'), '/sign-in');
     assert((await client.auth.signInWithPassword({ email, password: newPassword })).error, 'Deleted test account could sign in');
     const afterDeletion = await fetch(origin + '/account/player', { headers: { Cookie: signedIn }, redirect: 'manual' });
-    assert.equal(afterDeletion.headers.get('location'), '/sign-in');
+    await assertPageRedirect(afterDeletion, '/sign-in');
     console.log('Recovery delivery, retry, onboarding, profile editing, Game Hub and synthetic account deletion passed');
   } finally {
     app.kill();
