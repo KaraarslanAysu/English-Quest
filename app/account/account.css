@@ -22,15 +22,14 @@
   color-scheme: light;
   padding: clamp(1rem, 3vw, 2rem);
 }
-.eq-account-dialog-header, .eq-account-dialog-links {
+.eq-account-dialog-links {
   display: flex;
   justify-content: space-between;
   align-items: center;
   flex-wrap: wrap;
   gap: .75rem;
 }
-.eq-account-wordmark { font-weight: var(--eq-font-weight-bold); }
-.eq-account-wordmark span, .eq-account-dialog-links a { color: var(--eq-color-brand-dark); }
+.eq-account-dialog-links a { color: var(--eq-color-brand-dark); }
 .eq-account-dialog .eq-account-dialog-links a { text-decoration: underline; text-underline-offset: .2em; }
 .eq-account-close {
   display: grid;

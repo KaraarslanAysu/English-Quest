@@ -12,7 +12,10 @@ export default function SignIn(props: { searchParams: Promise<{ status?: string;
 async function SignInContent({ searchParams }: { searchParams: Promise<{ status?: string; returnTo?: string }> }) {
   const { status, returnTo } = await searchParams;
   return <>
-    <h1 className="eq-heading">Sign in</h1>
+    <header className="eq-auth-heading">
+      <h1 className="eq-heading">Sign in</h1>
+      <p>Access your profile and jump back into your games.</p>
+    </header>
     {status === 'failed' && <p role="alert">Sign-in failed. Check your details and email verification.</p>}
     {status === 'reset' && <p role="status">Password updated. Sign in with your new password.</p>}
     {status === 'google' && <p role="alert">Google sign-in could not be completed.</p>}

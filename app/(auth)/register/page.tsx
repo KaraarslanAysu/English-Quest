@@ -10,7 +10,10 @@ export default function Register(props: { searchParams: Promise<{ status?: strin
 async function RegisterContent({ searchParams }: { searchParams: Promise<{ status?: string }> }) {
   const { status } = await searchParams;
   return <>
-    <h1 className="eq-heading">Create a test account</h1>
+    <header className="eq-auth-heading">
+      <h1 className="eq-heading">Create a test account</h1>
+      <p>Choose how you want to play. You can enable Teacher Space later.</p>
+    </header>
     {status === 'invalid' && <p role="alert">Check the name fields and confirm your password.</p>}
     {status === 'unavailable' && <p role="alert">Registration requires email confirmation on this test server.</p>}
     <RegistrationForm />

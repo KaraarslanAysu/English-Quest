@@ -127,3 +127,9 @@ Public Auth routes remain disabled in production builds. Google-only recent reau
 The Google provider check runs at request time beneath a Suspense boundary. Auth and account layouts also provide a fallback for request-specific content. Cache Components remain enabled, and user session data stays request-scoped.
 
 Registration uses a light, centred card with keyboard-operable Player and Teacher choices. The organisation field appears for Teacher only. Password fields include accessible visibility controls. The desktop sign-in dialog moves focus to email and returns it to the navigation control on close. At mobile width, sign-in opens a dedicated page. These interactions were verified at desktop and 390 px widths in the isolated local preview.
+
+### Auth route and catalogue review
+
+Phase 1 pages that read URL parameters or account state now put those reads beneath page-level Suspense boundaries. The sign-in and registration surfaces use the shared EnglishQuest wordmark, a local-test indicator and distinct Player and Teacher icon cards.
+
+The public catalogue snapshot contained mismatched descriptions for Hangman, Sentence Scramble and Who Is It?. The isolated preview applies a local data-only editorial overlay using the gameplay descriptions in the README. The source snapshot, original image assets and production database retain their original contents.
