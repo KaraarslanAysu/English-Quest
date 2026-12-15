@@ -1,5 +1,7 @@
 'use server';
 
+import { minimumPasswordLength } from '@/lib/auth/password';
+
 import { createClient } from '@supabase/supabase-js';
 import { redirect } from 'next/navigation';
 import { avatarFor } from '@/lib/auth/avatars';
@@ -86,7 +88,7 @@ export async function updateEmail(data: FormData) {
 export async function updatePassword(data: FormData) {
   const { client, user } = await accountSession(true);
   const password = field(data, 'password');
-  if (password.length < 12 || password !== field(data, 'confirmPassword')) securityResult('invalid');
+  if (password.length < minimumPasswordLength || password !== field(data, 'confirmPassword')) securityResult('invalid');
   if (!await reauthenticate(data, user.email, user.id)) securityResult('reauthenticate');
   const { error } = await client.auth.updateUser({ password });
   securityResult(error ? 'failed' : 'saved');

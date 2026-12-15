@@ -79,3 +79,10 @@
 }
 .eq-verification-address { overflow-wrap: anywhere; color: var(--eq-color-brand-dark); font-weight: var(--eq-font-weight-semibold); }
 .eq-auth-card .eq-btn { max-inline-size: 100%; white-space: normal; }
+
+.eq-register-form { gap: clamp(.85rem, 2.5vw, 1.15rem); }
+.eq-register-passwords { display: grid; align-items: start; gap: .75rem; }
+.eq-auth-field-note { color: var(--eq-color-muted); font-size: var(--eq-text-xs); margin: .125rem 0 0; }
+@media (min-width: 34rem) {
+  .eq-register-passwords { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}

@@ -1,10 +1,12 @@
 'use client';
 
+import { minimumPasswordLength } from '@/lib/auth/password';
+
 import { useId, useState } from 'react';
 import './field.css';
 
-export function PasswordField({ confirm = false, current = false, name, label, required = true }:
-  { confirm?: boolean; current?: boolean; name?: string; label?: string; required?: boolean }) {
+export function PasswordField({ confirm = false, current = false, name, label, required = true, showRequirement = false }:
+  { confirm?: boolean; current?: boolean; name?: string; label?: string; required?: boolean; showRequirement?: boolean }) {
   const [visible, setVisible] = useState(false);
   const id = useId();
   const fieldLabel = label ?? (confirm ? 'Confirm password' : 'Password');
@@ -13,7 +15,8 @@ export function PasswordField({ confirm = false, current = false, name, label, r
     <div className="eq-password-control">
       <input id={id} name={name ?? (confirm ? 'confirmPassword' : 'password')}
         type={visible ? 'text' : 'password'} className="eq-control" required={required}
-        minLength={current ? undefined : 12} autoComplete={current ? 'current-password' : 'new-password'} />
+        aria-describedby={showRequirement ? id + '-requirements' : undefined}
+        minLength={current ? undefined : minimumPasswordLength} autoComplete={current ? 'current-password' : 'new-password'} />
       <button type="button" className="eq-password-toggle" onClick={() => setVisible(!visible)}
         aria-label={(visible ? 'Hide ' : 'Show ') + fieldLabel.toLowerCase()} aria-controls={id}>
         <svg aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor"
@@ -24,5 +27,6 @@ export function PasswordField({ confirm = false, current = false, name, label, r
         </svg>
       </button>
     </div>
+    {showRequirement && <p id={id + '-requirements'} className="eq-auth-field-note">Use at least {minimumPasswordLength} characters.</p>}
   </div>;
 }

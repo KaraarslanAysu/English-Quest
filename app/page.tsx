@@ -3,8 +3,7 @@ import Image from "next/image";
 import type { Metadata } from "next";
 import { Suspense } from "react";
 import GamesSection from '@/components/GameCatalogueSection';
-import AccountNav from '@/components/account/AccountNav';
-import { localAuthOrigin } from '@/lib/auth/local';
+import AccountNavigation from '@/components/account/AccountNavigation';
 import "./englishquest-home.css";
 
 export const metadata: Metadata = {
@@ -35,16 +34,7 @@ const features: { icon: IconName; title: string; text: string }[] = [
 export default function Home() {
   return (
     <div className="eqh-home" id="top">
-      <header className="eqh-header">
-        <nav className={`eq-container eqh-nav`} aria-label="Main navigation">
-          <Link href="/" className="eqh-brand"><span className="eqh-brandIcon"><Icon name="book" /></span>English<span>Quest</span></Link>
-          <div className="eqh-navLinks">
-            <Link href="#top" className="eqh-homeLink" aria-current="page" replace>Home</Link><Link href="#games" replace>Games</Link><Link href="#learning" replace>Learning</Link><Link href="#classroom" replace>For classrooms</Link>
-          </div>
-          <Link href="#games" className={`eq-btn eq-btn--primary eq-lift eqh-navCta`} replace>Get started <Icon name="arrow" /></Link>
-          {localAuthOrigin() && <Suspense fallback={null}><AccountNav /></Suspense>}
-        </nav>
-      </header>
+      <AccountNavigation current="home" />
       <main>
         <section className="eqh-heroSection" aria-labelledby="hero-title">
           <div className={`eq-container eqh-hero`}>

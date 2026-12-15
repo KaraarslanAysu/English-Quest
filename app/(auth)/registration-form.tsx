@@ -6,7 +6,7 @@ import { PasswordField } from './fields';
 
 export default function RegistrationForm() {
   const [accountType, setAccountType] = useState<'player' | 'teacher'>('player');
-  return <form className="eq-stack" action={register}>
+  return <form className="eq-stack eq-register-form" action={register}>
     <fieldset className="eq-auth-kind">
       <legend>Account type</legend>
       <label className="eq-auth-choice">
@@ -36,7 +36,7 @@ export default function RegistrationForm() {
       <input className="eq-control" name="organisation" maxLength={100} autoComplete="organization" />
     </label>}
     <label className="eq-field">Email<input className="eq-control" name="email" type="email" autoComplete="email" required /></label>
-    <PasswordField /><PasswordField confirm />
+    <div className="eq-register-passwords"><PasswordField showRequirement /><PasswordField confirm /></div>
     <button className="eq-btn eq-btn--primary">Create account</button>
   </form>;
 }

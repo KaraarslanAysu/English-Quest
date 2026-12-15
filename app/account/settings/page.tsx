@@ -4,7 +4,7 @@ import { PasswordField } from '@/app/(auth)/fields';
 import { profileSession } from '@/lib/auth/profile';
 import { AvatarPicker } from '@/components/account/Avatar';
 import DeleteAccountDialog from '@/components/account/DeleteAccountDialog';
-import { signOut } from '@/app/(auth)/actions';
+import SettingsNavigation from '@/components/account/SettingsNavigation';
 import { activateTeacher, editProfile, updateEmail, updatePassword } from '../actions';
 
 const messages: Record<string, string> = {
@@ -26,10 +26,7 @@ async function SettingsContent({ searchParams }: { searchParams: Promise<{ statu
   return <>
     <h1 className="eq-heading">Account settings</h1>
     <div className="eq-settings-layout">
-      <nav className="eq-card eq-settings-nav" aria-label="Settings sections">
-        <a href="#profile">Profile</a><a href="#security">Security</a><a href="#teacher-space">Teacher Space</a>
-        <form action={signOut}><button className="eq-btn eq-btn--outline eq-btn--sm">Sign out</button></form>
-      </nav>
+      <SettingsNavigation />
       <div className="eq-stack eq-settings-panels">
         {status && Object.hasOwn(messages, status) && <p className="eq-settings-status" role="status">{messages[status]}</p>}
         <section id="profile" className="eq-card eq-account-card eq-stack" aria-labelledby="profile-heading">

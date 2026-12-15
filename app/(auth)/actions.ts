@@ -1,5 +1,7 @@
 'use server';
 
+import { minimumPasswordLength } from '@/lib/auth/password';
+
 import { cookies } from 'next/headers';
 import { validEmail, verificationEmailCookie } from '@/lib/auth/verification';
 import { gameDestination } from '@/lib/auth/destinations';
@@ -46,7 +48,7 @@ export async function register(data: FormData) {
   const password = field(data, 'password');
 
   if (!email || [...displayName].length < 1 || [...displayName].length > 40 ||
-      [...organisation].length > 100 || password.length < 12 ||
+      [...organisation].length > 100 || password.length < minimumPasswordLength ||
       password !== field(data, 'confirmPassword')) redirect('/register?status=invalid');
 
   // The local Auth server must explicitly advertise email confirmation.
@@ -114,7 +116,7 @@ export async function resetPassword(data: FormData) {
     redirect('/forgot-password?status=expired');
   }
   const password = field(data, 'password');
-  if (password.length < 12 || password !== field(data, 'confirmPassword')) {
+  if (password.length < minimumPasswordLength || password !== field(data, 'confirmPassword')) {
     redirect('/reset-password?status=invalid');
   }
   const { error } = await client.auth.updateUser({ password });

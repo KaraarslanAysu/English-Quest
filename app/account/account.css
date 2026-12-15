@@ -105,3 +105,71 @@
   .eq-settings-nav { position: sticky; inset-block-start: 1rem; flex-direction: column; }
   .eq-settings-nav form { align-self: stretch; padding: .25rem .75rem; }
 }
+
+.eq-account-header-inner { gap: .5rem 1rem; }
+.eq-account-header-inner > * { min-inline-size: 0; }
+.eq-account-header-actions { margin-inline-start: auto; min-inline-size: 0; }
+.eq-account-nav { justify-content: center; }
+.eq-account-nav-actions .eq-btn { min-block-size: 2.75rem; }
+.eq-account-header :focus-visible { outline: 2px solid var(--eq-color-brand-dark); outline-offset: 3px; }
+.eq-account-menu { position: relative; }
+.eq-account-menu-trigger {
+  display: flex; max-inline-size: min(15rem, 80vw); min-block-size: 2.75rem;
+  align-items: center; gap: .5rem; border: 1px solid var(--eq-color-line);
+  border-radius: var(--eq-radius-pill); padding: .25rem .75rem .25rem .375rem;
+  background: var(--eq-color-surface); color: var(--eq-color-ink); cursor: pointer; list-style: none;
+}
+.eq-account-menu-trigger::-webkit-details-marker { display: none; }
+.eq-account-menu-trigger > span:nth-child(2) { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.eq-account-chevron {
+  inline-size: .45rem; block-size: .45rem; flex: 0 0 auto; border: solid var(--eq-color-brand-dark);
+  border-width: 0 1.5px 1.5px 0; transform: rotate(45deg); margin-block-start: -.2rem;
+}
+.eq-account-menu-panel {
+  position: absolute; z-index: 20; inset-inline-end: 0; top: calc(100% + .375rem);
+  inline-size: min(14rem, calc(100vw - 2rem)); padding: .375rem;
+  border: 1px solid var(--eq-color-line); border-radius: var(--eq-radius-md);
+  box-shadow: var(--eq-shadow-card); background: var(--eq-color-surface);
+}
+.eq-account-menu-panel a, .eq-account-menu-panel button {
+  display: flex; align-items: center; min-block-size: 2.75rem; inline-size: 100%;
+  border-radius: .5rem; padding: .5rem .75rem; color: var(--eq-color-ink); text-align: start;
+}
+.eq-account-menu-panel a:hover, .eq-account-menu-panel button:hover { background: var(--eq-color-lavender); }
+.eq-avatar--rose { background: #f7e3e7; }
+.eq-avatar-options {
+  display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 4.5rem), 1fr)); gap: .5rem;
+}
+.eq-avatar-options label {
+  position: relative; display: grid; justify-items: center; min-inline-size: 0;
+  gap: .375rem; padding: .5rem .25rem; font-size: var(--eq-text-xs); border-width: 2px;
+}
+.eq-avatar-options label:has(:focus-visible) { outline: 2px solid var(--eq-color-brand-dark); outline-offset: 2px; }
+.eq-avatar-options input {
+  position: absolute; inset-block-start: .2rem; inset-inline-end: .2rem;
+  inline-size: .75rem; block-size: .75rem; margin: 0;
+}
+.eq-avatar-options .eq-avatar { inline-size: clamp(2.1rem, 6vw, 3rem); block-size: clamp(2.1rem, 6vw, 3rem); }
+.eq-profile-card { overflow: clip; border-block-start: 1px solid var(--eq-color-line); inline-size: min(100%, 48rem); }
+.eq-profile-card[data-space=teacher] { border-block-start-color: var(--eq-color-line); }
+.eq-profile-hero { padding: clamp(1.25rem, 5vw, 2.5rem); background: linear-gradient(120deg, #fff2d6, #f8f2f7); }
+.eq-profile-card[data-space=teacher] .eq-profile-hero { background: linear-gradient(120deg, #e1f3eb, #edf4fa); }
+.eq-profile-hero .eq-heading { font-size: clamp(1.35rem, 5vw, 2.1rem); overflow-wrap: anywhere; }
+.eq-profile-role { display: inline-block; font-size: var(--eq-text-xs); font-weight: var(--eq-font-weight-semibold); color: var(--eq-color-muted); }
+.eq-profile-name { margin-block-start: .375rem; font-size: var(--eq-text-lg); font-weight: var(--eq-font-weight-semibold); }
+.eq-profile-details { display: grid; gap: .625rem; grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr)); }
+.eq-profile-details > div { min-inline-size: 0; padding: .875rem; border-radius: var(--eq-radius-md); background: var(--eq-color-paper); overflow-wrap: anywhere; }
+.eq-profile-details dt { font-weight: var(--eq-font-weight-semibold); }
+.eq-profile-actions { display: flex; flex-wrap: wrap; gap: .625rem; }
+.eq-settings-nav a[aria-current] { background: var(--eq-color-lavender); color: var(--eq-color-brand-dark); font-weight: var(--eq-font-weight-semibold); }
+.eq-settings-panels > section:target { outline: 2px solid var(--eq-color-brand-dark); outline-offset: 2px; }
+@media (max-width: 45rem) {
+  .eq-account-header-inner { justify-content: space-between; }
+  .eq-account-nav { order: 2; flex: 1 1 100%; justify-content: flex-start; gap: .125rem; }
+  .eq-account-nav a { padding-inline: .5rem; }
+  .eq-account-nav-actions { justify-content: flex-end; }
+  .eq-account-nav-actions .eq-guest-start { display: none; }
+}
+@media (max-width: 25rem) {
+  .eq-account-header-actions { margin-inline-start: 0; }
+}
