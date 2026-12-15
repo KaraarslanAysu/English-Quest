@@ -9,6 +9,10 @@
 - House Explorer and Who Is It? use shared image handling with a restricted public Storage optimizer pattern and fallback. No measured performance improvement is claimed.
 - The obsolete `components/HousePartsGame.tsx` and eight unused empty modules were removed in the local cleanup. The development diagnostic route `/test-supabase` is absent from the production build route list.
 
+## Phase 0 closure — 15 December 2026
+
+The owner verified the standard production build in macOS Terminal and confirmed the production domain and source revision in Vercel. See [development status](DEVELOPMENT_STATUS.md) for timings, commit evidence and the earlier Codex failures. The deployment succeeded. Inspect the two build warnings separately before attributing either to a known issue.
+
 ## Local verification — 13 December 2026
 
 The developer reran the following checks after the mobile Hangman font, local-network session ID and font preloading fixes, using Node.js 24.24.0 (npm 11.21.3, Next.js 16.4.6):
@@ -44,10 +48,10 @@ Database metadata and live anonymous read results were reviewed on 12 December 2
 ## Follow-up work
 
 - The Sentence Scramble and Who Is It? desktop gameplay previews and eleven mobile screenshots were refreshed from application captures on 12 December 2026, including the Who Is It? character preview dialog. Other desktop previews were retained; update those if later changes make them misleading.
-- Confirm the production revision and extend smoke checks to direct route entry, browser Back, session cleanup, audio, image delivery and gameplay on the published version.
+- Extend the published site checks to session cleanup, audio, image delivery and complete gameplay.
 - Repeat Hangman Solo and Teacher flows on physical iOS devices over HTTPS; check remaining game flows and investigate any reproducible hydration mismatch without globally suppressing warnings.
 - Revisit ESLint 10 when the import, React and JSX accessibility plugins declare compatible peer dependencies. A strict dry-run installation was blocked; ESLint 9.39.5 is retained temporarily. Investigate the Vercel npm `cache-dir` warning separately; its source has not been established.
 - Extend automated coverage for complete gameplay, restart, teacher flows, keyboard interactions and responsive layouts. Verify physical devices and Safari, and review accessibility beyond the current focused improvements.
 - Review asset ownership and licensing before public distribution. No license is assumed or assigned here.
-- Supply a complete initial schema and safe seed dataset for reproducible setup; the current migrations are incremental. Review catalogue descriptions and public content fields before expanding the application.
+- Review the [local database checks](../README.md#local-database-checks) and verify the isolated database workflow on GitHub after approval. Review catalogue descriptions and public content fields before expanding the application.
 - Before enabling accounts or profiles, implement and test per-user authorization. Live write denial, authenticated API sessions and a comprehensive security audit remain outside the completed review.

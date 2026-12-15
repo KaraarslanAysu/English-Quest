@@ -54,3 +54,27 @@ jobs:
           NEXT_PUBLIC_SUPABASE_URL: ${{ secrets.NEXT_PUBLIC_SUPABASE_URL }}
           NEXT_PUBLIC_SUPABASE_ANON_KEY: ${{ secrets.NEXT_PUBLIC_SUPABASE_ANON_KEY }}
         run: npm run build
+
+  database:
+    name: Isolated PostgreSQL 17 and Storage
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version: "24"
+      - uses: supabase/setup-cli@689adcfb80d947100a1eab127289b97d1fb07b13 # v3.2.0
+        with:
+          version: 3.6.0
+      - run: node --test supabase/local/isolation.test.mjs
+      - run: node supabase/local/run.mjs test start
+        timeout-minutes: 14
+      - run: node supabase/local/run.mjs test bootstrap
+      - run: node supabase/local/run.mjs test verify
+      - name: Stop isolated test services
+        if: always()
+        timeout-minutes: 2
+        run: node supabase/local/run.mjs test stop

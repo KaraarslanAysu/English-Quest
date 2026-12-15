@@ -213,13 +213,35 @@ cp .env.example .env.local
 
 Set `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_ANON_KEY` in `.env.local` using your project's public client credentials. Never use a service-role key or other secret in client-side configuration.
 
-The application expects existing content tables (`games`, `words`, `game_items`, `who_is_it_characters`) and related Storage assets. See [database setup](docs/game-catalog.md) for the catalogue migration and its prerequisites. A complete initial schema and content seed are not included yet; the incremental migrations alone cannot provision a fresh database.
+The application needs existing content tables and Storage assets. For normal development use a dedicated non-production project and run `npm run dev`. Never point local tests at production.
+
+## Local database checks
+
+Use Node.js 24, npm, Supabase CLI 3.6.0 and Docker Desktop with the local desktop-linux context on macOS. The isolated CI job uses a hosted Linux runner. The first run downloads images. Keep the ports free.
+
+**Network prerequisite.** Use a Docker installation configured to publish to localhost by default. Fresh starts require a dedicated bridge with a loopback default. Before SQL or API access, Docker and OS listeners must agree on each published port. Only `127.0.0.1` alone or together with `::1` is accepted. Ensure `lsof` is available on macOS and `ss` on Linux CI. Docker Desktop can still publish wildcard ports briefly during startup. The runner stops the project on a mismatch. Do not retry on an untrusted network. See [Docker Desktop networking](https://docs.docker.com/desktop/features/networking/) and obtain approval before changing host settings or replacing containers.
+
+On macOS, use `resume` for existing dev and test containers on their own CLI-created bridges. They inherit the Docker Desktop localhost default. Keep this setting enabled. Run `node --test supabase/local/isolation.test.mjs` to check the validation rules without starting Docker services. The separate review project (56520–56522) tested network enforcement only and has no application baseline. Do not run bootstrap against an existing application database.
+
+From the repository root, for a **fresh** development target only:
 
 ```bash
-npm run dev
+node supabase/local/run.mjs dev start
+node supabase/local/run.mjs dev bootstrap
 ```
 
-Open <http://localhost:3000>.
+For a prepared target on the approved bridge, resume only if stopped. Wait for services to become healthy before verification. Stop after use to close published ports without removing containers or data.
+
+```bash
+node supabase/local/run.mjs dev resume
+node supabase/local/run.mjs dev verify
+node supabase/local/run.mjs dev app
+node supabase/local/run.mjs dev stop
+```
+
+Replace dev with test for the independent disposable project. Development uses ports 56320–56322, testing 56420–56422. The app smoke server uses 56331 or 56431. The app command runs type generation, typecheck, lint, tests and a production build with local public settings supplied to child processes, then checks nine HTTP routes. It leaves local build output in .next. Do not publish that output.
+
+The runner uses an ignored workdir, rejects inherited connection overrides and checks the Docker socket, project, volume, network, ports and PostgreSQL socket. Automatic migration and seed replay are disabled. Do not run these SQL files directly, link the project or use a remote database. The local baseline precedes the two unchanged increments and [local hardening](docs/database-access-review.md#production-defaults-and-local-hardening). Fixtures include synthetic images only. No reset is part of this procedure. Stop on existing resources or partial setup. Obtain separate approval before destructive recovery.
 
 ## Testing & code quality
 
@@ -239,7 +261,7 @@ See [development status](docs/DEVELOPMENT_STATUS.md) for current local, CI and d
 
 GitHub Actions automatically validates every push to the `main` branch through dependency installation, Next.js type generation, TypeScript checking, ESLint, automated regression tests and production builds.
 
-The workflow uses Node.js 24 and `npm ci`. Supabase configuration is supplied through repository secrets rather than committed to source control.
+The application job uses Node.js 24 and `npm ci`. Its build receives public Supabase configuration through repository secrets. The independent database job uses a fresh test stack with no production credentials. It runs isolation tests, verifies the live loopback mappings and attempts scoped shutdown even on failure. Hosted execution remains unverified.
 
 ## Database & security
 

@@ -1,0 +1,255 @@
+import { bindingOption, loopback, checkBridge, checkIdentity, checkPorts, checkListeners, checkStatus } from './isolation.mjs';
+import { createHash } from 'node:crypto';
+import { spawnSync } from 'node:child_process';
+import { existsSync, mkdirSync, readFileSync, realpathSync, writeFileSync } from 'node:fs';
+import { resolve } from 'node:path';
+import { createServer } from 'node:net';
+import assert from 'node:assert/strict';
+
+assert(process.argv.length === 4, 'Expected a target and one task');
+const [mode, task] = process.argv.slice(2);
+assert(['start', 'verify', 'bootstrap', 'app', 'assets', 'resume', 'stop'].includes(task));
+for (const name of Object.keys(process.env)) {
+  if (/^(DOCKER_HOST|DOCKER_CONTEXT|DOCKER_CONFIG|SUPABASE_(DB_.*|ACCESS_TOKEN|PROJECT_ID|URL|SERVICE_ROLE_KEY|ANON_KEY)|PGHOST|PGSERVICE|PGPORT|PGDATABASE|DATABASE_URL|NEXT_PUBLIC_SUPABASE_.*)$/.test(name))
+    throw Error('Remove inherited Docker or database overrides before continuing');
+}
+assert(['dev', 'test', 'review'].includes(mode), 'Specify dev, test or review');
+const project = 'englishquest-' + mode;
+const api = { dev: 56321, test: 56421, review: 56521 }[mode];
+const dir = resolve('.eq-local', mode);
+const ci = process.platform === 'linux' && process.env.GITHUB_ACTIONS === 'true';
+assert(ci ? mode === 'test' : process.platform === 'darwin', 'Unsupported host or CI target');
+const context = ci ? 'default' : 'desktop-linux';
+const env = {
+  PATH: process.env.PATH, HOME: process.env.HOME, DOCKER_CONTEXT: context,
+  SUPABASE_TELEMETRY_DISABLED: 'true', NEXT_TELEMETRY_DISABLED: '1'
+};
+function run(bin, args, opts = {}) {
+  const result = spawnSync(bin, args, { encoding: 'utf8', env, timeout: 60000, maxBuffer: 32 * 1024 * 1024, ...opts });
+  if (result.status !== 0) {
+    const issue = (result.stderr || '').match(/Unexpected column metadata|Unexpected constraints|Unexpected policies|permission denied|address already in use|connection refused|assertion failed|unhealthy|out of memory|already exists/i);
+    throw Error(bin + ' failed: ' + (issue?.[0] ?? 'check local service health and configuration'));
+  }
+  return result.stdout.trim();
+}
+const docker = (...args) => run('docker', ['--context', context, ...args]);
+const host = docker('context', 'inspect', context, '--format', '{{.Endpoints.docker.Host}}');
+if (host !== (ci ? 'unix:///var/run/docker.sock' : 'unix://' + env.HOME + '/.docker/run/docker.sock'))
+  throw Error('Unexpected Docker endpoint');
+env.DOCKER_HOST = host;
+console.log('Local Docker', docker('info', '--format', '{{.ServerVersion}} {{.Architecture}}'), project);
+let network = 'eq_loopback_' + project;
+const services = ['db', 'auth', 'rest', 'storage', 'kong'];
+const nameOf = service => 'supabase_' + service + '_' + project;
+function parseLocal(raw) {
+  try { return JSON.parse(raw); }
+  catch { throw Error('Invalid local service response'); }
+}
+
+// Stopping must still work when startup only created part of the stack.
+function stopProject() {
+  const rows = docker('ps', '--no-trunc', '--filter', 'label=com.supabase.cli.project=' + project,
+    '--format', '{{.ID}} {{.Names}}').split('\n');
+  const ids = rows.map(row => row.split(' '))
+    .filter(([,name]) => services.some(service => nameOf(service) === name))
+    .map(([id]) => id);
+  if (ids.length) docker('stop', ...ids);
+  console.log('Verified project services stopped');
+}
+if (task === 'stop') {
+  stopProject();
+  process.exit(0);
+}
+// Review changes to the complete template before allowing new CLI settings.
+const template = readFileSync('supabase/config.toml', 'utf8').replaceAll('\r\n', '\n');
+assert(createHash('sha256').update(template).digest('hex') ===
+  'ca42eb4a16d69450ac8ae336851a346ab6e723aebda18bda89bfb1fcee3ac8ba', 'Unreviewed CLI settings');
+const config = template.replace('englishquest-dev', project)
+  .replace('56321', String(api)).replace('56322', String(api + 1)).replace('56320', String(api - 1));
+
+mkdirSync('.eq-local', {recursive:true});
+assert(realpathSync('.eq-local') === resolve('.eq-local'));
+mkdirSync(dir, {recursive:true});
+assert(realpathSync(dir) === dir);
+mkdirSync(dir + '/supabase', { recursive: true });
+assert(realpathSync(dir + '/supabase') === dir + '/supabase');
+for (const f of ['.env', '.env.local', 'supabase/.env', 'supabase/.temp/project-ref', 'supabase/migrations', 'supabase/seed.sql'])
+  assert(!existsSync(dir + '/' + f), 'Unexpected linked state or local override');
+const file = dir + '/supabase/config.toml';
+let stopOnFailure = false;
+process.on('exit', code => {
+  if (code && stopOnFailure) stopProject();
+});
+for (const signal of ['SIGINT','SIGTERM']) process.once(signal, () => process.exit(1));
+function verifyNetwork() {
+  const [bridge] = parseLocal(docker('network', 'inspect', network));
+  checkBridge(bridge, network, project);
+  return bridge;
+}
+
+function verifyListeners(port, addresses) {
+  const output = ci
+    ? run('ss', ['-H', '-ltn', 'sport = :' + port])
+    : run('lsof', ['-nP', '-iTCP:' + port, '-sTCP:LISTEN', '-Fn']);
+  checkListeners(output, process.platform, port, addresses);
+  console.log('Docker and OS listeners agree:', port, addresses.join(', '));
+}
+
+assert(run('supabase', ['--version']).split('\n')[0] === '3.6.0', 'Use Supabase CLI 3.6.0');
+if (task === 'start') {
+  for (const [kind, flag, format] of [['ps', '-a', '{{.Names}}'], ['volume', 'ls', '{{.Name}}'], ['network', 'ls', '{{.Name}}']]) {
+    assert(!docker(kind, flag, '--format', format).includes(project), 'Existing project resources');
+  }
+  for (const port of [api - 1, api, api + 1]) {
+    await new Promise((ok, fail) => {
+      const s = createServer().once('error', fail);
+      s.listen(port, '127.0.0.1', () => s.close(ok));
+    });
+  }
+  if (existsSync(file)) {
+    assert(realpathSync(file) === file && readFileSync(file, 'utf8') === config);
+  } else writeFileSync(file, config, { flag: 'wx' });
+  docker('network','create','--driver','bridge','--opt',bindingOption+'='+loopback,network);
+  verifyNetwork();
+  stopOnFailure = true;
+  console.log('Local ports available, starting platform services');
+  run('supabase', ['start', '--network-id', network, '-x', 'studio,postgres-meta,logflare,vector,supavisor,edge-runtime,realtime,mailpit,imgproxy'], { cwd: dir, timeout: 720000 });
+  console.log('Started');
+}
+assert(realpathSync(file) === file && readFileSync(file, 'utf8') === config);
+if (!ci && task !== 'start' && mode !== 'review') {
+  const actual = docker('inspect', nameOf('db'), '--format', '{{.HostConfig.NetworkMode}}');
+  if (actual === 'supabase_network_' + project) network = actual;
+}
+const bridge = verifyNetwork();
+stopOnFailure = true;
+function container(service, requireLive) {
+  const [info] = parseLocal(docker('inspect', nameOf(service)));
+  const live = info.State.Running;
+  assert(live || (!requireLive && info.State.Status === 'exited'), 'Unexpected service state');
+  checkIdentity(info, service, project, bridge, live);
+  const port = { db: 5432, kong: 8000 }[service];
+  const hostPort = service === 'db' ? api + 1 : api;
+  const requested = checkPorts(info.HostConfig.PortBindings, port, hostPort, false);
+  if (live) {
+    const actual = checkPorts(info.NetworkSettings.Ports, port, hostPort, true);
+    if (requested.length) assert.deepEqual(actual, requested);
+    if (port) verifyListeners(hostPort, actual);
+  }
+  if (service === 'db') assert(/^(public\.ecr\.aws\/)?supabase\/postgres:17\./.test(info.Config.Image));
+  return info.Id;
+}
+const stack = services.map(service => container(service, task !== 'resume'));
+const [id] = stack;
+async function healthy(ids) {
+  for (let i=0; i<90; i++) {
+    const states = parseLocal(docker('inspect', ...ids));
+    if (states.length === ids.length && states.every(info => info.State.Running && (!info.State.Health || info.State.Health.Status === 'healthy'))) return;
+    await new Promise(resolve => setTimeout(resolve, 1000));
+  }
+  throw Error('Local service health timeout');
+}
+if (task === 'resume') {
+  assert(Object.keys(bridge.Containers).every(member => stack.includes(member)), 'Unexpected network member');
+  docker('start', id);
+  await healthy([id]);
+  assert(container('db', true) === id);
+  docker('start', ...stack.slice(1));
+}
+await healthy(stack);
+const current = verifyNetwork();
+assert(current.Id === bridge.Id && Object.keys(current.Containers).length === stack.length &&
+  stack.every(id => Object.hasOwn(current.Containers, id)), 'Unexpected network membership');
+assert.deepEqual(services.map(service => container(service, true)), stack);
+const status = parseLocal(run('supabase', ['status', '-o', 'json'], { cwd: dir }));
+const url = 'http://127.0.0.1:' + api;
+checkStatus(status, api);
+const assets = url + '/storage/v1/object/public';
+function sql(input) {
+  return run('docker', ['--context', context, 'exec', '-i', id, 'psql', '-X', '-qAt', '-v', 'ON_ERROR_STOP=1',
+    '-v', 'assets=' + assets, '-h', '/var/run/postgresql', '-U', 'postgres', '-d', 'postgres'], { input });
+}
+const version = sql("select current_setting('server_version') where inet_client_addr() is null and current_database()='postgres' and current_user='postgres';");
+assert(version.startsWith('17.'));
+console.log('Verified local project, network, volume, ports and PostgreSQL socket:', version);
+if (task === 'start' || task === 'resume') process.exit(0);
+
+const read = path => readFileSync('supabase/' + path, 'utf8');
+const checks = ['SAVEPOINT probes;', read('local/check.sql'), read('local/inventory.sql'), 'ROLLBACK TO probes;',
+  ...['anon', 'authenticated'].map(role => 'SET LOCAL ROLE ' + role + '; SET LOCAL plpgsql.check_asserts = on;\n' + read('local/client.sql') + '\nRESET ROLE;')].join('\n');
+const versions = ['20261210000000_game_catalog_facets', '20261210010000_restrict_public_game_data_access'];
+const migrations = versions.map(name => {
+  const source = read('migrations/' + name + '.sql');
+  // Keep the original SQL intact on disk. One outer transaction provides atomicity.
+  assert(source.match(/^BEGIN;$/gm)?.length === 1 && source.match(/^COMMIT;$/gm)?.length === 1);
+  return source.replace(/^BEGIN;$/m, '').replace(/^COMMIT;$/m, '');
+});
+const marker = "SELECT current_setting('server_version_num')::integer / 10000 = 17 AND inet_client_addr() IS NULL";
+if (task === 'bootstrap') {
+  assert(sql(marker + " AND NOT EXISTS (SELECT FROM pg_tables WHERE schemaname='public') AND NOT EXISTS (SELECT FROM storage.buckets);") === 't', 'Not an empty project');
+  const bootstrap = ['BEGIN;', "SET LOCAL eq.target='local';",
+    read('local/baseline.sql'), read('local/seed.sql'), ...migrations,
+    read('local/harden.sql'), checks,
+    'CREATE SCHEMA eq_local;',
+    'CREATE TABLE eq_local.applied(project text, version text PRIMARY KEY);',
+    ...versions.map(v => "INSERT INTO eq_local.applied VALUES ('" + project + "','" + v + "');")
+  ].join('\n');
+  sql(bootstrap + '\nROLLBACK;');
+  console.log('Clean bootstrap and constraint/role rehearsal passed');
+  sql(bootstrap + '\nCOMMIT;');
+  console.log('Second clean bootstrap passed');
+}
+const applied = sql("SELECT project || ':' || version FROM eq_local.applied ORDER BY version;");
+assert(applied === versions.map(v => project + ':' + v).join('\n'), 'Unexpected local version records');
+if (task === 'verify') {
+  sql('BEGIN;\n' + checks + '\nROLLBACK;');
+  console.log('Schema, constraints, grants and client checks passed');
+}
+if (task === 'assets') assert(sql('select count(*) from storage.buckets;') === '0', 'Nonempty Storage');
+if (['bootstrap', 'verify', 'assets'].includes(task)) {
+  const { storage } = await import('./storage.mjs');
+  await storage({ url, ANON_KEY: status.ANON_KEY, SERVICE_ROLE_KEY: status.SERVICE_ROLE_KEY }, task !== 'verify', sql);
+}
+if (task === 'verify') {
+  // Exercise the HTTP boundary separately from the SQL role checks.
+  for (const [name, count] of Object.entries({ games: 5, words: 3, game_items: 4, who_is_it_characters: 12, player_word_history: 0 })) {
+    const response = await fetch(url + '/rest/v1/' + name + '?select=id', {
+      headers: { apikey: status.ANON_KEY, Authorization: 'Bearer ' + status.ANON_KEY }, redirect: 'error', signal: AbortSignal.timeout(15000)
+    });
+    if (count === 0) assert([401, 403].includes(response.status));
+    else {
+      assert.equal(response.status, 200);
+      assert.equal((await response.json()).length, count);
+    }
+  }
+  console.log('Anonymous REST content and history checks passed');
+}
+if (task === 'app') {
+  const appEnv = { ...env, NEXT_PUBLIC_SUPABASE_URL: url, NEXT_PUBLIC_SUPABASE_ANON_KEY: status.ANON_KEY };
+  for (const [command, ...args] of [['npx', '--no-install', 'next', 'typegen'], ['npm', 'run', 'typecheck'],
+  ['npm', 'run', 'lint'], ['npm', 'run', 'test'], ['npm', 'run', 'build']]) {
+    const result = spawnSync(command, args, { env: appEnv, encoding: 'utf8', timeout: 240000 });
+    const metrics = (result.stdout || '').match(/(?:tests|pass|fail|skipped) \d+|\(\d+\/\d+\)/g);
+    console.log(args.join(' '), result.status, metrics?.join(' ') ?? '');
+    if (result.status !== 0) process.exit(1);
+  }
+  const { spawn } = await import('node:child_process');
+  const port = api + 10;
+  const server = spawn(process.execPath, ['node_modules/next/dist/bin/next', 'start', '-H', '127.0.0.1', '-p', String(port)],
+    { env: appEnv, stdio: ['ignore', 'pipe', 'ignore'] });
+  try {
+    await new Promise((ok, fail) => {
+      const timer = setTimeout(() => fail(Error('Server startup timeout')), 30000);
+      server.stdout.on('data', d => { if (/Ready|ready/i.test(String(d))) { clearTimeout(timer); ok(); } });
+      server.once('exit', () => { clearTimeout(timer); fail(Error('Server exited')); });
+    });
+    for (const path of ['/', '/learning/alphabet', ...['hangman', 'hangman/teacher', 'sentence-scramble',
+      'sentence-scramble/teacher', 'number-balloons', 'house-parts', 'who-is-it'].map(p => '/games/' + p)]) {
+      const res = await fetch('http://127.0.0.1:' + port + path, { redirect: 'error', signal: AbortSignal.timeout(15000) });
+      const html = await res.text();
+      assert.equal(res.status, 200);
+      if (path === '/') assert(html.includes('Practice with Hangman') && !html.includes('Inactive fixture'));
+      console.log(path, res.status);
+    }
+  } finally { server.kill(); }
+}

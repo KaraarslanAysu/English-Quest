@@ -1,6 +1,6 @@
 # Development status
 
-## Phase 0 · 15 December 2026
+## Phase 0 complete · 15 December 2026
 
 Source inspection at `212b813` found the following guest routes. This inventory covers the checked-in implementation. Live availability also depends on deployed code, catalogue records and assets.
 
@@ -17,18 +17,61 @@ Teacher Mode supports local challenges. Accounts, profiles, online multiplayer, 
 
 ## Verification on 15 December 2026
 
-Local HEAD and GitHub main both resolved to `212b813574925cf692dbc3792f433a461cbcb6bd`. Pending documentation edits are local only.
+Before the documentation commit, local HEAD and GitHub main both resolved to `212b813574925cf692dbc3792f433a461cbcb6bd`. Local documentation commit `dc0cca1` leaves application code unchanged. The CI and deployment evidence below applies to `212b813`.
 
 | Check | Evidence |
 | --- | --- |
 | Local Node.js 24.24.0, npm 11.21.3 | Next.js route type generation and TypeScript passed. ESLint reported no errors or warnings. All 45 tests passed with no skips or cancellations. |
-| Local production build | Failed. The first run could not fetch Charm, Geist or Geist Mono. Subsequent runs failed when Turbopack could not bind a local worker port during CSS processing. |
+| Local production build | The owner ran `npm run build` in macOS Terminal and verified the output. Node.js 24.24.0, Next.js 16.4.6 and Turbopack compiled successfully in 1609 ms. TypeScript passed in 2.6 seconds, static generation completed 15/15 and page optimisation succeeded with no build errors. The worker port error did not recur. |
 | GitHub Actions | [CI #11](https://github.com/KaraarslanAysu/English-Quest/actions/runs/49075773758) passed for this revision, including the production build. |
-| Vercel | The GitHub commit status reported a completed deployment. GitHub returned no deployment records and the Vercel details page required login. The latest production deployment and the commit serving the public domain remain unconfirmed. |
+| Vercel | The owner confirmed in the Vercel Dashboard that `englishquest-aysu.vercel.app` served `main` at `212b813`. Status was Ready — Latest, environment Production — Current and deployment duration 18 seconds. |
 | Public site | HTTPS GET returned 200 for the homepage, all six entry routes above and both teacher routes. In the in-app browser, the catalogue linked all five games and all six activity screens rendered. Both Teacher Mode buttons opened their forms and browser Back returned to setup. |
 
-## Outstanding checks
+Phase 0 closed on the two owner-verified results above. Two Vercel build warnings remain unreviewed. Their content and impact are unknown.
 
-Keep Phase 0 open. Repeat the local build where font downloads and local worker ports are permitted. Confirm the current production domain, revision and deployment status together in Vercel. Repeat smoke checks if the deployed revision differs.
+## Earlier verification limits
+
+Closure recheck on 15 December found GitHub main still at `212b813` with a successful Vercel status. The public homepage returned HTTP 200 without a matching revision identifier. GitHub returned no deployment records and the dashboard required login during the initial check.
+
+The first Codex build could not fetch Charm, Geist or Geist Mono. Both subsequent Node.js 24 closure retries stopped at the Turbopack worker port bind with an OS permission error. Independent requests for the three Google Fonts stylesheets returned HTTP 200 and a separate Node loopback bind succeeded. These probes do not establish that the build worker can open its port or retrieve every font file.
 
 The browser checks did not cover completed rounds, draft persistence, media playback, real devices or mobile font rendering. The live homepage title still uses earlier wording. The [brand direction](PRODUCT_VISION.md) does not authorise UI changes. See the [technical review](technical-review.md) for historical results and the [database assessment](database-access-review.md#reproducibility-assessment) for prerequisites.
+
+## Phase 0.5 · Database Foundation
+
+The [owner-verified inventory](database-access-review.md#owner-verified-production-inventory) includes PostgreSQL 17.12, all five application tables, the previously masked definitions and security settings. Follow-up metadata confirmed the absence of production migration and seed history. The [migration evidence](database-access-review.md#migration-evidence) supports structural agreement only. Applied versions remain unknown.
+
+### Local implementation
+
+The independent dev and test projects started on Docker Engine 29.10.1 (ARM64) with Supabase CLI 3.6.0 and PostgreSQL 17.12. Each passed an empty SQL rehearsal followed by a committed local bootstrap, without a destructive reset. Both passed schema counts, constraints, cascade, identity configuration, role filtering, denied writes and history reads, sequence restrictions and new-object privilege probes. Anonymous REST checks confirmed content counts and denied history reads in both environments. Storage checks covered three buckets, 19 synthetic PNGs per project, public downloads, listing and policy inventory.
+
+The local application run passed route generation, typecheck, ESLint, all 45 regression tests and the production build (15/15). Nine HTTP routes returned 200, including both teacher pages. The rendered catalogue included synthetic content and omitted the inactive game. HTTP checks do not establish interactive gameplay, device behaviour or authenticated API session behaviour.
+
+### Final security review
+
+The original development and test Docker bindings were unrestricted. A separate review stack used a bridge configured with host_binding_ipv4 set to IPv4 loopback. Docker Desktop still published both ports on IPv4 and IPv6 wildcard addresses. The start and resume checks rejected this configuration and stopped the review stack. No application schema was loaded there. The earlier runner blocked the original networks. Host settings and existing volumes were preserved.
+
+A bounded verification of the existing local test project passed column types, nullability, defaults, check expressions, policy predicates, role and sequence restrictions, Storage and anonymous REST. This run temporarily used the original published ports and stopped the services on exit. It was separate from the rejected loopback startup. Standalone route generation, typecheck, lint, 45 tests and a 15/15 build passed using synthetic local configuration. Interactive gameplay was not repeated.
+
+### Standard runner verification — 15 December 2026
+
+After the owner enabled localhost publication by default in Docker Desktop, both existing projects passed `resume`, `verify`, `app` and `stop`. Docker and macOS `lsof` agreed on exactly `127.0.0.1` and `::1` for dev API/database ports 56321/56322 and test ports 56421/56422. Project, network membership, volumes and PostgreSQL 17.12 socket checks passed. Both runs repeated the SQL, Storage and anonymous REST checks above, route generation, typecheck, lint, 45/45 tests, 15/15 build and nine HTTP checks. All 15 project containers were stopped afterwards with no remaining listeners on the checked API, database or smoke server ports.
+
+Seven isolation tests passed, including simulated Linux listener output and IPv4-only mappings. Fresh startup and bootstrap were not repeated against existing resources. Keep Phase 0.5 open pending hosted GitHub Actions verification of the fresh Linux stack. Production adoption remains out of scope. See the [runbook](../README.md#local-database-checks).
+
+### Owner-verified local environment
+
+The owner verified these results in macOS Terminal after resolving the Docker compatibility issue on macOS 13.4.1. Docker Engine was running and `docker info` returned the Server section.
+
+| Component | Owner-reported result |
+| --- | --- |
+| Host | macOS 27.3, ARM64 |
+| Docker Desktop | 4.102.0 |
+| Docker CLI and Engine | 29.10.1 each |
+| Docker context | `desktop-linux` |
+| Docker resources | 8 CPUs, 3.825 GiB available memory |
+| Supabase CLI | 3.6.0 |
+| Node.js and npm | v24.24.0 and 11.21.3 |
+| Homebrew | 7.0.21 |
+
+The runner uses psql inside the database container. A host installation is optional. Before Phase 1, review recovery procedures and obtain separate owner approval.

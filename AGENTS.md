@@ -41,6 +41,11 @@ Routine edits and tests within scope need no further confirmation. Obtain explic
 - Preserve Supabase RLS and least privilege. Never disable policies to fix access errors. Enforce authorization server-side, distrust client roles and scores, and keep opponents’ private state inaccessible.
 - Keep secrets out of client code, logs and public files. Keep payment secrets server-side. Never print environment values or credentials. Follow the child privacy restrictions in the product vision.
 
+## Database migrations
+
+- Follow [database ownership and permissions](docs/database-access-review.md#production-defaults-and-local-hardening). Confirm the application owner exists on the approved target before using `SET LOCAL ROLE eq_app_owner` in a transaction. Never silently fall back to postgres.
+- Enable RLS explicitly on new application tables. Specify policies and least-privilege grants for tables, sequences and functions, including PUBLIC EXECUTE revocation. Test allowed and denied access. Keep platform objects and production history out of local setup.
+
 ## Engineering and repository standards
 
 - Use Next.js App Router, React, TypeScript, Node.js 24 and npm. Follow local conventions, reuse utilities and avoid unnecessary dependencies, abstractions, `any` or unsafe casts to silence type errors.

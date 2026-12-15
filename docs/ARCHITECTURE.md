@@ -8,7 +8,7 @@ Use the [repository map](../README.md#architecture) for directory responsibiliti
 - **Game state.** Route pages compose modules from `games/` and `learning/`. Keep navigation, rules, timing and scoring local. [Shared setup controls](shared-game-components.md) receive state and callbacks through props.
 - **Navigation.** Cache Components and partial prefetching are enabled in `next.config.ts`. Cached routes can retain state. Preserve [session cleanup and draft behaviour](game-session-lifecycle.md) when changing navigation. Launch IDs from `lib/game-session-id.ts` identify transient rounds and confer no authority.
 - **Presentation.** The root layout loads [shared styles](design-system.md) through `app/globals.css`. Turbopack processes Tailwind v4. The Next.js image allowlist uses `lib/game-image-sources.ts` for [public Storage images](game-image-optimization.md).
-- **Data.** Public content depends on existing Supabase tables and Storage assets. The incremental migrations in `supabase/migrations/` cannot initialise an empty project. Preserve the [reviewed grants and RLS boundaries](database-access-review.md). Client filtering cannot enforce access control.
+- **Data.** Public content depends on existing Supabase tables and Storage assets. The [local bootstrap](database-access-review.md#local-order-and-future-production-adoption) supplies prerequisites for the two incremental migrations. The local runner uses a separate configuration directory for each Docker project and executes SQL over the verified container socket. Preserve the [reviewed grants and RLS boundaries](database-access-review.md). Client filtering cannot enforce access control.
 
 ## Constraints for future phases
 
