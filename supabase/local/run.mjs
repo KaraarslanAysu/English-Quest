@@ -8,12 +8,14 @@ import assert from 'node:assert/strict';
 
 assert(process.argv.length === 4, 'Expected a target and one task');
 const [mode, task] = process.argv.slice(2);
-assert(['start', 'verify', 'bootstrap', 'app', 'assets', 'resume', 'stop'].includes(task));
+assert(['start', 'verify', 'bootstrap', 'app', 'assets', 'resume', 'stop', 'auth-test', 'auth-dev'].includes(task));
 for (const name of Object.keys(process.env)) {
   if (/^(DOCKER_HOST|DOCKER_CONTEXT|DOCKER_CONFIG|SUPABASE_(DB_.*|ACCESS_TOKEN|PROJECT_ID|URL|SERVICE_ROLE_KEY|ANON_KEY)|PGHOST|PGSERVICE|PGPORT|PGDATABASE|DATABASE_URL|NEXT_PUBLIC_SUPABASE_.*)$/.test(name))
     throw Error('Remove inherited Docker or database overrides before continuing');
 }
 assert(['dev', 'test', 'review'].includes(mode), 'Specify dev, test or review');
+assert(task !== 'auth-test' || mode === 'test', 'Auth tests require the isolated test project');
+assert(task !== 'auth-dev' || (mode === 'dev' && process.platform === 'darwin'), 'Auth development requires the local development project');
 const project = 'englishquest-' + mode;
 const api = { dev: 56321, test: 56421, review: 56521 }[mode];
 const dir = resolve('.eq-local', mode);
@@ -201,6 +203,27 @@ if (task === 'bootstrap') {
 }
 const applied = sql("SELECT project || ':' || version FROM eq_local.applied ORDER BY version;");
 assert(applied === versions.map(v => project + ':' + v).join('\n'), 'Unexpected local version records');
+if (task === 'auth-test' || task === 'auth-dev') {
+  const phase = '20261215000000_account_profiles';
+  const recorded = sql("SELECT to_regclass('eq_local.phase_one') IS NOT NULL;");
+  if (recorded === 'f') {
+    const source = read('migrations/' + phase + '.sql');
+    assert(source.startsWith('BEGIN;') && source.trimEnd().endsWith('COMMIT;'));
+    sql(source.replace(/COMMIT;\s*$/, "CREATE TABLE eq_local.phase_one(version text PRIMARY KEY); "
+      + "INSERT INTO eq_local.phase_one VALUES ('" + phase + "'); COMMIT;"));
+  }
+  assert(sql('SELECT version FROM eq_local.phase_one;') === phase, 'Unexpected Phase 1 version');
+  if (task === 'auth-test') {
+    const { verifyAuth } = await import('./auth-test.mjs');
+    await verifyAuth(url, status, sql);
+  } else {
+    const result = spawnSync(process.execPath, ['node_modules/next/dist/bin/next', 'dev', '-H', '127.0.0.1', '-p', '56331'], {
+      env: { ...env, EQ_LOCAL_AUTH_ORIGIN: 'http://127.0.0.1:56331', NEXT_PUBLIC_SUPABASE_URL: url,
+        NEXT_PUBLIC_SUPABASE_ANON_KEY: status.ANON_KEY }, stdio: 'inherit',
+    });
+    process.exit(result.status ?? 1);
+  }
+}
 if (task === 'verify') {
   sql('BEGIN;\n' + checks + '\nROLLBACK;');
   console.log('Schema, constraints, grants and client checks passed');
@@ -243,6 +266,11 @@ if (task === 'app') {
       server.stdout.on('data', d => { if (/Ready|ready/i.test(String(d))) { clearTimeout(timer); ok(); } });
       server.once('exit', () => { clearTimeout(timer); fail(Error('Server exited')); });
     });
+    for (const path of ['/sign-in', '/register', '/forgot-password', '/reset-password', '/auth/confirm', '/account']) {
+      const res = await fetch('http://127.0.0.1:' + port + path, { redirect: 'manual', signal: AbortSignal.timeout(15000) });
+      assert.equal(res.status, 404, 'Local Auth route reachable in production build');
+    }
+    console.log('Local Auth routes disabled in production build');
     for (const path of ['/', '/learning/alphabet', ...['hangman', 'hangman/teacher', 'sentence-scramble',
       'sentence-scramble/teacher', 'number-balloons', 'house-parts', 'who-is-it'].map(p => '/games/' + p)]) {
       const res = await fetch('http://127.0.0.1:' + port + path, { redirect: 'error', signal: AbortSignal.timeout(15000) });

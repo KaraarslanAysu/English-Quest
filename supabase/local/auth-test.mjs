@@ -1,0 +1,105 @@
+import assert from 'node:assert/strict';
+import { spawn } from 'node:child_process';
+import { setTimeout as delay } from 'node:timers/promises';
+import { randomUUID } from 'node:crypto';
+import { createClient } from '@supabase/supabase-js';
+
+const options = { auth: { autoRefreshToken: false, persistSession: false, detectSessionInUrl: false } };
+
+export async function verifyAuth(url, status, sql) {
+  assert.equal(url, 'http://127.0.0.1:56421');
+  const admin = createClient(url, status.SERVICE_ROLE_KEY, options);
+  const guest = createClient(url, status.ANON_KEY, options);
+
+  async function account() {
+    const email = `test-${randomUUID()}@example.test`;
+    const password = randomUUID();
+    const { data: link, error } = await admin.auth.admin.generateLink({ type: 'signup', email, password });
+    assert(!error && link.user?.id, 'Local signup fixture failed');
+    const id = link.user.id;
+    assert(/^[0-9a-f-]{36}$/.test(id));
+    const user = createClient(url, status.ANON_KEY, options);
+    const unconfirmed = await user.auth.signInWithPassword({ email, password });
+    assert(unconfirmed.error, 'Unconfirmed signup could sign in');
+    const verified = await user.auth.verifyOtp({ type: 'email', token_hash: link.properties.hashed_token });
+    assert(!verified.error && verified.data.session, 'Signup confirmation failed');
+    const signIn = await user.auth.signInWithPassword({ email, password });
+    assert(!signIn.error && signIn.data.session, 'Verified account could not sign in');
+    sql(`INSERT INTO public.profiles(user_id, display_name) VALUES ('${id}', 'Synthetic Player');`);
+    return { user, id, email };
+  }
+
+  const owner = await account();
+  const other = await account();
+  sql(`INSERT INTO public.teacher_profiles(user_id, organisation_name) VALUES ('${owner.id}', 'Test Organisation');`);
+  assert((await guest.from('profiles').select('user_id')).error, 'Anonymous profile read succeeded');
+  for (const table of ['profiles', 'teacher_profiles']) {
+    const own = await owner.user.from(table).select('user_id').eq('user_id', owner.id);
+    assert.deepEqual(own.data, [{ user_id: owner.id }]);
+    const foreign = await other.user.from(table).select('user_id').eq('user_id', owner.id);
+    assert.deepEqual(foreign.data, []);
+  }
+  assert((await other.user.from('teacher_profiles').insert({ user_id: other.id })).error, 'Unauthorized activation succeeded');
+  assert((await owner.user.from('profiles').update({ display_name: 'Unexpected' }).eq('user_id', owner.id)).error,
+    'Direct profile mutation succeeded');
+  const recovery = await admin.auth.admin.generateLink({ type: 'recovery', email: owner.email });
+  assert(!recovery.error, 'Local recovery fixture failed');
+  const tokenHash = recovery.data.properties.hashed_token;
+  const verified = await owner.user.auth.verifyOtp({ type: 'recovery', token_hash: tokenHash });
+  assert(!verified.error && verified.data.session, 'Recovery token rejected');
+  assert((await guest.auth.verifyOtp({ type: 'recovery', token_hash: tokenHash })).error, 'Recovery token replay succeeded');
+  const password = randomUUID();
+  assert(!(await owner.user.auth.updateUser({ password })).error, 'Password reset failed');
+  assert(!(await owner.user.auth.signOut({ scope: 'global' })).error, 'Sign-out failed');
+  assert(!(await owner.user.auth.signInWithPassword({ email: owner.email, password })).error, 'New password did not work');
+  await verifyRoutes(url, status, admin, owner.email);
+  console.log('Local Auth verification, JWT ownership, write denial and password recovery passed');
+}
+
+async function verifyRoutes(url, status, admin, email) {
+  const origin = 'http://127.0.0.1:56431';
+  const server = spawn(process.execPath, ['node_modules/next/dist/bin/next', 'dev', '-H', '127.0.0.1', '-p', '56431'], {
+    env: {
+      PATH: process.env.PATH, HOME: process.env.HOME, NEXT_TELEMETRY_DISABLED: '1',
+      EQ_LOCAL_AUTH_ORIGIN: origin, NEXT_PUBLIC_SUPABASE_URL: url,
+      NEXT_PUBLIC_SUPABASE_ANON_KEY: status.ANON_KEY,
+    },
+    stdio: 'ignore',
+  });
+  const request = (path, headers) => fetch(origin + path, {
+    headers, redirect: 'manual', signal: AbortSignal.timeout(30000),
+  });
+  try {
+    let signIn;
+    for (let attempt = 0; attempt < 30; attempt++) {
+      assert(server.exitCode === null, 'Local Auth application exited');
+      try {
+        signIn = await request('/sign-in');
+        break;
+      } catch {
+        await delay(500);
+      }
+    }
+    assert.equal(signIn?.status, 200, 'Local sign-in route did not start');
+    const withoutSession = await request('/account');
+    assert.equal(withoutSession.status, 307);
+    assert.equal(withoutSession.headers.get('location'), '/sign-in');
+    const invalid = await request('/auth/confirm?type=recovery&token_hash=invalid');
+    assert.equal(new URL(invalid.headers.get('location')).pathname, '/verify-email');
+
+    const link = await admin.auth.admin.generateLink({ type: 'recovery', email });
+    assert(!link.error, 'Recovery route fixture failed');
+    const hash = encodeURIComponent(link.data.properties.hashed_token);
+    const confirmation = await request('/auth/confirm?type=recovery&token_hash=' + hash);
+    assert.equal(new URL(confirmation.headers.get('location')).pathname, '/reset-password');
+    const cookies = confirmation.headers.getSetCookie().map(value => value.split(';')[0]).join('; ');
+    assert(cookies.includes('eq-recovery='), 'Recovery cookie missing');
+    const reset = await request('/reset-password', { Cookie: cookies });
+    assert.equal(reset.status, 200);
+    const account = await request('/account', { Cookie: cookies });
+    assert.equal(account.status, 200);
+    console.log('Local SSR callback, session cookies and protected routes passed');
+  } finally {
+    server.kill();
+  }
+}
