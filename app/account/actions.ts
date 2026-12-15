@@ -3,6 +3,7 @@
 import { createClient } from '@supabase/supabase-js';
 import { redirect } from 'next/navigation';
 import { avatarFor } from '@/lib/auth/avatars';
+import { validEmail } from '@/lib/auth/verification';
 import { localAuthOrigin } from '@/lib/auth/local';
 import { accountSession } from '@/lib/auth/profile';
 
@@ -37,16 +38,18 @@ export async function onboard(data: FormData) {
 
 export async function editProfile(data: FormData) {
   const { client, user } = await accountSession(true);
+  if (data.get('section') === 'teacher') {
+    const organisation = field(data, 'organisation').trim();
+    if ([...organisation].length > 100) redirect('/account/settings?status=invalid#teacher-space');
+    const result = await client.from('teacher_profiles')
+      .update({ organisation_name: organisation || null }).eq('user_id', user.id).select('user_id').single();
+    redirect(result.error ? '/account/settings?status=failed#teacher-space' : '/account/settings?status=saved#teacher-space');
+  }
   const fields = profileFields(data);
   if (!fields) redirect('/account/settings?status=invalid');
-  const { organisation, ...profile } = fields;
-  const { error } = await client.from('profiles').update(profile).eq('user_id', user.id);
+  const { display_name, avatar_id } = fields;
+  const { error } = await client.from('profiles').update({ display_name, avatar_id }).eq('user_id', user.id);
   if (error) redirect('/account/settings?status=failed');
-  if (data.has('organisation')) {
-    const result = await client.from('teacher_profiles')
-      .update({ organisation_name: organisation || null }).eq('user_id', user.id);
-    if (result.error) redirect('/account/settings?status=failed');
-  }
   redirect('/account/settings?status=saved');
 }
 
@@ -67,18 +70,26 @@ async function reauthenticate(data: FormData, email: string | undefined, id: str
   return result.data.user?.id === id;
 }
 
-export async function updateCredentials(data: FormData) {
+function securityResult(status: string): never {
+  redirect('/account/settings?status=' + status + '#security');
+}
+
+export async function updateEmail(data: FormData) {
   const { client, user } = await accountSession(true);
-  if (!await reauthenticate(data, user.email, user.id)) redirect('/account/settings?status=reauthenticate');
-  const email = field(data, 'email').trim();
+  const email = validEmail(field(data, 'email'));
+  if (!email || email.toLowerCase() === user.email?.toLowerCase()) securityResult('invalid');
+  if (!await reauthenticate(data, user.email, user.id)) securityResult('reauthenticate');
+  const { error } = await client.auth.updateUser({ email }, { emailRedirectTo: localAuthOrigin() + '/auth/confirm' });
+  securityResult(error ? 'failed' : 'email-pending');
+}
+
+export async function updatePassword(data: FormData) {
+  const { client, user } = await accountSession(true);
   const password = field(data, 'password');
-  const changes = email && !password ? { email }
-    : !email && password.length >= 12 && password === field(data, 'confirmPassword') ? { password } : null;
-  if (!changes) redirect('/account/settings?status=invalid');
-  const origin = localAuthOrigin();
-  const { error } = await client.auth.updateUser(changes, { emailRedirectTo: origin + '/auth/confirm' });
-  redirect(error ? '/account/settings?status=failed' :
-    'email' in changes ? '/account/settings?status=email-pending' : '/account/settings?status=saved');
+  if (password.length < 12 || password !== field(data, 'confirmPassword')) securityResult('invalid');
+  if (!await reauthenticate(data, user.email, user.id)) securityResult('reauthenticate');
+  const { error } = await client.auth.updateUser({ password });
+  securityResult(error ? 'failed' : 'saved');
 }
 
 export async function deleteLocalAccount(data: FormData) {

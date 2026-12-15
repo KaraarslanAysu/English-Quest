@@ -41,3 +41,67 @@
 }
 .eq-account-close:hover { background: var(--eq-color-lavender); }
 .eq-account-close svg { inline-size: 1.25rem; block-size: 1.25rem; }
+
+.eq-account-screen { background: var(--eq-color-paper); }
+.eq-account-header { background: var(--eq-color-surface); border-bottom: 1px solid var(--eq-color-line); }
+.eq-account-header-inner {
+  display: flex; align-items: center; justify-content: space-between;
+  flex-wrap: wrap; gap: .5rem 1rem; padding-block: .625rem;
+}
+.eq-account-nav { display: flex; flex-wrap: wrap; gap: .25rem .5rem; }
+.eq-account-nav a, .eq-settings-nav a {
+  display: inline-flex; align-items: center; min-block-size: 2.75rem;
+  padding-inline: .75rem; border-radius: var(--eq-radius-md); color: var(--eq-color-brand-dark);
+}
+.eq-account-nav a:hover, .eq-account-nav a[aria-current], .eq-settings-nav a:hover { background: var(--eq-color-lavender); }
+.eq-account-screen :focus-visible { outline: 2px solid var(--eq-color-brand-dark); outline-offset: 3px; }
+.eq-account-screen .eq-btn { max-inline-size: 100%; white-space: normal; }
+.eq-account-shell { max-inline-size: 68rem; }
+.eq-onboarding, .eq-profile-card { inline-size: min(100%, 38rem); margin-inline: auto; }
+.eq-onboarding-type { display: flex; gap: .5rem 1rem; flex-wrap: wrap; }
+.eq-onboarding-type label { display: flex; min-block-size: 2.75rem; align-items: center; gap: .5rem; padding-inline: .5rem; }
+.eq-onboarding-type input, .eq-avatar-options input { accent-color: var(--eq-color-brand-dark); }
+.eq-profile-card { border-block-start: .35rem solid var(--eq-color-brand); }
+.eq-profile-card[data-space=teacher] { border-block-start-color: #58957c; }
+.eq-profile-identity { display: flex; align-items: center; gap: clamp(.75rem, 3vw, 1.5rem); }
+.eq-profile-identity > div { min-inline-size: 0; overflow-wrap: anywhere; }
+.eq-profile-identity p { margin-block-start: .375rem; }
+.eq-profile-organisation { overflow-wrap: anywhere; padding: 1rem; background: #e8f4ec; border-radius: var(--eq-radius-md); }
+.eq-profile-organisation dt { font-weight: var(--eq-font-weight-semibold); }
+.eq-avatar { flex: 0 0 auto; overflow: hidden; }
+.eq-avatar--large { inline-size: clamp(3.75rem, 10vw, 6rem); block-size: clamp(3.75rem, 10vw, 6rem); }
+.eq-avatar svg { inline-size: 100%; block-size: 100%; }
+.eq-avatar-options label {
+  min-block-size: 2.75rem; padding: .375rem .625rem; border-radius: var(--eq-radius-md);
+  border: 1px solid var(--eq-color-line); cursor: pointer;
+}
+.eq-avatar-options label:has(:checked) { border-color: var(--eq-color-brand-dark); background: var(--eq-color-lavender); }
+.eq-settings-layout { display: grid; grid-template-columns: minmax(0, 1fr); align-items: start; gap: 1rem; }
+.eq-settings-nav { display: flex; flex-wrap: wrap; padding: .5rem; gap: .25rem; }
+.eq-settings-nav form { align-self: center; }
+.eq-settings-panels { min-inline-size: 0; }
+.eq-settings-panels > section { scroll-margin-block-start: 1rem; }
+.eq-settings-status { padding: .75rem 1rem; background: var(--eq-color-lavender); border-radius: var(--eq-radius-md); }
+.eq-account-disclosure { border: 1px solid var(--eq-color-line); border-radius: var(--eq-radius-md); padding: 0 .875rem; }
+.eq-account-disclosure summary { min-block-size: 2.75rem; padding-block: .75rem; cursor: pointer; font-weight: var(--eq-font-weight-semibold); }
+.eq-account-disclosure form { padding-block: .25rem 1rem; }
+.eq-account-danger { padding: 1rem; border-radius: var(--eq-radius-md); background: var(--eq-color-error-bg); }
+.eq-account-danger-button { color: white; background: var(--eq-color-error); }
+.eq-verification-address { overflow-wrap: anywhere; font-weight: var(--eq-font-weight-semibold); }
+.eqh-home.eq-hub-screen { background: var(--eq-color-paper); }
+.eq-hub-content { max-inline-size: 82rem; padding-block: clamp(1.25rem, 4vw, 3rem); }
+.eq-hub-intro {
+  display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem;
+  padding: clamp(1rem, 3vw, 2rem); background: linear-gradient(110deg, var(--eq-color-lavender), #e8f4ec);
+  border-radius: var(--eq-radius-lg);
+}
+.eq-hub-screen .eqh-gameGrid { grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr)); gap: .875rem; }
+.eq-hub-screen .eqh-gameCard { min-inline-size: 0; }
+.eq-hub-screen .eqh-gameInfo { overflow-wrap: anywhere; }
+.eq-hub-screen .eqh-facet { min-inline-size: 0; }
+.eq-hub-practice { background: #fff8e9; }
+@media (min-width: 48rem) {
+  .eq-settings-layout { grid-template-columns: 12rem minmax(0, 1fr); }
+  .eq-settings-nav { position: sticky; inset-block-start: 1rem; flex-direction: column; }
+  .eq-settings-nav form { align-self: stretch; padding: .25rem .75rem; }
+}

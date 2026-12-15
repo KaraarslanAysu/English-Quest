@@ -133,3 +133,11 @@ Registration uses a light, centred card with keyboard-operable Player and Teache
 Phase 1 pages that read URL parameters or account state now put those reads beneath page-level Suspense boundaries. The sign-in and registration surfaces use the shared EnglishQuest wordmark, a local-test indicator and distinct Player and Teacher icon cards.
 
 The public catalogue snapshot contained mismatched descriptions for Hangman, Sentence Scramble and Who Is It?. The isolated preview applies a local data-only editorial overlay using the gameplay descriptions in the README. The source snapshot, original image assets and production database retain their original contents.
+
+### Consolidated Phase 1 account refinement
+
+The shared SSR Auth helper waits for an incoming request before creating the Supabase client. This keeps SDK clock reads and session work out of prerendering while retaining Cache Components and the existing RLS checks. The verification form remembers the pending address in a short-lived HttpOnly cookie and reports invalid links, resend throttling and delivery failures. The cookie has no authorization purpose.
+
+Account and Game Hub use shared branded navigation. Onboarding preserves account type and only submits organisation details for Teachers. Avatars use four original vector illustrations with the existing stored identifiers. Account settings separate profile, security and Teacher Space, and the deletion dialog retains password reauthentication.
+
+An isolated synthetic browser flow covered registration, Mailpit confirmation, onboarding, workspace switching, Game Hub, settings, sign-out and sign-in. Login, registration, verification, recovery, reset, onboarding, both profiles, settings and Game Hub were checked at 320, 375, 390, 768, 1024, 1280, 1440 and 1920 pixels. The sampled layouts had no horizontal overflow or black backgrounds. Keyboard checks covered sign-in focus, avatar selection, settings disclosures and cancellation of deletion. Public signup and external provider configuration remain outside this checkpoint.

@@ -77,3 +77,5 @@
 .eq-auth-choice:has(:checked) .eq-auth-choice-icon:not(.eq-auth-choice-icon--teacher) {
   background: var(--eq-color-surface);
 }
+.eq-verification-address { overflow-wrap: anywhere; color: var(--eq-color-brand-dark); font-weight: var(--eq-font-weight-semibold); }
+.eq-auth-card .eq-btn { max-inline-size: 100%; white-space: normal; }

@@ -147,14 +147,24 @@ export async function verifyMail(url, key, mailpit, adminKey) {
     assert(!(await client.auth.signInWithPassword({ email, password: newPassword })).error, 'New password did not work');
     const login = await submit('/sign-in', { email, password: newPassword });
     const signedIn = login.headers.getSetCookie().map(value => value.split(';')[0]).join('; ');
+    const settingsPassword = randomUUID();
+    const changed = await submit('/account/settings', {
+      currentPassword: newPassword, password: settingsPassword, confirmPassword: settingsPassword,
+    }, signedIn, 'confirmPassword');
+    assert.equal(changed.headers.get('location'), '/account/settings?status=saved#security');
+    assert((await client.auth.signInWithPassword({ email, password: newPassword })).error,
+      'Password change retained the old password');
+    const changedLogin = await submit('/sign-in', { email, password: settingsPassword });
+    const updatedSession = changedLogin.headers.getSetCookie().map(value => value.split(';')[0]).join('; ');
+
     const rejected = await submit('/account/settings', { confirmation: 'DELETE', currentPassword: password },
-      signedIn, 'confirmation');
+      updatedSession, 'confirmation');
     assert.equal(rejected.headers.get('location'), '/account/settings?status=reauthenticate');
-    const deleted = await submit('/account/settings', { confirmation: 'DELETE', currentPassword: newPassword },
-      signedIn, 'confirmation');
+    const deleted = await submit('/account/settings', { confirmation: 'DELETE', currentPassword: settingsPassword },
+      updatedSession, 'confirmation');
     assert.equal(deleted.headers.get('location'), '/sign-in');
-    assert((await client.auth.signInWithPassword({ email, password: newPassword })).error, 'Deleted test account could sign in');
-    const afterDeletion = await fetch(origin + '/account/player', { headers: { Cookie: signedIn }, redirect: 'manual' });
+    assert((await client.auth.signInWithPassword({ email, password: settingsPassword })).error, 'Deleted test account could sign in');
+    const afterDeletion = await fetch(origin + '/account/player', { headers: { Cookie: updatedSession }, redirect: 'manual' });
     await assertPageRedirect(afterDeletion, '/sign-in');
     console.log('Recovery delivery, retry, onboarding, profile editing, Game Hub and synthetic account deletion passed');
   } finally {

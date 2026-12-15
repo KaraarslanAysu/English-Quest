@@ -3,12 +3,13 @@ import Link from 'next/link';
 import { PasswordField } from '@/app/(auth)/fields';
 import { profileSession } from '@/lib/auth/profile';
 import { AvatarPicker } from '@/components/account/Avatar';
+import DeleteAccountDialog from '@/components/account/DeleteAccountDialog';
 import { signOut } from '@/app/(auth)/actions';
-import { activateTeacher, deleteLocalAccount, editProfile, updateCredentials } from '../actions';
+import { activateTeacher, editProfile, updateEmail, updatePassword } from '../actions';
 
 const messages: Record<string, string> = {
   saved: 'Changes saved.',
-  'email-pending': 'Follow the email confirmation instructions to finish the change.',
+  'email-pending': 'Follow the links in Mailpit to confirm the email change.',
   reauthenticate: 'This action requires your current account password.',
   invalid: 'Check the fields and try again.',
   failed: 'The change could not be completed. Try again.',
@@ -24,36 +25,62 @@ async function SettingsContent({ searchParams }: { searchParams: Promise<{ statu
   const passwordAccount = user.identities?.some(identity => identity.provider === 'email');
   return <>
     <h1 className="eq-heading">Account settings</h1>
-    {status && Object.hasOwn(messages, status) && <p role="status">{messages[status]}</p>}
-    <form className="eq-card eq-account-card eq-stack" action={editProfile}>
-      <label className="eq-field">Display name<input className="eq-control" name="displayName"
-        maxLength={40} defaultValue={profile.display_name} required /></label>
-      <AvatarPicker selected={profile.avatar_id} />
-      {teacher && <label className="eq-field">School or organisation
-        <input className="eq-control" name="organisation" maxLength={100} defaultValue={teacher.organisation_name ?? ''} />
-      </label>}
-      <button className="eq-btn eq-btn--primary">Save profile</button>
-    </form>
-    {teacher ? <Link href="/account/teacher">Teacher Space</Link>
-      : <form action={activateTeacher}><button className="eq-btn eq-btn--secondary">Enable Teacher Space</button></form>}
-    {passwordAccount && <form className="eq-card eq-account-card eq-stack" action={updateCredentials}>
-      <h2 className="eq-subheading">Sign-in details</h2>
-      <p>{user.email}</p>
-      <PasswordField name="currentPassword" label="Current password" current />
-      <p>Enter a new email address or a new password.</p>
-      <label className="eq-field">New email<input className="eq-control" type="email" name="email" autoComplete="email" /></label>
-      <PasswordField name="password" label="New password" required={false} />
-      <PasswordField name="confirmPassword" label="Confirm new password" required={false} />
-      <button className="eq-btn eq-btn--primary">Update sign-in details</button>
-      <Link href="/forgot-password">Forgot your password?</Link>
-    </form>}
-    {passwordAccount && process.env.EQ_LOCAL_AUTH_ADMIN_KEY && <form className="eq-card eq-account-card eq-stack" action={deleteLocalAccount}>
-      <h2 className="eq-subheading">Delete local test account</h2>
-      <p>This permanently deletes this local test account and its profiles. Type DELETE to confirm.</p>
-      <label className="eq-field">Confirmation<input className="eq-control" name="confirmation" required /></label>
-      <PasswordField name="currentPassword" label="Current password" current />
-      <button className="eq-btn eq-btn--secondary">Delete account</button>
-    </form>}
-    <form action={signOut}><button className="eq-btn eq-btn--secondary">Sign out</button></form>
+    <div className="eq-settings-layout">
+      <nav className="eq-card eq-settings-nav" aria-label="Settings sections">
+        <a href="#profile">Profile</a><a href="#security">Security</a><a href="#teacher-space">Teacher Space</a>
+        <form action={signOut}><button className="eq-btn eq-btn--outline eq-btn--sm">Sign out</button></form>
+      </nav>
+      <div className="eq-stack eq-settings-panels">
+        {status && Object.hasOwn(messages, status) && <p className="eq-settings-status" role="status">{messages[status]}</p>}
+        <section id="profile" className="eq-card eq-account-card eq-stack" aria-labelledby="profile-heading">
+          <h2 className="eq-subheading" id="profile-heading">Profile</h2>
+          <form className="eq-stack" action={editProfile}>
+            <label className="eq-field">Display name<input className="eq-control" name="displayName"
+              maxLength={40} defaultValue={profile.display_name} required /></label>
+            <AvatarPicker selected={profile.avatar_id} />
+            <button className="eq-btn eq-btn--primary">Save profile</button>
+          </form>
+        </section>
+        <section id="security" className="eq-card eq-account-card eq-stack" aria-labelledby="security-heading">
+          <h2 className="eq-subheading" id="security-heading">Security</h2>
+          {user.email && <p className="eq-verification-address">{user.email}</p>}
+          {passwordAccount && <>
+            <details className="eq-account-disclosure">
+              <summary>Change email address</summary>
+              <form className="eq-stack" action={updateEmail}>
+                <label className="eq-field">New email<input className="eq-control" type="email" name="email"
+                  maxLength={254} autoComplete="email" required /></label>
+                <PasswordField name="currentPassword" label="Current password" current />
+                <button className="eq-btn eq-btn--primary">Send email confirmation</button>
+              </form>
+            </details>
+            <details className="eq-account-disclosure">
+              <summary>Change password</summary>
+              <form className="eq-stack" action={updatePassword}>
+                <PasswordField name="currentPassword" label="Current password" current />
+                <PasswordField name="password" label="New password" />
+                <PasswordField name="confirmPassword" label="Confirm new password" />
+                <button className="eq-btn eq-btn--primary">Change password</button>
+                <Link href="/forgot-password">Forgot your password?</Link>
+              </form>
+            </details>
+          </>}
+          {passwordAccount && process.env.EQ_LOCAL_AUTH_ADMIN_KEY && <DeleteAccountDialog />}
+        </section>
+        <section id="teacher-space" className="eq-card eq-account-card eq-stack" aria-labelledby="teacher-heading">
+          <h2 className="eq-subheading" id="teacher-heading">Teacher Space</h2>
+          {teacher ? <>
+            <form className="eq-stack" action={editProfile}>
+              <input type="hidden" name="section" value="teacher" />
+              <label className="eq-field">School or organisation
+                <input className="eq-control" name="organisation" maxLength={100} defaultValue={teacher.organisation_name ?? ''} />
+              </label>
+              <button className="eq-btn eq-btn--primary">Save organisation</button>
+            </form>
+            <Link href="/account/teacher">Teacher Profile</Link>
+          </> : <form action={activateTeacher}><button className="eq-btn eq-btn--outline">Enable Teacher Space</button></form>}
+        </section>
+      </div>
+    </div>
   </>;
 }
