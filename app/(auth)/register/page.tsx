@@ -1,6 +1,5 @@
 import { register } from '../actions';
-import { googleAvailable } from '@/lib/auth/provider';
-import { signInWithGoogle } from '../actions';
+import GoogleSignInOption from '../google-option';
 import { PasswordField } from '../fields';
 
 export default async function Register({ searchParams }: { searchParams: Promise<{ status?: string }> }) {
@@ -17,6 +16,6 @@ export default async function Register({ searchParams }: { searchParams: Promise
       <PasswordField /><PasswordField confirm />
       <button className="eq-btn eq-btn--primary">Create account</button>
     </form>
-    {await googleAvailable() && <form action={signInWithGoogle}><button className="eq-btn eq-btn--secondary">Continue with Google</button></form>}
+    <GoogleSignInOption />
   </>;
 }

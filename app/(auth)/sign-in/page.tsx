@@ -1,8 +1,7 @@
 import { gameDestination } from '@/lib/auth/destinations';
 import Link from 'next/link';
 import { signIn } from '../actions';
-import { googleAvailable } from '@/lib/auth/provider';
-import { signInWithGoogle } from '../actions';
+import GoogleSignInOption from '../google-option';
 import { PasswordField } from '../fields';
 
 export default async function SignIn({ searchParams }: { searchParams: Promise<{ status?: string; returnTo?: string }> }) {
@@ -20,6 +19,6 @@ export default async function SignIn({ searchParams }: { searchParams: Promise<{
     </form>
     <Link href="/forgot-password">Forgot your password?</Link>
     <Link href="/register">Create a local test account</Link>
-    {await googleAvailable() && <form action={signInWithGoogle}><button className="eq-btn eq-btn--secondary">Continue with Google</button></form>}
+    <GoogleSignInOption />
   </>;
 }
