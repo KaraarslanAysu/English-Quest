@@ -8,17 +8,23 @@ import assert from 'node:assert/strict';
 
 assert(process.argv.length === 4, 'Expected a target and one task');
 const [mode, task] = process.argv.slice(2);
-assert(['start', 'verify', 'bootstrap', 'app', 'assets', 'resume', 'stop', 'auth-test', 'auth-dev', 'mail-test'].includes(task));
+assert(['start', 'verify', 'bootstrap', 'app', 'assets', 'resume', 'stop', 'auth-test', 'auth-dev', 'mail-test', 'preview-content', 'preview-app'].includes(task));
 for (const name of Object.keys(process.env)) {
   if (/^(DOCKER_HOST|DOCKER_CONTEXT|DOCKER_CONFIG|SUPABASE_(DB_.*|ACCESS_TOKEN|PROJECT_ID|URL|SERVICE_ROLE_KEY|ANON_KEY)|PGHOST|PGSERVICE|PGPORT|PGDATABASE|DATABASE_URL|NEXT_PUBLIC_SUPABASE_.*)$/.test(name))
     throw Error('Remove inherited Docker or database overrides before continuing');
 }
 assert(task !== 'mail-test' || mode === 'mail', 'Mail tests require the isolated mail project');
-assert(['dev', 'test', 'review', 'mail'].includes(mode), 'Specify dev, test or review');
+assert(!['preview-content', 'preview-app'].includes(task) || mode === 'preview', 'Use the dedicated preview project');
+assert(mode !== 'preview' || ['start', 'resume', 'bootstrap', 'stop', 'preview-content', 'preview-app'].includes(task),
+  'Fixture verification cannot run against preview content');
+assert(['dev', 'test', 'review', 'mail', 'preview'].includes(mode), 'Specify dev, test, review, mail or preview');
 assert(task !== 'auth-test' || mode === 'test', 'Auth tests require the isolated test project');
 assert(task !== 'auth-dev' || (mode === 'dev' && process.platform === 'darwin'), 'Auth development requires the local development project');
 const project = 'englishquest-' + mode;
-const api = { dev: 56321, test: 56421, review: 56521, mail: 56621 }[mode];
+const api = { dev: 56321, test: 56421, review: 56521, mail: 56621, preview: 56721 }[mode];
+const mailEnabled = mode === 'mail' || mode === 'preview';
+const mailPort = api + 3;
+const appPort = api + 10;
 const dir = resolve('.eq-local', mode);
 const ci = process.platform === 'linux' && process.env.GITHUB_ACTIONS === 'true';
 assert(ci ? mode === 'test' : process.platform === 'darwin', 'Unsupported host or CI target');
@@ -43,7 +49,7 @@ env.DOCKER_HOST = host;
 console.log('Local Docker', docker('info', '--format', '{{.ServerVersion}} {{.Architecture}}'), project);
 let network = 'eq_loopback_' + project;
 const services = ['db', 'auth', 'rest', 'storage', 'kong'];
-if (mode === 'mail') services.push('inbucket');
+if (mailEnabled) services.push('inbucket');
 const nameOf = service => 'supabase_' + service + '_' + project;
 function parseLocal(raw) {
   try { return JSON.parse(raw); }
@@ -68,13 +74,13 @@ if (task === 'stop') {
 const template = readFileSync('supabase/config.toml', 'utf8').replaceAll('\r\n', '\n');
 assert(createHash('sha256').update(template).digest('hex') ===
   'ca42eb4a16d69450ac8ae336851a346ab6e723aebda18bda89bfb1fcee3ac8ba', 'Unreviewed CLI settings');
-const mailConfig = mode === 'mail' ? readFileSync('supabase/local/mail/config.toml', 'utf8') : '';
+const mailConfig = mailEnabled ? readFileSync('supabase/local/mail/config.toml', 'utf8') : '';
 if (mailConfig) assert(createHash('sha256').update(mailConfig).digest('hex') ===
   'f1abe68440e361442d87db6d29d813aeda213a6e1b4361d42ba7a0d6abdec52f', 'Unreviewed mail settings');
 const config = template.replace('englishquest-dev', project)
   .replace('56321', String(api)).replace('56322', String(api + 1)).replace('56320', String(api - 1))
-  .replace('[local_smtp]\nenabled = false', mode === 'mail'
-    ? '[local_smtp]\nenabled = true\nport = 56624' : '[local_smtp]\nenabled = false') + (mailConfig ? '\n' + mailConfig : '');
+  .replace('[local_smtp]\nenabled = false', mailEnabled
+    ? '[local_smtp]\nenabled = true\nport = ' + mailPort : '[local_smtp]\nenabled = false') + (mailConfig ? '\n' + mailConfig.replaceAll('56631', String(appPort)) : '');
 
 mkdirSync('.eq-local', {recursive:true});
 assert(realpathSync('.eq-local') === resolve('.eq-local'));
@@ -117,7 +123,7 @@ if (task === 'start') {
   for (const [kind, flag, format] of [['ps', '-a', '{{.Names}}'], ['volume', 'ls', '{{.Name}}'], ['network', 'ls', '{{.Name}}']]) {
     assert(!docker(kind, flag, '--format', format).includes(project), 'Existing project resources');
   }
-  for (const port of [api - 1, api, api + 1, ...(mode === 'mail' ? [56624, 56631] : [])]) {
+  for (const port of [api - 1, api, api + 1, ...(mailEnabled ? [mailPort, appPort] : [])]) {
     await new Promise((ok, fail) => {
       const s = createServer().once('error', fail);
       s.listen(port, '127.0.0.1', () => s.close(ok));
@@ -130,7 +136,7 @@ if (task === 'start') {
   verifyNetwork();
   stopOnFailure = true;
   console.log('Local ports available, starting platform services');
-  run('supabase', ['start', '--network-id', network, '-x', 'studio,postgres-meta,logflare,vector,supavisor,edge-runtime,realtime,imgproxy' + (mode === 'mail' ? '' : ',mailpit')], { cwd: dir, timeout: 720000 });
+  run('supabase', ['start', '--network-id', network, '-x', 'studio,postgres-meta,logflare,vector,supavisor,edge-runtime,realtime,imgproxy' + (mailEnabled ? '' : ',mailpit')], { cwd: dir, timeout: 720000 });
   console.log('Started');
 }
 assert(realpathSync(file) === file && readFileSync(file, 'utf8') === config);
@@ -146,8 +152,8 @@ function container(service, requireLive) {
   assert(live || (!requireLive && info.State.Status === 'exited'), 'Unexpected service state');
   checkIdentity(info, service, project, bridge, live);
   const port = { db: 5432, kong: 8000, inbucket: 8025 }[service];
-  const hostPort = service === 'db' ? api + 1 : service === 'inbucket' ? 56624 : api;
-  if (mode === 'mail' && service === 'auth') {
+  const hostPort = service === 'db' ? api + 1 : service === 'inbucket' ? mailPort : api;
+  if (mailEnabled && service === 'auth') {
     assert(info.Config.Env.includes('GOTRUE_SMTP_HOST=' + nameOf('inbucket')) &&
       info.Config.Env.includes('GOTRUE_SMTP_PORT=1025'), 'Auth must send only to project Mailpit');
   }
@@ -175,7 +181,7 @@ if (task === 'resume') {
   docker('start', id);
   await healthy([id]);
   assert(container('db', true) === id);
-  if (mode === 'mail') {
+  if (mailEnabled) {
     // Kong serves the custom templates. Auth must see it during startup.
     const mailDependencies = ['kong', 'inbucket'].map(service => stack[services.indexOf(service)]);
     docker('start', ...mailDependencies);
@@ -215,8 +221,8 @@ const marker = "SELECT current_setting('server_version_num')::integer / 10000 = 
 if (task === 'bootstrap') {
   assert(sql(marker + " AND NOT EXISTS (SELECT FROM pg_tables WHERE schemaname='public') AND NOT EXISTS (SELECT FROM storage.buckets);") === 't', 'Not an empty project');
   const bootstrap = ['BEGIN;', "SET LOCAL eq.target='local';",
-    read('local/baseline.sql'), read('local/seed.sql'), ...migrations,
-    read('local/harden.sql'), checks,
+    read('local/baseline.sql'), read(mode === 'preview' ? 'local/content/preview-words.sql' : 'local/seed.sql'), ...migrations,
+    read('local/harden.sql'), ...(mode === 'preview' ? [] : [checks]),
     'CREATE SCHEMA eq_local;',
     'CREATE TABLE eq_local.applied(project text, version text PRIMARY KEY);',
     ...versions.map(v => "INSERT INTO eq_local.applied VALUES ('" + project + "','" + v + "');")
@@ -228,7 +234,7 @@ if (task === 'bootstrap') {
 }
 const applied = sql("SELECT project || ':' || version FROM eq_local.applied ORDER BY version;");
 assert(applied === versions.map(v => project + ':' + v).join('\n'), 'Unexpected local version records');
-if (['auth-test', 'auth-dev', 'mail-test'].includes(task)) {
+if (['auth-test', 'auth-dev', 'mail-test', 'preview-app'].includes(task)) {
   const phase = '20261215000000_account_profiles';
   const recorded = sql("SELECT to_regclass('eq_local.phase_one') IS NOT NULL;");
   if (recorded === 'f') {
@@ -247,13 +253,17 @@ if (['auth-test', 'auth-dev', 'mail-test'].includes(task)) {
   if (task === 'auth-test') {
     const { verifyAuth } = await import('./auth-test.mjs');
     await verifyAuth(url, status);
-  } else if (task === 'auth-dev') {
-    const result = spawnSync(process.execPath, ['node_modules/next/dist/bin/next', 'dev', '-H', '127.0.0.1', '-p', '56331'], {
-      env: { ...env, EQ_LOCAL_AUTH_ORIGIN: 'http://127.0.0.1:56331', NEXT_PUBLIC_SUPABASE_URL: url,
+  } else if (task === 'auth-dev' || task === 'preview-app') {
+    const result = spawnSync(process.execPath, ['node_modules/next/dist/bin/next', 'dev', '-H', '127.0.0.1', '-p', String(appPort)], {
+      env: { ...env, EQ_LOCAL_AUTH_ORIGIN: 'http://127.0.0.1:' + appPort, NEXT_PUBLIC_SUPABASE_URL: url,
         NEXT_PUBLIC_SUPABASE_ANON_KEY: status.ANON_KEY, EQ_LOCAL_AUTH_ADMIN_KEY: status.SERVICE_ROLE_KEY }, stdio: 'inherit',
     });
     process.exit(result.status ?? 1);
   }
+}
+if (task === 'preview-content') {
+  const { importPreview } = await import('./content/import.mjs');
+  await importPreview(url, status, sql);
 }
 if (task === 'mail-test') {
   const { verifyMail } = await import('./mail-test.mjs');
@@ -271,7 +281,7 @@ if (task === 'verify') {
   console.log('Schema, constraints, grants and client checks passed');
 }
 if (task === 'assets') assert(sql('select count(*) from storage.buckets;') === '0', 'Nonempty Storage');
-if (['bootstrap', 'verify', 'assets'].includes(task)) {
+if (mode !== 'preview' && ['bootstrap', 'verify', 'assets'].includes(task)) {
   const { storage } = await import('./storage.mjs');
   await storage({ url, ANON_KEY: status.ANON_KEY, SERVICE_ROLE_KEY: status.SERVICE_ROLE_KEY }, task !== 'verify', sql);
 }

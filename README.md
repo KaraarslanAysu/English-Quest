@@ -243,6 +243,24 @@ Replace dev with test for the independent disposable project. Development uses p
 
 The runner uses an ignored workdir, rejects inherited connection overrides and checks the Docker socket, project, volume, network, ports and PostgreSQL socket. Automatic migration and seed replay are disabled. Do not run these SQL files directly, link the project or use a remote database. The local baseline precedes the two unchanged increments and [local hardening](docs/database-access-review.md#production-defaults-and-local-hardening). Fixtures include synthetic images only. No reset is part of this procedure. Stop on existing resources or partial setup. Obtain separate approval before destructive recovery.
 
+## Development preview with public game content
+
+The `preview` target has separate containers, database, Storage volumes and Auth from `dev`, `test` and `mail`. The app uses localhost port 56731 and Mailpit uses localhost port 56724. The test stacks retain synthetic data. The preview starts with a small local Hangman dictionary, then imports the public catalogue, House Explorer objects and Who Is It? character art.
+
+Stage the content snapshot once using the existing HTTPS public project endpoint and anonymous key. This step makes read-only requests to three public content tables and their public image objects. It keeps the manifest and assets under the ignored `.eq-local/preview-content/` directory. No Auth or user data is exported.
+
+```bash
+node --env-file=.env.local supabase/local/content/export.mjs
+node supabase/local/run.mjs preview start
+node supabase/local/run.mjs preview bootstrap
+node supabase/local/run.mjs preview stop
+node supabase/local/run.mjs preview resume
+node supabase/local/run.mjs preview preview-content
+node supabase/local/run.mjs preview preview-app
+```
+
+On later runs, resume the existing preview project and run `preview-app`. Repeat `preview-content` to apply an approved replacement manifest. For a local editorial correction, add an optional `descriptions.json` beside the manifest containing a JSON object keyed by existing game slug. This data file overrides only descriptions in the local preview database and leaves the public snapshot and game images intact. The importer accepts only the dedicated local preview target, publishes hash-checked assets in its own Storage and rewrites image URLs to loopback. Keep the snapshot out of Git. Register fresh local accounts through preview Mailpit if needed.
+
 ## Local Auth mail checks
 
 The optional `mail` target creates a separate macOS Docker project and uses the CLI's Mailpit capture service. Docker and OS checks require loopback bindings for Supabase API 56621, PostgreSQL 56622 and Mailpit HTTP 56624. SMTP stays inside the project bridge. The test application binds to 127.0.0.1:56631. Use synthetic addresses only. The test stops and resumes Mailpit to verify failed sends and retries.
