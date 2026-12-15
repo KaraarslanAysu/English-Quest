@@ -1,3 +1,4 @@
+import { Suspense } from 'react';
 import Link from 'next/link';
 import { PasswordField } from '@/app/(auth)/fields';
 import { profileSession } from '@/lib/auth/profile';
@@ -13,7 +14,11 @@ const messages: Record<string, string> = {
   failed: 'The change could not be completed. Try again.',
 };
 
-export default async function Settings({ searchParams }: { searchParams: Promise<{ status?: string }> }) {
+export default function Settings(props: { searchParams: Promise<{ status?: string }> }) {
+  return <Suspense fallback={<p role="status">Loading…</p>}><SettingsContent {...props} /></Suspense>;
+}
+
+async function SettingsContent({ searchParams }: { searchParams: Promise<{ status?: string }> }) {
   const { profile, teacher, user } = await profileSession();
   const { status } = await searchParams;
   const passwordAccount = user.identities?.some(identity => identity.provider === 'email');

@@ -1,10 +1,15 @@
+import { Suspense } from 'react';
 import { gameDestination } from '@/lib/auth/destinations';
 import Link from 'next/link';
 import { signIn } from '../actions';
 import GoogleSignInOption from '../google-option';
 import { PasswordField } from '../fields';
 
-export default async function SignIn({ searchParams }: { searchParams: Promise<{ status?: string; returnTo?: string }> }) {
+export default function SignIn(props: { searchParams: Promise<{ status?: string; returnTo?: string }> }) {
+  return <Suspense fallback={<p role="status">Loading…</p>}><SignInContent {...props} /></Suspense>;
+}
+
+async function SignInContent({ searchParams }: { searchParams: Promise<{ status?: string; returnTo?: string }> }) {
   const { status, returnTo } = await searchParams;
   return <>
     <h1 className="eq-heading">Sign in</h1>

@@ -1,8 +1,13 @@
+import { Suspense } from 'react';
 import Link from 'next/link';
 import GoogleSignInOption from '../google-option';
 import RegistrationForm from '../registration-form';
 
-export default async function Register({ searchParams }: { searchParams: Promise<{ status?: string }> }) {
+export default function Register(props: { searchParams: Promise<{ status?: string }> }) {
+  return <Suspense fallback={<p role="status">Loading…</p>}><RegisterContent {...props} /></Suspense>;
+}
+
+async function RegisterContent({ searchParams }: { searchParams: Promise<{ status?: string }> }) {
   const { status } = await searchParams;
   return <>
     <h1 className="eq-heading">Create a test account</h1>

@@ -1,8 +1,13 @@
+import { Suspense } from 'react';
 import { accountSession } from '@/lib/auth/profile';
 import { AvatarPicker } from '@/components/account/Avatar';
 import { onboard } from '../actions';
 
-export default async function Onboarding({ searchParams }: { searchParams: Promise<{ status?: string }> }) {
+export default function Onboarding(props: { searchParams: Promise<{ status?: string }> }) {
+  return <Suspense fallback={<p role="status">Loading…</p>}><OnboardingContent {...props} /></Suspense>;
+}
+
+async function OnboardingContent({ searchParams }: { searchParams: Promise<{ status?: string }> }) {
   const { user } = await accountSession();
   const name = user.user_metadata.display_name;
   const organisation = user.user_metadata.organisation_name;

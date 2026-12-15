@@ -1,7 +1,12 @@
+import { Suspense } from 'react';
 import Link from 'next/link';
 import { resendVerification } from '../actions';
 
-export default async function VerifyEmail({ searchParams }: { searchParams: Promise<{ status?: string }> }) {
+export default function VerifyEmail(props: { searchParams: Promise<{ status?: string }> }) {
+  return <Suspense fallback={<p role="status">Loading…</p>}><VerifyEmailContent {...props} /></Suspense>;
+}
+
+async function VerifyEmailContent({ searchParams }: { searchParams: Promise<{ status?: string }> }) {
   return <>
     <h1 className="eq-heading">Verify your email</h1>
     {(await searchParams).status === 'invalid'

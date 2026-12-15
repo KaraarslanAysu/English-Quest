@@ -1,6 +1,11 @@
+import { Suspense } from 'react';
 import { recover } from '../actions';
 
-export default async function ForgotPassword({ searchParams }: { searchParams: Promise<{ status?: string }> }) {
+export default function ForgotPassword(props: { searchParams: Promise<{ status?: string }> }) {
+  return <Suspense fallback={<p role="status">Loading…</p>}><ForgotPasswordContent {...props} /></Suspense>;
+}
+
+async function ForgotPasswordContent({ searchParams }: { searchParams: Promise<{ status?: string }> }) {
   const { status } = await searchParams;
   return <>
     <h1 className="eq-heading">Recover your account</h1>
