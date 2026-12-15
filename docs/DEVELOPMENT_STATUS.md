@@ -8,7 +8,7 @@ Owner-provided screenshots confirmed [GitHub Actions CI #13](https://github.com/
 
 Dependency installation and production build succeeded. The owner confirmed the same npm `cache-dir` warning once in each step, with no new warning type. The existing [technical follow-up](technical-review.md#follow-up-work) covers both occurrences. The configuration source remains unverified.
 
-Phase 0 and Phase 0.5 are complete. Production migration adoption and production permission hardening remain outstanding. The owner approved isolated implementation through Phase 1D. Public registration remains closed pending eligibility and privacy decisions. See the [V3.0 roadmap](ROADMAP.md).
+Phase 0 and Phase 0.5 are complete. Production migration adoption and production permission hardening remain outstanding. The owner approved isolated implementation through Phase 1H. Public registration remains closed pending eligibility and privacy decisions. See the [V3.0 roadmap](ROADMAP.md).
 
 ## Phase 0 complete · 15 December 2026
 
@@ -113,3 +113,11 @@ The test task applies the profile migration only to the verified test database a
 A separate `englishquest-mail` project captures Supabase Auth mail in Mailpit. The verification and recovery templates target the local SSR confirmation route. Local integration checks passed for registration, confirmation delivery and resend, recovery delivery and password reset through application forms. The checks confirmed resend throttling, one-time links, old-password rejection and successful retries after a simulated SMTP outage. The existing development and test projects retain their original network, volumes and configuration.
 
 Public registration remains closed pending privacy, eligibility and provider-side controls. Production email configuration and Phase 1E remain outside this checkpoint. See the [local mail runbook](../README.md#local-auth-mail-checks).
+
+## Phase 1E–1H · Local account checkpoint
+
+Local builds include Google PKCE initiation and callback, Player and Teacher onboarding, predefined avatars, workspace navigation, account settings and Game Hub. Google stays hidden on the standard local stacks. No Google account or OAuth credential has been configured, and the external flow remains unverified. See the [provider configuration and remaining checks](ARCHITECTURE.md#local-account-experiences-through-phase-1h).
+
+Isolated checks passed for JWT profile ownership, Teacher activation, onboarding, profile edits, Game Hub, and synthetic account deletion with fresh password verification. The local production build returned HTTP 404 for the protected Auth and account routes and HTTP 200 on all nine existing public smoke routes.
+
+Public Auth routes remain disabled in production builds. Google-only recent reauthentication and deletion, external provider verification, production registration eligibility and an end-to-end secure email-change confirmation remain open. No production Auth or database setting changed.
