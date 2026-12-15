@@ -10,3 +10,35 @@
 .eq-account-dialog { inline-size: min(28rem, calc(100vw - 2rem)); margin: auto;
   max-block-size: calc(100dvh - 2rem); overflow: auto; padding: 1.5rem; }
 .eq-account-dialog::backdrop { background: rgb(26 18 42 / .52); }
+.eq-account-screen {
+  min-block-size: 100dvh;
+  background: #fbf8f2;
+  color: var(--eq-color-ink);
+  color-scheme: light;
+}
+.eq-account-nav-actions { display: flex; gap: .5rem; flex-wrap: wrap; align-items: center; }
+.eq-account-dialog {
+  color: var(--eq-color-ink);
+  color-scheme: light;
+  padding: clamp(1rem, 3vw, 2rem);
+}
+.eq-account-dialog-header, .eq-account-dialog-links {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: .75rem;
+}
+.eq-account-wordmark { font-weight: var(--eq-font-weight-bold); }
+.eq-account-wordmark span, .eq-account-dialog-links a { color: var(--eq-color-brand-dark); }
+.eq-account-dialog .eq-account-dialog-links a { text-decoration: underline; text-underline-offset: .2em; }
+.eq-account-close {
+  display: grid;
+  place-items: center;
+  inline-size: 2.75rem;
+  block-size: 2.75rem;
+  border-radius: 50%;
+  color: var(--eq-color-brand-dark);
+}
+.eq-account-close:hover { background: var(--eq-color-lavender); }
+.eq-account-close svg { inline-size: 1.25rem; block-size: 1.25rem; }

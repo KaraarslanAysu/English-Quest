@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import { PasswordField } from '@/app/(auth)/fields';
 import { profileSession } from '@/lib/auth/profile';
 import { AvatarPicker } from '@/components/account/Avatar';
 import { signOut } from '@/app/(auth)/actions';
@@ -33,11 +34,11 @@ export default async function Settings({ searchParams }: { searchParams: Promise
     {passwordAccount && <form className="eq-card eq-account-card eq-stack" action={updateCredentials}>
       <h2 className="eq-subheading">Sign-in details</h2>
       <p>{user.email}</p>
-      <label className="eq-field">Current password<input className="eq-control" type="password" name="currentPassword" autoComplete="current-password" required /></label>
+      <PasswordField name="currentPassword" label="Current password" current />
       <p>Enter a new email address or a new password.</p>
       <label className="eq-field">New email<input className="eq-control" type="email" name="email" autoComplete="email" /></label>
-      <label className="eq-field">New password<input className="eq-control" type="password" name="password" autoComplete="new-password" minLength={12} /></label>
-      <label className="eq-field">Confirm new password<input className="eq-control" type="password" name="confirmPassword" autoComplete="new-password" /></label>
+      <PasswordField name="password" label="New password" required={false} />
+      <PasswordField name="confirmPassword" label="Confirm new password" required={false} />
       <button className="eq-btn eq-btn--primary">Update sign-in details</button>
       <Link href="/forgot-password">Forgot your password?</Link>
     </form>}
@@ -45,7 +46,7 @@ export default async function Settings({ searchParams }: { searchParams: Promise
       <h2 className="eq-subheading">Delete local test account</h2>
       <p>This permanently deletes this local test account and its profiles. Type DELETE to confirm.</p>
       <label className="eq-field">Confirmation<input className="eq-control" name="confirmation" required /></label>
-      <label className="eq-field">Current password<input className="eq-control" type="password" name="currentPassword" autoComplete="current-password" required /></label>
+      <PasswordField name="currentPassword" label="Current password" current />
       <button className="eq-btn eq-btn--secondary">Delete account</button>
     </form>}
     <form action={signOut}><button className="eq-btn eq-btn--secondary">Sign out</button></form>

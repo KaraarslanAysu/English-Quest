@@ -1,0 +1,16 @@
+.eq-password-control { position: relative; }
+.eq-password-control .eq-control { min-block-size: 2.75rem; padding-inline-end: 3.25rem; }
+.eq-password-toggle {
+  position: absolute;
+  inset-block: 0;
+  inset-inline-end: .125rem;
+  display: grid;
+  place-items: center;
+  inline-size: 2.75rem;
+  border-radius: .5rem;
+  color: var(--eq-color-brand-dark);
+  cursor: pointer;
+}
+.eq-password-toggle svg { width: 1.25rem; height: 1.25rem; }
+.eq-password-toggle:hover { background: var(--eq-color-lavender); }
+.eq-password-toggle:focus-visible { outline: 2px solid var(--eq-color-brand-dark); outline-offset: -3px; }

@@ -121,3 +121,9 @@ Local builds include Google PKCE initiation and callback, Player and Teacher onb
 Isolated checks passed for JWT profile ownership, Teacher activation, onboarding, profile edits, Game Hub, and synthetic account deletion with fresh password verification. The local production build returned HTTP 404 for the protected Auth and account routes and HTTP 200 on all nine existing public smoke routes.
 
 Public Auth routes remain disabled in production builds. Google-only recent reauthentication and deletion, external provider verification, production registration eligibility and an end-to-end secure email-change confirmation remain open. No production Auth or database setting changed.
+
+### Local Auth rendering and UI refinement
+
+The Google provider check runs at request time beneath a Suspense boundary. Auth and account layouts also provide a fallback for request-specific content. Cache Components remain enabled, and user session data stays request-scoped.
+
+Registration uses a light, centred card with keyboard-operable Player and Teacher choices. The organisation field appears for Teacher only. Password fields include accessible visibility controls. The desktop sign-in dialog moves focus to email and returns it to the navigation control on close. At mobile width, sign-in opens a dedicated page. These interactions were verified at desktop and 390 px widths in the isolated local preview.

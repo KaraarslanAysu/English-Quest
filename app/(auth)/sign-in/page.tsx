@@ -17,8 +17,10 @@ export default async function SignIn({ searchParams }: { searchParams: Promise<{
       <PasswordField current />
       <button className="eq-btn eq-btn--primary">Sign in</button>
     </form>
-    <Link href="/forgot-password">Forgot your password?</Link>
-    <Link href="/register">Create a local test account</Link>
+    <div className="eq-auth-links">
+      <Link href="/forgot-password">Forgot your password?</Link>
+      <Link href="/register">Create a test account</Link>
+    </div>
     <GoogleSignInOption />
   </>;
 }
