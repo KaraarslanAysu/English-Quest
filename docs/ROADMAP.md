@@ -1,26 +1,26 @@
-# EnglishQuest roadmap
+# EnglishQuest development roadmap · V3.0
 
-The phases describe approved direction. Each implementation task requires separate owner approval. Follow the [product boundaries](PRODUCT_VISION.md) throughout. See [development status](DEVELOPMENT_STATUS.md) for what exists today.
+Planning approval and implementation authorization are separate. See the [product vision](PRODUCT_VISION.md) and [development status](DEVELOPMENT_STATUS.md).
 
-| Phase | Scope | Deliverables |
-| --- | --- | --- |
-| 0 | Complete · 15 December 2026 | Local build, CI, deployment and guest smoke checks recorded in [development status](DEVELOPMENT_STATUS.md). |
-| 0.5 | Database Foundation · Complete · 15 December 2026 | Verified isolated setup, migrations, permissions, RLS and Storage locally and in [hosted CI](DEVELOPMENT_STATUS.md). [Production migration adoption](database-access-review.md#foundation-plan) remains a separate future task. |
-| 1 | Authentication and profiles | Registration, login, email verification, password recovery, secure sessions, username and avatar, profile editing, account deletion and responsive account navigation. Preserve guest play. Google sign-in is a planned option. |
-| 2 | Shared multiplayer infrastructure | Private rooms, invitations and join codes, waiting lobbies, readiness, real-time communication, connection and reconnection handling, room lifecycle and server-authoritative game state. |
-| 3 | Who Is It? Multiplayer | Two players privately choose characters, take turns asking questions, eliminate candidates and guess the opponent's character. Protect hidden state and handle rematches and disconnects. |
-| 4 | Classroom infrastructure | Teacher accounts, teacher-hosted rooms, student entry by code including guests, teacher controls and participant management. |
-| 5 | Sentence Scramble Classroom | Synchronised questions, server-side answer validation and timing, scoring by correctness and speed, live rankings confined to the session and final session results. |
-| 6 | Administration | Manage games, content, accounts, roles and teacher entitlements with least-privilege administrative access and server-side authorization. |
-| 7 | Premium Teacher | Plan for free player accounts and paid classroom hosting, secure subscription verification, management and cancellation. |
-| 8 | Expansion | Add approved games and additional game modes. |
+| Phase | Name | Status | Deliverables and dependencies |
+| --- | --- | --- | --- |
+| 0 | Project Baseline | Complete | Build, CI, deployment and guest smoke checks. |
+| 0.5 | Database Foundation | Complete | Isolated setup, migrations, permissions, RLS and Storage verified locally and in CI. Production adoption remains separate. |
+| 1 | Authentication & Profiles | Next phase, implementation awaiting approval | Shared authentication, secure sessions, profiles, account settings and deletion. Preserve guest play and Teacher Mode. |
+| 1.5 | Game Content Foundation & AI Creator | Approved planning decision | Shared owned collections and reviewed manual and AI authoring. Establish before Teacher Workspace and Classroom. |
+| 1.6 | Audio & Pronunciation Infrastructure | Proposed, pending final approval | Evaluate shared TTS, caching, fallback and game-session readiness. Provider selection remains open. |
+| 2 | Multiplayer Infrastructure | Planned | Private rooms, invitations, join codes, lobbies, readiness, real-time communication, reconnects and server-authoritative game state. |
+| 3 | Who Is It? Multiplayer | Planned | Build on Phase 2 for private characters, turn-taking, deduction, rematches and disconnect handling. |
+| 4 | Teacher Workspace & Classroom Infrastructure | Planned | Build on account capabilities, Phase 1.5 collections and Phase 2 rooms. Support teacher hosting, guest entry and participant management. |
+| 5 | Sentence Scramble Classroom | Planned | Build on Phase 4 for synchronised rounds, server-validated answers and timing, correctness and speed scoring, and session results. |
+| 6 | Administration & Moderation | Planned | Least-privilege management of games, content, accounts, roles and teacher access. Provide moderation appropriate to released features. |
+| 7 | Advanced Game Studio & Teacher Tools | Planned | Extend Phase 1.5 collections and Phase 4 workspace with advanced authoring, imports, controls and multi-game sessions. |
+| 8 | New Games & Multiplayer Modes | Planned | Add selected concepts after evaluating their mechanics and fit with shared infrastructure. |
+| 9 | Premium Teacher & Billing | Planned | Validate demand and operating costs. Plan server-verified entitlements, subscription management and cancellation. Stripe remains a candidate. |
+| 10 | Public Launch & Optimisation | Planned | Final launch checks and performance improvements. |
 
-## Proposals and open decisions
+Address security, production database readiness, accessibility, privacy, child safeguarding and moderation before the relevant feature becomes publicly accessible. Production migration adoption and production permission hardening require separate review and approval. See the [database review](database-access-review.md#foundation-plan) and [technical follow-up](technical-review.md#follow-up-work).
 
-Stripe is a candidate payment provider. Subscription rules, prices, capacity limits and scoring formulas remain undecided.
+## Candidate games
 
-Game ideas for review include Listen & Choose, Memory Match, Fill the Gap, Word Detective, Dialogue Builder, English Escape Room, Shopping Adventure and Spelling Bee.
-
-## Engineering follow-up
-
-Retain the [technical review backlog](technical-review.md#follow-up-work), including broader gameplay, accessibility and responsive testing. Consider shared audio and pronunciation utilities where behaviour matches across activities.
+Hangman Team Battle, Sentence Scramble Team Builder, Who Is It? Live Mystery, House Explorer Find & Describe, Number Balloons Speed Battle, Taboo, Describe & Draw, Word Detective, English Escape Room, Word Chain and Picture Detective are candidates for evaluation. Prioritise distinctive mechanics, English communication, listening, deduction and collaboration.

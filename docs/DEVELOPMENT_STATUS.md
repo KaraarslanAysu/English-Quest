@@ -1,5 +1,15 @@
 # Development status
 
+## Latest verified revision · `3cec690`
+
+The Phase 0.5 closure documentation was pushed to `main` in commit `3cec690783cd44ebaef97a1fbbe6245884764ab3` (`docs: record Phase 0.5 database foundation closure and CI validation`). Local and remote branch synchronization was verified after the push.
+
+Owner-provided screenshots confirmed [GitHub Actions CI #13](https://github.com/KaraarslanAysu/English-Quest/actions/runs/49476249203) succeeded in 52 seconds. Code Quality and Build took 44 seconds and Isolated PostgreSQL 17 and Storage took 45 seconds. The owner confirmed [Vercel](https://vercel.com/aysu10/english-quest/3H2sQ6B7Dd9i87YfBAitTaF2m1y7) was Ready, Latest and Production Current for `main` at `3cec690` on `englishquest-aysu.vercel.app`, with a deployment duration of 14 seconds.
+
+Dependency installation and production build succeeded. The owner confirmed the same npm `cache-dir` warning once in each step, with no new warning type. The existing [technical follow-up](technical-review.md#follow-up-work) covers both occurrences. The configuration source remains unverified.
+
+Phase 0 and Phase 0.5 are complete. Production migration adoption and production permission hardening remain outstanding. Phase 1 implementation awaits approval. See the [V3.0 roadmap](ROADMAP.md).
+
 ## Phase 0 complete · 15 December 2026
 
 Source inspection at `212b813` found the following guest routes. This inventory covers the checked-in implementation. Live availability also depends on deployed code, catalogue records and assets.

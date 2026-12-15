@@ -4,7 +4,9 @@
 
 Keep the interface premium, modern and approachable for children and adults. Balance typography and spacing across mobile and desktop. Preserve approved layouts, artwork, animations and individual game themes. Obtain explicit approval before redesigning a page or game.
 
-Use pastel lilac as the primary brand colour with warm yellow and mint accents. Existing tokens include `--eq-color-lavender`, `--eq-color-brand` and `--eq-color-gold`. Mint is a design accent without a dedicated shared token. Keep semantic feedback colours meaningful.
+Use lavender and warm yellow as the primary brand accents. Choose the balance per page and draw on muted mint, warm neutrals, soft blue and dusty pink. Existing tokens include `--eq-color-lavender`, `--eq-color-brand` and `--eq-color-gold`. Inspect existing styles before adding variants and justify any token replacement. Keep semantic feedback colours meaningful and check accessible contrast.
+
+Use Hangman and Sentence Scramble as references for selective paper and card details. Prefer professional typography, restrained decoration and age-inclusive imagery. Design Teacher Workspace around game creation and hosting. Treat palette explorations and conceptual mockups as references pending implementation design approval.
 
 Preserve the mobile Hangman keyboard and revealed letters in `games/hangman/hangman-mobile.css`. Apple Chancery comes first. The Hangman layout in `app/games/hangman/layout.tsx` preloads Charm Bold at weight 700 with `display: "block"` and exposes it through `--hg-letter-font`. Keep preloading scoped to that route.
 

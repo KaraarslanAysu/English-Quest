@@ -15,3 +15,21 @@ Use the [repository map](../README.md#architecture) for directory responsibiliti
 Enforce identity, ownership, roles and entitlements on the server. Test permitted and denied operations with actual sessions before enabling accounts. Keep private data outside public content tables and buckets.
 
 For shared rooms, validate actions and derive state, scores and timing on the server. Send each participant only the state they may see. Never send a hidden character to the opponent's client. Verify subscriptions server-side and keep payment secrets there. The [roadmap](ROADMAP.md) leaves provider selection open.
+
+## Planned identity and authorization
+
+Use one Supabase Auth identity for both Player Space and Teacher Space. Guest describes an unauthenticated access state. Model player capabilities, teacher capabilities, administrator permissions and premium entitlements independently. A later Player-to-Teacher enablement flow is an open design decision. Validate ownership and capabilities on the server and through least-privilege database policies. Prevent self-granted administrator or premium access. Preserve guest games and the existing Teacher Mode flows. Plan session handling and profile privacy around the [product vision](PRODUCT_VISION.md).
+
+## Phase 1.5 · Game content foundation
+
+Plan owned word and sentence collections with shared compatibility rules and extensions for game-specific metadata. Use the same content model for manual entry and topic-based AI generation. Support content difficulty, word and sentence length preferences, grammar focus, and hints or definitions where useful. CEFR labels describe requested content difficulty only.
+
+Keep provider calls and credentials server-side behind a provider-independent interface. Validate structured output, detect duplicates, apply age-appropriate safeguards and let teachers review and edit drafts. Require explicit approval before saving generated content. Plan usage quotas, cost controls and authorization around private collections. Provider, model, pricing, quota thresholds and production configuration remain undecided.
+
+## Phase 1.6 · Proposed audio architecture
+
+Preserve Alphabet Practice assets, suitable static game audio and sound effects. Evaluate a shared TTS abstraction with Azure AI Speech as the initial candidate, OpenAI TTS as another candidate and browser speech synthesis as an appropriate fallback. Evaluate British and American English, pronunciation quality, latency, browser support, licensing, retention rights, privacy and cost before selecting a provider.
+
+Evaluate Supabase Storage for a secure generated-audio cache and keep dynamic collections out of Git. Include text, language, accent, voice, provider, model and synthesis settings in cache identity. Coalesce concurrent requests for the same asset. Enforce server-side validation, authorization, rate limits, storage policies, cost controls and usage monitoring. Protect private teacher content and prevent audio requests, URLs or early playback from revealing hidden answers.
+
+Plan shared components and hooks for playback speed, automatic pronunciation preferences, separate pronunciation and sound-effect controls, overlap prevention and cancellation. Consider pre-generation for sessions that need reliable timing. The phase and provider choice await approval.
