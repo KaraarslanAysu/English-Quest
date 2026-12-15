@@ -8,7 +8,7 @@ Owner-provided screenshots confirmed [GitHub Actions CI #13](https://github.com/
 
 Dependency installation and production build succeeded. The owner confirmed the same npm `cache-dir` warning once in each step, with no new warning type. The existing [technical follow-up](technical-review.md#follow-up-work) covers both occurrences. The configuration source remains unverified.
 
-Phase 0 and Phase 0.5 are complete. Production migration adoption and production permission hardening remain outstanding. Phase 1 implementation awaits approval. See the [V3.0 roadmap](ROADMAP.md).
+Phase 0 and Phase 0.5 are complete. Production migration adoption and production permission hardening remain outstanding. The owner approved isolated implementation through Phase 1D. Public registration remains closed pending eligibility and privacy decisions. See the [V3.0 roadmap](ROADMAP.md).
 
 ## Phase 0 complete · 15 December 2026
 
@@ -23,7 +23,7 @@ Source inspection at `212b813` found the following guest routes. This inventory 
 | Who Is It? | `/games/who-is-it` | Single-player character guessing |
 | Alphabet Practice | `/learning/alphabet` | Separate Explore and Listen & Find activities |
 
-Teacher Mode supports local challenges. Accounts, profiles, online multiplayer, hosted classrooms, session rankings, administration and subscriptions remain [planned](ROADMAP.md). No Phase 1 work has started in this setup.
+Teacher Mode supports local challenges. Accounts, profiles, online multiplayer, hosted classrooms, session rankings, administration and subscriptions remain [planned](ROADMAP.md). This Phase 0 inventory predates the local Phase 1 work.
 
 ## Verification on 15 December 2026
 
@@ -55,7 +55,7 @@ On Linux, Docker and `ss` agreed on IPv4 loopback only for ports 56421 and 56422
 
 The owner manually confirmed the [Vercel deployment](https://vercel.com/aysu10/english-quest/GFHQcBM4MNhRm4tJv2Rbtfh7zWiP) as Ready, Latest and Production Current for `main` at `b730172` on [englishquest-aysu.vercel.app](https://englishquest-aysu.vercel.app). Deployment took 15 seconds. Dependency installation and the Next.js 16.4.6 production build succeeded with two [non-blocking npm warnings](technical-review.md#follow-up-work). All nine public HTTP smoke checks returned 200.
 
-Security hardening applies only to isolated development and test databases, including CI. Production permissions, RLS policies and migration history remain unchanged. Production migration adoption requires separate approval. Phase 1 remains unauthorized.
+Security hardening applies only to isolated development and test databases, including CI. Production permissions, RLS policies and migration history remain unchanged. Production migration adoption requires separate approval. At this closure checkpoint, Phase 1 had not yet been authorized.
 
 The [owner-verified inventory](database-access-review.md#owner-verified-production-inventory) includes PostgreSQL 17.12, all five application tables, the previously masked definitions and security settings. Follow-up metadata confirmed the absence of production migration and seed history. The [migration evidence](database-access-review.md#migration-evidence) supports structural agreement only. Applied versions remain unknown.
 
@@ -93,3 +93,19 @@ The owner verified these results in macOS Terminal after resolving the Docker co
 | Homebrew | 7.0.21 |
 
 The runner uses psql inside the database container. A host installation is optional. Before Phase 1, review recovery procedures and obtain separate owner approval.
+
+## Phase 1A–1D · Local implementation checkpoint
+
+The local SSR routes use a fixed loopback origin and return 404 outside the gated development runtime. The first profile migration creates owner-readable Player and Teacher rows with client writes denied. Profile onboarding and Teacher activation belong to a later stage. Public signup remains closed pending privacy and eligibility decisions and verification of the provider-side signup controls.
+
+Use the existing isolated runner to exercise the Auth checkpoint:
+
+```sh
+node supabase/local/run.mjs test resume
+node supabase/local/run.mjs test auth-test
+node supabase/local/run.mjs test stop
+```
+
+The test task applies the profile migration only to the verified test database and generates synthetic Auth identities and verification links. It tests real JWT ownership, client write denial, email confirmation, recovery token replay, password reset and SSR callback cookies. Synthetic identities remain in the isolated test database. For development, run `dev resume` then `dev auth-dev` and open the loopback sign-in route on port 56331. Stop with `dev stop` after closing the application.
+
+The existing stack does not capture outbound Auth mail. Tests exercise Supabase-issued links directly. Mail delivery, confirmation and recovery templates, and delivery failure handling remain release gates. Google configuration and Phase 1E remain outside this checkpoint.

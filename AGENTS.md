@@ -15,9 +15,11 @@ Use these authoritative references before planning changes. Follow the approved 
 - [Product vision](docs/PRODUCT_VISION.md) and [roadmap](docs/ROADMAP.md) define scope. Preserve free guest play and existing Teacher Mode. Obtain approval before starting any future phase or unrelated feature.
 - [Architecture](docs/ARCHITECTURE.md), [design system](docs/design-system.md) and [development status](docs/DEVELOPMENT_STATUS.md) define implementation boundaries, visual standards and verification gaps.
 
-Discuss work and report results in Turkish. Inspect Git status and relevant files, preserve user edits, identify affected features and risks, then make a short plan. Implement only approved work. Diagnose and fix errors, review the diff, update documentation and report actual checks and limitations. Do not run independent agents concurrently on the same files.
+Use project documentation as the source of truth. Avoid repeating established decisions or completed verification. Inspect Git status and relevant files, preserve user edits, and make routine technical decisions independently within approved scope. Implement, test, fix and document approved work without approval for each routine step. Create focused local Conventional Commits for approved implementation work.
 
-Routine edits and tests within scope need no further confirmation. Obtain explicit owner approval before changing approved UI, adding or upgrading dependencies, changing schemas or security policies, modifying live Supabase, applying production migrations, changing deployment settings, deploying to production, making real payments, performing destructive operations, switching or changing branches, committing or pushing. Justify dependency upgrades.
+Discuss work and report results in Turkish. Keep routine reports under 200 words and include material risks, failures and unresolved decisions. Do not run independent agents concurrently on the same files.
+
+Pause for material architecture changes, unresolved security concerns, external provider configuration, destructive operations or production changes. Obtain explicit owner approval before changing approved UI, adding or upgrading dependencies, changing schemas or security policies, switching branches, pushing or deploying. Justify dependency upgrades.
 
 <!-- BEGIN:englishquest-design-system -->
 ## EnglishQuest design system

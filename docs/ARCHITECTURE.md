@@ -18,7 +18,7 @@ For shared rooms, validate actions and derive state, scores and timing on the se
 
 ## Planned identity and authorization
 
-Use one Supabase Auth identity for both Player Space and Teacher Space. Guest describes an unauthenticated access state. Model player capabilities, teacher capabilities, administrator permissions and premium entitlements independently. A later Player-to-Teacher enablement flow is an open design decision. Validate ownership and capabilities on the server and through least-privilege database policies. Prevent self-granted administrator or premium access. Preserve guest games and the existing Teacher Mode flows. Plan session handling and profile privacy around the [product vision](PRODUCT_VISION.md).
+Use one Supabase Auth identity for both Player Space and Teacher Space. Guest describes an unauthenticated access state. Model player capabilities, teacher capabilities, administrator permissions and premium entitlements independently. A Player can activate Teacher capabilities through an authorized server-side operation. Workspace selection has no effect on authorization. Validate ownership and capabilities on the server and through least-privilege database policies. Prevent self-granted administrator or premium access. Preserve guest games and the existing Teacher Mode flows. Plan session handling and profile privacy around the [product vision](PRODUCT_VISION.md).
 
 ## Phase 1.5 · Game content foundation
 
@@ -33,3 +33,9 @@ Preserve Alphabet Practice assets, suitable static game audio and sound effects.
 Evaluate Supabase Storage for a secure generated-audio cache and keep dynamic collections out of Git. Include text, language, accent, voice, provider, model and synthesis settings in cache identity. Coalesce concurrent requests for the same asset. Enforce server-side validation, authorization, rate limits, storage policies, cost controls and usage monitoring. Protect private teacher content and prevent audio requests, URLs or early playback from revealing hidden answers.
 
 Plan shared components and hooks for playback speed, automatic pronunciation preferences, separate pronunciation and sound-effect controls, overlap prevention and cancellation. Consider pre-generation for sessions that need reliable timing. The phase and provider choice await approval.
+
+### Approved Phase 1A–1D scope
+
+Use `@supabase/ssr` with request-scoped server clients and a Next.js Proxy for refresh. Protect the proof-of-concept routes with a development-only loopback gate and use a fixed local callback origin. Keep the existing public catalogue client separate. Auth metadata holds untrusted onboarding preferences. Profile ownership is keyed by the Auth UUID and enforced by RLS. Profile and Teacher provisioning remain server-controlled. The initial migration enables self-read and denies client writes. The default avatar is the only supported value until avatar selection is implemented.
+
+Phase 1E and later stages remain outside the approved implementation scope. Keep public signup disabled until eligibility is enforceable at the Auth provider boundary as well as in the application. Review production Auth settings and provider setup separately before any rollout.
