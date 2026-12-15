@@ -1,5 +1,7 @@
 'use server';
 
+import { cookies } from 'next/headers';
+import { validEmail, verificationEmailCookie } from '@/lib/auth/verification';
 import { gameDestination } from '@/lib/auth/destinations';
 import { redirect, notFound } from 'next/navigation';
 import { authClient } from '@/lib/auth/server';
@@ -21,15 +23,29 @@ export async function signIn(data: FormData) {
   redirect(error ? '/sign-in?status=failed' + (game ? '&returnTo=' + encodeURIComponent(game) : '') : game ?? '/account');
 }
 
+function verificationStatus(error: { status?: number }) {
+  if (error.status === 429) return 'wait';
+  if (!error.status || error.status >= 500) return 'delivery';
+  // Keep the response generic for address-specific outcomes.
+  return 'retry';
+}
+
+async function rememberVerificationEmail(email: string) {
+  (await cookies()).set(verificationEmailCookie, email, {
+    httpOnly: true, sameSite: 'lax', path: '/', maxAge: 1800,
+  });
+}
+
 export async function register(data: FormData) {
   const origin = localAuthOrigin();
   if (!origin) notFound();
+  const email = validEmail(field(data, 'email'));
   const displayName = field(data, 'displayName').trim();
   const teacher = field(data, 'accountType') === 'teacher';
   const organisation = teacher ? field(data, 'organisation').trim() : '';
   const password = field(data, 'password');
 
-  if ([...displayName].length < 1 || [...displayName].length > 40 ||
+  if (!email || [...displayName].length < 1 || [...displayName].length > 40 ||
       [...organisation].length > 100 || password.length < 12 ||
       password !== field(data, 'confirmPassword')) redirect('/register?status=invalid');
 
@@ -42,26 +58,30 @@ export async function register(data: FormData) {
   if (settings?.mailer_autoconfirm !== false) redirect('/register?status=unavailable');
 
   const client = await authClient(true);
-  await client.auth.signUp({
-    email: field(data, 'email').trim(),
+  const { error } = await client.auth.signUp({
+    email,
     password,
     options: { emailRedirectTo: origin + '/auth/confirm',
       data: { display_name: displayName, onboarding_choice: teacher ? 'teacher' : 'player',
         ...(organisation ? { organisation_name: organisation } : {}) } },
   });
-  redirect('/verify-email');
+  await rememberVerificationEmail(email);
+  redirect(error ? '/verify-email?status=' + verificationStatus(error) : '/verify-email');
 }
 
 export async function resendVerification(data: FormData) {
   const origin = localAuthOrigin();
   if (!origin) notFound();
+  const email = validEmail(field(data, 'email'));
+  if (!email) redirect('/verify-email?status=address');
+  await rememberVerificationEmail(email);
   const client = await authClient(true);
-  await client.auth.resend({
+  const { error } = await client.auth.resend({
     type: 'signup',
-    email: field(data, 'email').trim(),
+    email,
     options: { emailRedirectTo: origin + '/auth/confirm' },
   });
-  redirect('/verify-email?status=retry');
+  redirect('/verify-email?status=' + (error ? verificationStatus(error) : 'retry'));
 }
 
 export async function recover(data: FormData) {
@@ -83,7 +103,6 @@ export async function signOut() {
 
 export async function resetPassword(data: FormData) {
   if (!localAuthOrigin()) notFound();
-  const { cookies } = await import('next/headers');
   const { createHash } = await import('node:crypto');
   const cookieStore = await cookies();
   const client = await authClient(true);
