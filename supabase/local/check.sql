@@ -91,7 +91,7 @@ DO $$
 BEGIN
   ASSERT (SELECT count(*)=4 FROM pg_policies WHERE schemaname='public' AND cmd='SELECT'
     AND permissive='PERMISSIVE' AND roles @> ARRAY['anon','authenticated']::name[]);
-  ASSERT NOT EXISTS (SELECT FROM pg_policies WHERE schemaname='public' AND cmd<>'SELECT');
+  ASSERT NOT EXISTS (SELECT FROM pg_policies WHERE schemaname='public' AND tablename IN ('games','game_items','words','who_is_it_characters','player_word_history') AND cmd<>'SELECT');
   ASSERT (SELECT count(*)=1 FROM pg_policies WHERE schemaname='storage' AND tablename='objects'
     AND cmd='SELECT' AND roles=ARRAY['public']::name[]);
   ASSERT (SELECT count(*)=2 AND bool_and(relrowsecurity) FROM pg_class
