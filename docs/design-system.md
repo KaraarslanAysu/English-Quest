@@ -1,5 +1,15 @@
 # Design system
 
+## Approved visual direction
+
+Keep the interface premium, modern and approachable for children and adults. Balance typography and spacing across mobile and desktop. Preserve approved layouts, artwork, animations and individual game themes. Obtain explicit approval before redesigning a page or game.
+
+Use pastel lilac as the primary brand colour with warm yellow and mint accents. Existing tokens include `--eq-color-lavender`, `--eq-color-brand` and `--eq-color-gold`. Mint is a design accent without a dedicated shared token. Keep semantic feedback colours meaningful.
+
+Preserve the mobile Hangman keyboard and revealed letters in `games/hangman/hangman-mobile.css`. Apple Chancery comes first. The Hangman layout in `app/games/hangman/layout.tsx` preloads Charm Bold at weight 700 with `display: "block"` and exposes it through `--hg-letter-font`. Keep preloading scoped to that route.
+
+Check narrow and wide layouts, text wrapping, keyboard operation, visible focus and reduced motion. Review [shared game components](shared-game-components.md) before extracting a control.
+
 ## Shared style entry point
 
 `app/layout.tsx` loads `app/globals.css`, which imports Tailwind v4 and the shared styles. Reusable classes are defined in `@layer components`, allowing utilities and appropriately scoped local rules to override them. Keep game-specific styles within the relevant game and avoid broad selectors that unintentionally affect other routes.

@@ -1,8 +1,8 @@
 # EnglishQuest
 
-**Play · Practise · Reinforce**
+**Play, Connect and Practise English.**
 
-An interactive, game-based English practice platform for individual learners and classrooms. EnglishQuest reinforces existing language knowledge through short, replayable activities rather than replacing a structured language course.
+EnglishQuest is an English Practice Gaming Platform for individual players, friends and classrooms. Children and adults can practise through five free guest games and a separate Alphabet Practice area.
 
 ![Next.js](https://img.shields.io/badge/Next.js-16-000000?logo=nextdotjs&logoColor=white) ![React](https://img.shields.io/badge/React-UI-149ECA?logo=react&logoColor=white) ![TypeScript](https://img.shields.io/badge/TypeScript-3178C6?logo=typescript&logoColor=white) ![Supabase](https://img.shields.io/badge/Supabase-PostgreSQL-3FCF8E?logo=supabase&logoColor=white) ![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS-v4-06B6D4?logo=tailwindcss&logoColor=white)
 [![CI](https://github.com/KaraarslanAysu/English-Quest/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/KaraarslanAysu/English-Quest/actions/workflows/ci.yml)
@@ -233,29 +233,18 @@ npm run build
 
 The focused regression suite covers catalogue filters, image source validation, session boundaries, session ID generation, navigation, teacher form state, furniture shuffling, answer matching and shared setup rendering. It is not a full end-to-end gameplay suite.
 
-**Local verification — 13 December 2026** (Node.js 24.24.0, npm 11.21.3, Next.js 16.4.6):
-
-| Check | Result |
-| --- | --- |
-| Next.js route type generation | Passed |
-| TypeScript | No errors |
-| ESLint | No errors or warnings |
-| Automated tests | 45 passed, 0 failed |
-| Production build | Passed (15/15 static generation steps) |
-| `git diff --check` | Passed |
-
-These local results include the mobile Hangman font, route-scoped font preloading and local-network session ID fixes. Hangman Solo gameplay was manually checked on an iPhone 17 Pro in Safari and Chrome; the local production-mode Chrome check showed the intended lettering and no visible error overlay. A subsequent local check confirmed that the brief visible font change was no longer observed after enabling preloading. See the [technical review](docs/technical-review.md) for scope and outstanding checks. CI and production deployment of the latest changes have not yet been verified.
+See [development status](docs/DEVELOPMENT_STATUS.md) for current local, CI and deployment results and the [technical review](docs/technical-review.md) for historical device and build checks.
 
 ### Continuous Integration
 
 GitHub Actions automatically validates every push to the `main` branch through dependency installation, Next.js type generation, TypeScript checking, ESLint, automated regression tests and production builds.
 
-The workflow uses Node.js 24 and `npm ci`. Supabase configuration is supplied through repository secrets rather than committed to source control. The 12 December 2026 production deployment of commit `ae77722` was marked Ready on Vercel, with build logs confirming Node.js 24.x. GitHub Actions CI #8 passed for the same commit. Live gameplay and runtime checks are tracked separately.
+The workflow uses Node.js 24 and `npm ci`. Supabase configuration is supplied through repository secrets rather than committed to source control.
 
 ## Database & security
 
 - Public client configuration is read from environment variables; local credentials are excluded from Git.
-- RLS is enabled on the five current application tables. Public read policies expose active games, active game items, active characters and vocabulary content.
+- The 12 December 2026 review found RLS enabled on five application tables. Public read policies expose active games, active game items, active characters and vocabulary content.
 - A [security migration](supabase/migrations/20261210010000_restrict_public_game_data_access.sql) restricts the `anon` and `authenticated` roles to read-only access on the four public content tables and removes their direct privileges on `player_word_history`.
 - Public Storage buckets serve intended game assets; reviewed policies do not grant anonymous uploads or deletions.
 - The development-only database diagnostic route has been removed.
@@ -264,6 +253,9 @@ On 12 December 2026, database metadata and live anonymous API reads were checked
 
 ## Documentation
 
+- [Product vision](docs/PRODUCT_VISION.md)
+- [Architecture and data boundaries](docs/ARCHITECTURE.md)
+- [Development status and verification gaps](docs/DEVELOPMENT_STATUS.md)
 - [Design system](docs/design-system.md)
 - [Typography](docs/typography.md)
 - [Shared game components](docs/shared-game-components.md)
@@ -281,11 +273,4 @@ On 12 December 2026, database metadata and live anonymous API reads were checked
 
 ## Roadmap
 
-- Complete database schema and safe seed data for reproducible setup
-- Broader automated gameplay, accessibility and responsive-layout testing
-- Shared audio and pronunciation utilities
-- Additional games and practice content
-- User accounts, profiles, progress tracking and leaderboards
-- Administration and content management
-
-The project is under active development. Accounts, profiles, leaderboards and an administration panel are planned, not current features.
+The [phased roadmap](docs/ROADMAP.md) covers verification, accounts, multiplayer, classrooms, administration, subscriptions and future games. Planned competitive rankings are limited to individual sessions. Existing guest access and Teacher Mode remain free.

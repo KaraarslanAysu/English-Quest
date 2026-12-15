@@ -1,0 +1,17 @@
+# EnglishQuest architecture
+
+## Current application
+
+Use the [repository map](../README.md#architecture) for directory responsibilities. The application uses Next.js 16 App Router, React 19 and TypeScript with Node.js 24 and npm. Keep the existing lockfile and naming conventions.
+
+- **Catalogue.** On request, `app/page.tsx` uses `connection()` inside a Suspense boundary and reads active games through the Supabase client. `components/GameCatalog.tsx` handles interaction and `lib/game-categories.ts` combines filters. See [catalogue data requirements](game-catalog.md).
+- **Game state.** Route pages compose modules from `games/` and `learning/`. Keep navigation, rules, timing and scoring local. [Shared setup controls](shared-game-components.md) receive state and callbacks through props.
+- **Navigation.** Cache Components and partial prefetching are enabled in `next.config.ts`. Cached routes can retain state. Preserve [session cleanup and draft behaviour](game-session-lifecycle.md) when changing navigation. Launch IDs from `lib/game-session-id.ts` identify transient rounds and confer no authority.
+- **Presentation.** The root layout loads [shared styles](design-system.md) through `app/globals.css`. Turbopack processes Tailwind v4. The Next.js image allowlist uses `lib/game-image-sources.ts` for [public Storage images](game-image-optimization.md).
+- **Data.** Public content depends on existing Supabase tables and Storage assets. The incremental migrations in `supabase/migrations/` cannot initialise an empty project. Preserve the [reviewed grants and RLS boundaries](database-access-review.md). Client filtering cannot enforce access control.
+
+## Constraints for future phases
+
+Enforce identity, ownership, roles and entitlements on the server. Test permitted and denied operations with actual sessions before enabling accounts. Keep private data outside public content tables and buckets.
+
+For shared rooms, validate actions and derive state, scores and timing on the server. Send each participant only the state they may see. Never send a hidden character to the opponent's client. Verify subscriptions server-side and keep payment secrets there. The [roadmap](ROADMAP.md) leaves provider selection open.

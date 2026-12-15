@@ -8,6 +8,17 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 
 <!-- END:nextjs-agent-rules -->
 
+## EnglishQuest working agreement
+
+Use these authoritative references before planning changes. Follow the approved vision and roadmap over conflicting historical notes.
+
+- [Product vision](docs/PRODUCT_VISION.md) and [roadmap](docs/ROADMAP.md) define scope. Preserve free guest play and existing Teacher Mode. Obtain approval before starting any future phase or unrelated feature.
+- [Architecture](docs/ARCHITECTURE.md), [design system](docs/design-system.md) and [development status](docs/DEVELOPMENT_STATUS.md) define implementation boundaries, visual standards and verification gaps.
+
+Discuss work and report results in Turkish. Inspect Git status and relevant files, preserve user edits, identify affected features and risks, then make a short plan. Implement only approved work. Diagnose and fix errors, review the diff, update documentation and report actual checks and limitations. Do not run independent agents concurrently on the same files.
+
+Routine edits and tests within scope need no further confirmation. Obtain explicit owner approval before changing approved UI, adding or upgrading dependencies, changing schemas or security policies, modifying live Supabase, applying production migrations, changing deployment settings, deploying to production, making real payments, performing destructive operations, switching or changing branches, committing or pushing. Justify dependency upgrades.
+
 <!-- BEGIN:englishquest-design-system -->
 ## EnglishQuest design system
 
@@ -25,25 +36,38 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 - Reuse components only where behaviour genuinely matches. Test existing and updated behaviour before replacing implementations.
 <!-- END:englishquest-shared-components -->
 
+## Security
+
+- Preserve Supabase RLS and least privilege. Never disable policies to fix access errors. Enforce authorization server-side, distrust client roles and scores, and keep opponents’ private state inaccessible.
+- Keep secrets out of client code, logs and public files. Keep payment secrets server-side. Never print environment values or credentials. Follow the child privacy restrictions in the product vision.
+
 ## Engineering and repository standards
 
+- Use Next.js App Router, React, TypeScript, Node.js 24 and npm. Follow local conventions, reuse utilities and avoid unnecessary dependencies, abstractions, `any` or unsafe casts to silence type errors.
 - Write concise, professional English source comments and technical documentation. Explain non-obvious intent and constraints rather than restating the code.
 - Use meaningful identifiers, type-safe interfaces and small, focused modules. Avoid unnecessary duplication and speculative abstractions.
 - Preserve working functionality and approved visual designs. Review dependencies before changing code or database schemas.
 - Keep secrets out of source control. Use `.env.example` for public configuration placeholders, and record database changes as migrations.
-- Prefer focused Conventional Commits (`feat`, `fix`, `refactor`, `test`, `docs`, `chore`) describing actual changes. Do not manufacture history or claim unverified results.
+- Use focused English Conventional Commits (`feat`, `fix`, `refactor`, `test`, `docs`, `chore`) describing actual changes. Do not manufacture history or claim unverified results.
 - Run relevant type, lint and regression checks. State limitations and distinguish planned features from implemented ones.
 
-## Documentation Maintenance
+## Validation
 
-- Keep the README accurate and consistent with the current implementation.
-- Update the README when significant features, architecture, dependencies, installation steps, or security requirements change.
-- Update relevant technical documentation whenever documented implementation details change.
-- Update screenshots when major visual changes are introduced.
-- Keep planned features clearly separated from implemented features.
-- Never claim unimplemented functionality or unverified test results.
-- Minor bug fixes, internal refactoring, and small styling changes do not require README updates unless they affect documented behaviour.
-- Use professional English throughout all documentation.
-- Review documentation accuracy before completing a development task.
-- Include relevant documentation updates in the same commit as the associated feature whenever practical.
-- Never include credentials, private keys, or sensitive configuration values in documentation.
+Run focused tests during implementation. Before completing a feature, run the full sequence below. If nvm is unavailable, locate installed Node.js 24 without changing global shell configuration. For documentation alone, check accuracy, links, whitespace and Git status. Distinguish historical evidence from checks run now, including browser, device, security, database and deployment checks.
+
+```sh
+nvm use
+npx next typegen
+npm run typecheck
+npm run lint
+npm run test
+npm run build
+git diff --check
+git status --short
+```
+
+## Documentation maintenance
+
+- Review accuracy before finishing. Update technical notes when documented behaviour changes and screenshots after major visual changes. Separate plans from implemented features.
+- Keep the README current for significant feature, architecture, dependency, installation or security changes. Minor fixes, refactoring and styling only need README edits if documented behaviour changes.
+- Include documentation with the associated feature in the same approved commit where practical. Exclude credentials, private keys, personal information and confidential configuration.

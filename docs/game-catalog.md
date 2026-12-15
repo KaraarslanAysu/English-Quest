@@ -2,7 +2,7 @@
 
 ## Existing database requirements
 
-The catalogue reads active `public.games` records ordered by `sort_order`. The existing table must already contain the game identifiers, display metadata, status and route fields. Apply `supabase/migrations/20261210000000_game_catalog_facets.sql` to an existing EnglishQuest database if the facet columns have not been added. This is an incremental migration, not an initial schema. It adds arrays and fills empty values for five known games; it does not change non-empty assignments, existing routes, legacy `category`, or RLS policies. Review before rerunning because intentionally empty arrays can be seeded again.
+The catalogue reads active `public.games` records ordered by `sort_order`. The existing table must already contain the game identifiers, display metadata, status and route fields. With explicit owner approval, apply `supabase/migrations/20261210000000_game_catalog_facets.sql` to an existing EnglishQuest database if the facet columns have not been added. This is an incremental migration, not an initial schema. It adds arrays and fills empty values for five known games; it does not change non-empty assignments, existing routes, legacy `category`, or RLS policies. Review before rerunning because intentionally empty arrays can be seeded again.
 
 | Field | Type | Meaning |
 | --- | --- | --- |
