@@ -3,11 +3,11 @@
 import { minimumPasswordLength } from '@/lib/auth/password';
 
 import { cookies } from 'next/headers';
-import { validEmail, verificationEmailCookie } from '@/lib/auth/verification';
+import { validEmail } from '@/lib/auth/verification';
 import { gameDestination } from '@/lib/auth/destinations';
 import { redirect, notFound } from 'next/navigation';
 import { authClient } from '@/lib/auth/server';
-import { localAuthOrigin } from '@/lib/auth/local';
+import { localAuthCookie, localAuthOrigin } from '@/lib/auth/local';
 
 function field(data: FormData, key: string) {
   const value = data.get(key);
@@ -32,8 +32,8 @@ function verificationStatus(error: { status?: number }) {
   return 'retry';
 }
 
-async function rememberVerificationEmail(email: string) {
-  (await cookies()).set(verificationEmailCookie, email, {
+async function rememberVerificationEmail(origin: string, email: string) {
+  (await cookies()).set(localAuthCookie(origin, 'verification-email'), email, {
     httpOnly: true, sameSite: 'lax', path: '/', maxAge: 1800,
   });
 }
@@ -67,7 +67,7 @@ export async function register(data: FormData) {
       data: { display_name: displayName, onboarding_choice: teacher ? 'teacher' : 'player',
         ...(organisation ? { organisation_name: organisation } : {}) } },
   });
-  await rememberVerificationEmail(email);
+  await rememberVerificationEmail(origin, email);
   redirect(error ? '/verify-email?status=' + verificationStatus(error) : '/verify-email');
 }
 
@@ -76,7 +76,7 @@ export async function resendVerification(data: FormData) {
   if (!origin) notFound();
   const email = validEmail(field(data, 'email'));
   if (!email) redirect('/verify-email?status=address');
-  await rememberVerificationEmail(email);
+  await rememberVerificationEmail(origin, email);
   const client = await authClient(true);
   const { error } = await client.auth.resend({
     type: 'signup',
@@ -104,7 +104,9 @@ export async function signOut() {
 }
 
 export async function resetPassword(data: FormData) {
-  if (!localAuthOrigin()) notFound();
+  const origin = localAuthOrigin();
+  if (!origin) notFound();
+  const recoveryCookie = localAuthCookie(origin, 'recovery');
   const { createHash } = await import('node:crypto');
   const cookieStore = await cookies();
   const client = await authClient(true);
@@ -112,7 +114,7 @@ export async function resetPassword(data: FormData) {
   const { data: sessionData } = await client.auth.getSession();
   const token = sessionData.session?.access_token;
   if (identityError || !identity.user || !token ||
-      createHash('sha256').update(token).digest('hex') !== cookieStore.get('eq-recovery')?.value) {
+      createHash('sha256').update(token).digest('hex') !== cookieStore.get(recoveryCookie)?.value) {
     redirect('/forgot-password?status=expired');
   }
   const password = field(data, 'password');
@@ -121,7 +123,7 @@ export async function resetPassword(data: FormData) {
   }
   const { error } = await client.auth.updateUser({ password });
   if (error) redirect('/reset-password?status=failed');
-  cookieStore.delete('eq-recovery');
+  cookieStore.delete(recoveryCookie);
   const { error: signOutError } = await client.auth.signOut({ scope: 'global' });
   redirect(signOutError ? '/account?status=failed' : '/sign-in?status=reset');
 }

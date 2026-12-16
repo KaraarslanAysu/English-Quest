@@ -6,6 +6,7 @@ import { useRouter } from 'next/navigation';
 const messages = {
   saved: 'Changes saved.',
   'email-pending': 'Follow the links in Mailpit to confirm the email change.',
+  'email-changed': 'Email address updated.',
   reauthenticate: 'This action requires your current account password.',
   invalid: 'Check the fields and try again.',
   failed: 'The change could not be completed. Try again.',

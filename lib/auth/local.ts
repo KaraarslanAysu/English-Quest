@@ -6,3 +6,7 @@ export function localAuthOrigin() {
   const port = Number(new URL(origin).port) - 10;
   return process.env.NEXT_PUBLIC_SUPABASE_URL === `http://127.0.0.1:${port}` ? origin : null;
 }
+
+export function localAuthCookie(origin: string, name: string) {
+  return `eq-${new URL(origin).port}-${name}`;
+}

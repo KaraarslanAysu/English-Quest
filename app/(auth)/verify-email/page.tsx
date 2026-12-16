@@ -1,7 +1,9 @@
 import { Suspense } from 'react';
 import { cookies } from 'next/headers';
 import Link from 'next/link';
-import { validEmail, verificationEmailCookie } from '@/lib/auth/verification';
+import { validEmail } from '@/lib/auth/verification';
+import { localAuthCookie, localAuthOrigin } from '@/lib/auth/local';
+import { notFound } from 'next/navigation';
 import { resendVerification } from '../actions';
 
 const messages = {
@@ -18,7 +20,9 @@ export default function VerifyEmail(props: { searchParams: Promise<{ status?: st
 
 async function VerifyEmailContent({ searchParams }: { searchParams: Promise<{ status?: string }> }) {
   const { status } = await searchParams;
-  const email = validEmail((await cookies()).get(verificationEmailCookie)?.value ?? '');
+  const origin = localAuthOrigin();
+  if (!origin) notFound();
+  const email = validEmail((await cookies()).get(localAuthCookie(origin, 'verification-email'))?.value ?? '');
   const message = status && Object.hasOwn(messages, status) ? messages[status as keyof typeof messages] : null;
   return <>
     <header className="eq-auth-heading">

@@ -32,6 +32,12 @@ export async function verifyAuth(url, status) {
 
   const owner = await account();
   const other = await account();
+  const { data: metadata, error: metadataError } = await other.user.auth.updateUser({
+    data: { active_workspace: 'teacher', role: 'admin', premium: true },
+  });
+  assert(!metadataError && metadata.user?.role === 'authenticated', 'User metadata changed the Auth role');
+  const noTeacher = await other.user.from('teacher_profiles').select('user_id').eq('user_id', other.id);
+  assert(!noTeacher.error && noTeacher.data.length === 0, 'User metadata granted Teacher access');
   assert(!(await owner.user.from('teacher_profiles').insert({ user_id: owner.id, organisation_name: 'Test Organisation' })).error);
   assert((await guest.from('profiles').select('user_id')).error, 'Anonymous profile read succeeded');
   for (const table of ['profiles', 'teacher_profiles']) {
@@ -42,9 +48,12 @@ export async function verifyAuth(url, status) {
   }
   assert((await other.user.from('teacher_profiles').insert({ user_id: owner.id })).error, 'Cross-account Teacher activation succeeded');
   assert(!(await other.user.from('teacher_profiles').insert({ user_id: other.id })).error, 'Own Teacher activation failed');
-  const foreignUpdate = await other.user.from('profiles').update({ display_name: 'Unexpected' })
-    .eq('user_id', owner.id).select('user_id');
-  assert.deepEqual(foreignUpdate.data, []);
+  for (const [table, changes] of [['profiles', { display_name: 'Unexpected' }],
+    ['teacher_profiles', { organisation_name: 'Unexpected' }]]) {
+    const foreignUpdate = await other.user.from(table).update(changes).eq('user_id', owner.id).select('user_id');
+    assert(!foreignUpdate.error && foreignUpdate.data.length === 0, 'Cross-account profile update succeeded');
+    assert((await other.user.from(table).delete().eq('user_id', owner.id)).error, 'Profile deletion grant exists');
+  }
   assert((await owner.user.from('profiles').update({ avatar_id: 'https://example.test/avatar' }).eq('user_id', owner.id)).error);
   assert((await owner.user.from('profiles').update({ created_at: new Date().toISOString() }).eq('user_id', owner.id)).error);
   const ownUpdate = await owner.user.from('profiles').update({ display_name: 'Updated Player', avatar_id: 'fox' })
@@ -71,7 +80,13 @@ export async function verifyAuth(url, status) {
   assert((await guest.auth.verifyOtp({ type: 'recovery', token_hash: tokenHash })).error, 'Recovery token replay succeeded');
   const password = randomUUID();
   assert(!(await owner.user.auth.updateUser({ password })).error, 'Password reset failed');
+  const refreshed = await owner.user.auth.refreshSession();
+  assert(!refreshed.error && refreshed.data.user?.id === owner.id, 'Session refresh did not retain identity');
+  const refreshToken = refreshed.data.session?.refresh_token;
+  assert(refreshToken, 'Refresh token not issued');
   assert(!(await owner.user.auth.signOut({ scope: 'global' })).error, 'Sign-out failed');
+  const revoked = await guest.auth.refreshSession({ refresh_token: refreshToken });
+  assert(revoked.error && !revoked.data.session, 'Signed-out refresh token was accepted');
   assert(!(await owner.user.auth.signInWithPassword({ email: owner.email, password })).error, 'New password did not work');
   await verifyRoutes(url, status, admin, owner.email);
   console.log('Local Auth verification, JWT ownership, write denial and password recovery passed');
@@ -122,7 +137,7 @@ async function verifyRoutes(url, status, admin, email) {
     const confirmation = await request('/auth/confirm?type=recovery&token_hash=' + hash);
     assert.equal(new URL(confirmation.headers.get('location')).pathname, '/reset-password');
     const cookies = confirmation.headers.getSetCookie().map(value => value.split(';')[0]).join('; ');
-    assert(cookies.includes('eq-recovery='), 'Recovery cookie missing');
+    assert(cookies.includes('eq-56431-recovery='), 'Recovery cookie missing');
     const reset = await request('/reset-password', { Cookie: cookies });
     assert.equal(reset.status, 200);
     const account = await request('/account', { Cookie: cookies });

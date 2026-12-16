@@ -1,6 +1,6 @@
 import { createServerClient } from '@supabase/ssr';
 import { NextResponse, type NextRequest } from 'next/server';
-import { localAuthOrigin } from '@/lib/auth/local';
+import { localAuthCookie, localAuthOrigin } from '@/lib/auth/local';
 
 export async function proxy(request: NextRequest) {
   const origin = localAuthOrigin();
@@ -13,6 +13,7 @@ export async function proxy(request: NextRequest) {
     process.env.NEXT_PUBLIC_SUPABASE_URL!,
     process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!,
     {
+      cookieOptions: { name: localAuthCookie(origin, 'session'), httpOnly: true },
       cookies: {
         getAll: () => request.cookies.getAll(),
         setAll: (updates, headers) => {

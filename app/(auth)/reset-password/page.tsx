@@ -1,6 +1,7 @@
 import { Suspense } from 'react';
 import { cookies } from 'next/headers';
-import { redirect } from 'next/navigation';
+import { notFound, redirect } from 'next/navigation';
+import { localAuthCookie, localAuthOrigin } from '@/lib/auth/local';
 import { resetPassword } from '../actions';
 import { PasswordField } from '../fields';
 
@@ -9,7 +10,9 @@ export default function ResetPassword(props: { searchParams: Promise<{ status?: 
 }
 
 async function ResetPasswordContent({ searchParams }: { searchParams: Promise<{ status?: string }> }) {
-  if (!(await cookies()).has('eq-recovery')) redirect('/forgot-password?status=expired');
+  const origin = localAuthOrigin();
+  if (!origin) notFound();
+  if (!(await cookies()).has(localAuthCookie(origin, 'recovery'))) redirect('/forgot-password?status=expired');
   return <>
     <h1 className="eq-heading">Reset your password</h1>
     {(await searchParams).status && <p role="alert">The password could not be updated. Check both fields and try again.</p>}

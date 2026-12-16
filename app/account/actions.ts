@@ -29,15 +29,17 @@ export async function onboard(data: FormData) {
   const fields = profileFields(data);
   if (!fields) redirect('/account/onboarding?status=invalid');
   const { organisation, ...profile } = fields;
-  const { error } = await client.from('profiles').upsert({ user_id: user.id, ...profile }, { ignoreDuplicates: true });
+  const { data: created, error } = await client.from('profiles')
+    .upsert({ user_id: user.id, ...profile }, { ignoreDuplicates: true }).select('user_id').maybeSingle();
   if (error) redirect('/account/onboarding?status=failed');
+  if (!created) redirect('/account');
   if (data.get('teacher') === 'yes') {
     const { error: teacherError } = await client.from('teacher_profiles').upsert({
       user_id: user.id, organisation_name: organisation || null,
     }, { ignoreDuplicates: true });
-    if (teacherError) redirect('/account/onboarding?status=failed');
+    if (teacherError) redirect('/account/settings?status=failed#teacher-space');
     const { error: preferenceError } = await client.auth.updateUser({ data: { active_workspace: 'teacher' } });
-    if (preferenceError) redirect('/account/onboarding?status=failed');
+    if (preferenceError) redirect('/account/settings?status=failed#teacher-space');
   }
   redirect('/account');
 }
@@ -98,7 +100,7 @@ export async function updateEmail(data: FormData) {
   const email = validEmail(field(data, 'email'));
   if (!email || email.toLowerCase() === user.email?.toLowerCase()) securityResult('invalid');
   if (!await reauthenticate(data, user.email, user.id)) securityResult('reauthenticate');
-  const { error } = await client.auth.updateUser({ email }, { emailRedirectTo: localAuthOrigin() + '/auth/confirm' });
+  const { error } = await client.auth.updateUser({ email }, { emailRedirectTo: localAuthOrigin() + '/auth/confirm?flow=email-change' });
   securityResult(error ? 'failed' : 'email-pending');
 }
 

@@ -1,4 +1,5 @@
 import { Suspense } from 'react';
+import { redirect } from 'next/navigation';
 import { accountSession } from '@/lib/auth/profile';
 import OnboardingForm from '@/components/account/OnboardingForm';
 
@@ -7,7 +8,10 @@ export default function Onboarding(props: { searchParams: Promise<{ status?: str
 }
 
 async function OnboardingContent({ searchParams }: { searchParams: Promise<{ status?: string }> }) {
-  const { user } = await accountSession();
+  const { client, user } = await accountSession();
+  const { data: profile, error } = await client.from('profiles').select('user_id').eq('user_id', user.id).maybeSingle();
+  if (error) throw Error('Profile could not be loaded');
+  if (profile) redirect('/account');
   const name = user.user_metadata.display_name;
   const organisation = user.user_metadata.organisation_name;
   return <section className="eq-card eq-account-card eq-onboarding eq-stack">
