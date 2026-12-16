@@ -1,7 +1,7 @@
 import { bindingOption, loopback, checkBridge, checkIdentity, checkPorts, checkListeners, checkStatus } from './isolation.mjs';
 import { createHash } from 'node:crypto';
 import { spawnSync } from 'node:child_process';
-import { existsSync, mkdirSync, readFileSync, realpathSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readFileSync, realpathSync, statSync, writeFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { createServer } from 'node:net';
 import assert from 'node:assert/strict';
@@ -181,7 +181,8 @@ stopOnFailure = true;
 function container(service, requireLive) {
   const [info] = parseLocal(docker('inspect', nameOf(service)));
   const live = info.State.Running;
-  assert(live || (!requireLive && info.State.Status === 'exited'), 'Unexpected service state');
+  const pendingOAuthAuth = mode === 'oauth' && service === 'auth' && info.State.Status === 'created';
+  assert(live || (!requireLive && (info.State.Status === 'exited' || pendingOAuthAuth)), 'Unexpected service state');
   checkIdentity(info, service, project, bridge, live);
   const port = { db: 5432, kong: 8000, inbucket: 8025 }[service];
   const hostPort = service === 'db' ? api + 1 : service === 'inbucket' ? mailPort : api;
@@ -251,7 +252,7 @@ if (mode === 'oauth' && ['bootstrap', 'oauth-policy'].includes(task)) {
   sql(read('local/oauth-policy.sql'));
   const list = resolve(dir, 'testers.txt');
   if (existsSync(list)) {
-    assert(realpathSync(list) === list, 'Unexpected tester list path');
+    assert(realpathSync(list) === list && (statSync(list).mode & 0o777) === 0o600, 'Tester list must be a private mode-600 file');
     const emails = readFileSync(list, 'utf8').split(/\r?\n/).map(line => line.trim().toLowerCase()).filter(Boolean);
     assert(emails.length <= 100 && emails.every(email => email.length <= 254 && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)),
       'Invalid local tester list');
