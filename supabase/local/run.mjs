@@ -8,7 +8,7 @@ import assert from 'node:assert/strict';
 
 assert(process.argv.length === 4, 'Expected a target and one task');
 const [mode, task] = process.argv.slice(2);
-assert(['start', 'verify', 'bootstrap', 'app', 'assets', 'resume', 'stop', 'auth-test', 'auth-dev', 'mail-test', 'preview-content', 'preview-app', 'oauth-app', 'oauth-check'].includes(task));
+assert(['start', 'verify', 'bootstrap', 'app', 'assets', 'resume', 'stop', 'auth-test', 'auth-dev', 'mail-test', 'preview-content', 'preview-app', 'oauth-app', 'oauth-check', 'oauth-content', 'oauth-policy'].includes(task));
 for (const name of Object.keys(process.env)) {
   if (/^(DOCKER_HOST|DOCKER_CONTEXT|DOCKER_CONFIG|SUPABASE_(DB_.*|ACCESS_TOKEN|PROJECT_ID|URL|SERVICE_ROLE_KEY|ANON_KEY)|PGHOST|PGSERVICE|PGPORT|PGDATABASE|DATABASE_URL|NEXT_PUBLIC_SUPABASE_.*)$/.test(name))
     throw Error('Remove inherited Docker or database overrides before continuing');
@@ -19,7 +19,7 @@ assert(mode !== 'preview' || ['start', 'resume', 'bootstrap', 'stop', 'preview-c
   'Fixture verification cannot run against preview content');
 assert(['dev', 'test', 'review', 'mail', 'preview', 'oauth'].includes(mode), 'Specify dev, test, review, mail, preview or oauth');
 assert(!task.startsWith('oauth-') || mode === 'oauth', 'OAuth requires its isolated project');
-assert(mode !== 'oauth' || ['start', 'resume', 'bootstrap', 'stop', 'oauth-app', 'oauth-check'].includes(task),
+assert(mode !== 'oauth' || ['start', 'resume', 'bootstrap', 'stop', 'oauth-app', 'oauth-check', 'oauth-content', 'oauth-policy'].includes(task),
   'Unsupported OAuth task');
 assert(task !== 'auth-test' || mode === 'test', 'Auth tests require the isolated test project');
 assert(task !== 'auth-dev' || (mode === 'dev' && process.platform === 'darwin'), 'Auth development requires the local development project');
@@ -91,7 +91,7 @@ if (mailConfig) assert(createHash('sha256').update(mailConfig).digest('hex') ===
   'f1abe68440e361442d87db6d29d813aeda213a6e1b4361d42ba7a0d6abdec52f', 'Unreviewed mail settings');
 const oauthConfig = mode === 'oauth' ? readFileSync('supabase/local/oauth.toml', 'utf8') : '';
 if (oauthConfig) assert(createHash('sha256').update(oauthConfig).digest('hex') ===
-  'e7642c7498de056bcdfff8f006ad2398cf9f975d3428774d71516bf253e3c338', 'Unreviewed OAuth settings');
+  'cc7065af2e318b79c8e7295ac982ed633e46def74a2f1e30e855f1264b62504a', 'Unreviewed OAuth settings');
 const config = template.replace('englishquest-dev', project)
   .replace('56321', String(api)).replace('56322', String(api + 1)).replace('56320', String(api - 1))
   .replace('[local_smtp]\nenabled = false', mailEnabled
@@ -167,7 +167,11 @@ if (task === 'start' || task === 'oauth-check') {
   run('supabase', ['start', '--network-id', network, '-x', 'studio,postgres-meta,logflare,vector,supavisor,edge-runtime,realtime,imgproxy' + (mailEnabled ? '' : ',mailpit')], { cwd: dir, timeout: 720000 });
   console.log('Started');
 }
-assert(realpathSync(file) === file && readFileSync(file, 'utf8') === config);
+const previousOAuthConfig = config.split('\n[auth.hook.before_user_created]')[0];
+const installedConfig = readFileSync(file, 'utf8');
+assert(realpathSync(file) === file && (installedConfig === config ||
+  (mode === 'oauth' && ['oauth-content', 'oauth-policy'].includes(task) && installedConfig === previousOAuthConfig)),
+  'Unexpected local configuration or OAuth Auth service upgrade required');
 if (!ci && task !== 'start' && mode !== 'review') {
   const actual = docker('inspect', nameOf('db'), '--format', '{{.HostConfig.NetworkMode}}');
   if (actual === 'supabase_network_' + project) network = actual;
@@ -181,6 +185,13 @@ function container(service, requireLive) {
   checkIdentity(info, service, project, bridge, live);
   const port = { db: 5432, kong: 8000, inbucket: 8025 }[service];
   const hostPort = service === 'db' ? api + 1 : service === 'inbucket' ? mailPort : api;
+  if (mode === 'oauth' && service === 'auth' && !['oauth-content', 'oauth-policy'].includes(task)) {
+    for (const [hook, fn] of [['BEFORE_USER_CREATED', 'before_user_created'], ['CUSTOM_ACCESS_TOKEN', 'custom_access_token']]) {
+      assert(info.Config.Env.includes('GOTRUE_HOOK_' + hook + '_ENABLED=true') &&
+        info.Config.Env.includes('GOTRUE_HOOK_' + hook + '_URI=pg-functions://postgres/eq_oauth/' + fn),
+      'OAuth Auth container lacks the required tester hooks');
+    }
+  }
   if (mailEnabled && service === 'auth') {
     assert(info.Config.Env.includes('GOTRUE_SMTP_HOST=' + nameOf('inbucket')) &&
       info.Config.Env.includes('GOTRUE_SMTP_PORT=1025'), 'Auth must send only to project Mailpit');
@@ -236,6 +247,24 @@ console.log('Verified local project, network, volume, ports and PostgreSQL socke
 if (task === 'start' || task === 'resume') process.exit(0);
 
 const read = path => readFileSync('supabase/' + path, 'utf8');
+if (mode === 'oauth' && ['bootstrap', 'oauth-policy'].includes(task)) {
+  sql(read('local/oauth-policy.sql'));
+  const list = resolve(dir, 'testers.txt');
+  if (existsSync(list)) {
+    assert(realpathSync(list) === list, 'Unexpected tester list path');
+    const emails = readFileSync(list, 'utf8').split(/\r?\n/).map(line => line.trim().toLowerCase()).filter(Boolean);
+    assert(emails.length <= 100 && emails.every(email => email.length <= 254 && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)),
+      'Invalid local tester list');
+    const values = Buffer.from(JSON.stringify([...new Set(emails)])).toString('hex');
+    sql(`BEGIN; DELETE FROM eq_oauth.testers;
+      INSERT INTO eq_oauth.testers SELECT jsonb_array_elements_text(convert_from(decode('${values}','hex'),'UTF8')::jsonb); COMMIT;`);
+  }
+  if (task === 'oauth-policy') {
+    sql(read('local/oauth-policy-test.sql'));
+    console.log('OAuth Auth hook policy checks passed');
+    process.exit(0);
+  }
+}
 const checks = ['SAVEPOINT probes;', read('local/check.sql'), read('local/inventory.sql'), 'ROLLBACK TO probes;',
   ...['anon', 'authenticated'].map(role => 'SET LOCAL ROLE ' + role + '; SET LOCAL plpgsql.check_asserts = on;\n' + read('local/client.sql') + '\nRESET ROLE;')].join('\n');
 const versions = ['20261210000000_game_catalog_facets', '20261210010000_restrict_public_game_data_access'];
@@ -291,7 +320,7 @@ if (['auth-test', 'auth-dev', 'mail-test', 'preview-app', 'oauth-app'].includes(
     process.exit(result.status ?? 1);
   }
 }
-if (task === 'preview-content') {
+if (task === 'preview-content' || task === 'oauth-content') {
   const { importPreview } = await import('./content/import.mjs');
   await importPreview(url, status, sql);
 }

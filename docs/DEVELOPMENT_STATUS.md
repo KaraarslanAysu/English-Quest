@@ -190,3 +190,13 @@ Open [local sign-in](http://127.0.0.1:56631/sign-in). To stop, exit the app with
 Keep each credential assignment on a single physical line. A wrapped value can cause the CLI to reject the environment file before any services start. The runner reports a fixed diagnostic without printing CLI output and can reuse the verified empty OAuth bridge left by an interrupted first start. Existing containers or volumes still block a fresh start.
 
 The corrected OAuth setup passed CLI startup, service health, Docker and OS loopback checks, synthetic bootstrap and local sign-in rendering with the Google control. The provider consent and callback flow remain open for interactive testing.
+
+#### Local Google tester enforcement
+
+Manual consent succeeded for both a listed and an unlisted Google account. The local Supabase config now declares a Before User Created hook for signup and a Custom Access Token hook for new and refreshed sessions, including accounts already in the database. The token hook reads trusted Auth identity data and requires a confirmed Google email. The hooks use a private, default-deny tester table. They preserve Google's email verification and use the existing OAuth scopes.
+
+Maintain one approved email per line in the Git-ignored `.eq-local/oauth/testers.txt`. Run `node supabase/local/run.mjs oauth oauth-policy` on a verified running OAuth stack to apply the list and run the transactional hook checks. An empty list denies access. The runner checks both hook settings on the Auth container before starting the app or resuming services. In-flight access JWTs retain their normal expiry semantics.
+
+The legacy OAuth stack is stopped. Its Auth container was created before the hooks existed. Replacing that container and updating its generated configuration require approval. Retain the existing database, Storage volumes and credentials. End-to-end testing still needs an approved local tester list and managed Google sessions for the allowed, unlisted and previously created cases. The SQL decision and privilege checks passed with rolled-back fixtures.
+
+Use `node supabase/local/run.mjs oauth oauth-content` to import the existing approved local catalogue archive and artwork. The import verified 34 stored images by content hash. It leaves Auth and profile records outside its scope.

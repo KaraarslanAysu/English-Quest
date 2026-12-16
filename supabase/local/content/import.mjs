@@ -5,7 +5,7 @@ import { resolve } from 'node:path';
 import { buckets, catalog, mimeTypes } from './spec.mjs';
 
 export async function importPreview(url, status, sql) {
-  assert.equal(url, 'http://127.0.0.1:56721');
+  assert(['http://127.0.0.1:56721', 'http://127.0.0.1:56621'].includes(url), 'Unexpected content target');
   const folder = resolve('.eq-local/preview-content');
   assert.equal(await realpath(folder), folder);
   const manifest = resolve(folder, 'manifest.json');
