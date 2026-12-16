@@ -48,7 +48,7 @@ These PNGs are the authoritative visual targets. Obtain explicit owner approval 
 
 - [Login](design-references/login.png)
 - [Registration](design-references/registration.png)
-- [Game Hub](design-references/game-hub.png)
+- [Game Hub archive](design-references/game-hub.png) records the approved former standalone screen. The homepage catalogue is the active destination.
 - [Player Profile](design-references/player-profile.png)
 - [Teacher Profile](design-references/teacher-profile.png)
 - [Account Settings](design-references/account-settings.png)

@@ -14,6 +14,7 @@ body.set(action, '');
 const initiation = await request(app + '/sign-in', { method: 'POST', headers: { Origin: app }, body });
 assert.equal(initiation.status, 303);
 const google = new URL(initiation.headers.get('location'));
+assert(google.searchParams.get('prompt') === 'select_account', 'Google account selection was not requested');
 assert(google.origin === 'https://accounts.google.com' && google.searchParams.get('redirect_uri') === api + '/auth/v1/callback',
   'Unexpected Google authorization destination');
 assert(initiation.headers.getSetCookie().some(cookie => cookie.includes('code-verifier') && /HttpOnly/i.test(cookie)),

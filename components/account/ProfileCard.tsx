@@ -46,7 +46,7 @@ export function ProfileCard({ profile, email, joined, teacherSpace, organisation
       </div>}
     </div>
     <div className="eq-profile-actions">
-      <Link href="/hub" className="eq-btn eq-btn--outline">Game Hub</Link>
+      <Link href="/#games" className="eq-btn eq-btn--outline">Games</Link>
       {workspace && <WorkspaceSwitchDialog target={workspace === 'teacher' ? 'player' : 'teacher'}
         className="eq-btn eq-btn--secondary" />}
     </div>

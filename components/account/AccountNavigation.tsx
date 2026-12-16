@@ -6,7 +6,7 @@ import AuthBrand from './AuthBrand';
 import '@/app/(auth)/auth.css';
 import '@/app/account/account.css';
 
-export default function AccountNavigation({ current }: { current?: 'home' | 'hub' }) {
+export default function AccountNavigation({ current }: { current?: 'home' }) {
   const home = current === 'home';
   return <header className="eq-account-header">
     <div className="eq-container eq-account-header-inner">

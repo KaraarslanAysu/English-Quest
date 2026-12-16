@@ -219,12 +219,23 @@ A local GoTrue instance issued a genuine eight-second access JWT for the existin
 
 Google-only sessions now fail the password reauthentication gate at the server action. Direct calls to change email, change password and delete the account redirected to reauthentication, and those controls remained absent in the Google-only settings. Positive Google-only sensitive operations remain open pending an approved way to verify fresh Google authentication for the same identity. Account selection and consent alone are insufficient evidence of recency. See [Google OpenID Connect](https://developers.google.com/identity/openid-connect/openid-connect).
 
-First-time Google onboarding remains open. The only approved identity already has a profile. A second owner-approved Google tester and an interactive first sign-in are required to verify verified-email onboarding, profile creation and subsequent sign-in. Phase 1J has not started.
+At this checkpoint first-time Google onboarding still required a second tester. See the [subsequent verification](#google-onboarding-and-player-navigation).
 
 #### First-time tester and provider reauthentication decision
 
-The isolated allowlist hooks and callback regression passed. The private tester file still contained one entry at verification. For first-time onboarding, add a second account with no local Auth identity to the Google test audience and to `testers.txt`, then reload the list with `node supabase/local/run.mjs oauth oauth-policy`. Open [local sign-in](http://127.0.0.1:56631/sign-in) in a fresh browser session. Verify that Google confirmation leads directly to profile setup, save the profile, then sign out and sign in again. The same profile should open without repeating onboarding.
+The isolated allowlist hooks and callback regression passed. The private tester file contained one entry during this preparation check. For first-time onboarding, add a second account with no local Auth identity to the Google test audience and to `testers.txt`, then reload the list with `node supabase/local/run.mjs oauth oauth-policy`. Open [local sign-in](http://127.0.0.1:56631/sign-in) in a fresh browser session. Verify that Google confirmation leads directly to profile setup, save the profile, then sign out and sign in again. The same profile should open without repeating onboarding.
 
 Google account selection and consent can reuse an existing Google session. Google documents an optional signed `auth_time` claim, but the current Supabase PKCE exchange has no verified Google `auth_time` contract for the application. A new Supabase session therefore supplies no evidence that the Google account was recently reauthenticated. A provider-based step-up would need trusted recency and the same Google subject bound to the existing Supabase user. See [Google OpenID Connect](https://developers.google.com/identity/openid-connect/openid-connect) and [Supabase Google sign-in](https://supabase.com/docs/guides/auth/social-sign-in/auth-google).
 
 Supabase's `reauthenticate()` sends an email or phone OTP. Its documented nonce flow applies to password changes. MFA can supply authenticator assurance but would add factor enrolment and action-specific challenge checks. Neither mechanism is configured as a verified step-up for these Google-only operations. The existing server restrictions on email change, password change and deletion remain in force. Secure, identity-bound authorisation for Google-only sensitive operations is a public launch blocker. See [Supabase password security](https://supabase.com/docs/guides/auth/password-security) and [Supabase MFA](https://supabase.com/docs/guides/auth/auth-mfa).
+
+
+#### Google onboarding and Player navigation
+
+The owner verified first-time Google sign-in, avatar selection, profile creation, the post-onboarding destination, sign-out, subsequent sign-in and profile persistence without repeated onboarding. A subsequent server check found two distinct allowlisted users with confirmed email, Google identities and owned profiles. The existing-profile onboarding guard also passed.
+
+Google sign-in requests `prompt=select_account`. A live initiation probe verified that Google received the prompt, and a separate local sign-out probe confirmed session-cookie clearing, rejection of the revoked refresh token and protection of the signed-out profile route. Account selection does not prove recent Google authentication.
+
+Player sign-in, completed onboarding and selection of Player Space land on the homepage. Teacher Space retains its destination and links to the homepage catalogue. Legacy `/hub` requests redirect to the homepage. The existing catalogue and covers remain on the same entry point for guests and signed-in users.
+
+Public launch still requires final visual approval, a verified Google-only sensitive-operation step-up and resolution of public account eligibility and child-safeguarding requirements. Production database migration adoption and permission hardening remain separate. Phase 1J has not started.

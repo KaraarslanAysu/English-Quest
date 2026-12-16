@@ -88,18 +88,6 @@
 .eq-account-danger { padding: 1rem; border-radius: var(--eq-radius-md); background: var(--eq-color-error-bg); }
 .eq-account-danger-button { color: white; background: var(--eq-color-error); }
 .eq-verification-address { overflow-wrap: anywhere; font-weight: var(--eq-font-weight-semibold); }
-.eqh-home.eq-hub-screen { background: var(--eq-color-paper); }
-.eq-hub-content { max-inline-size: 82rem; padding-block: clamp(1.25rem, 4vw, 3rem); }
-.eq-hub-intro {
-  display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem;
-  padding: clamp(1rem, 3vw, 2rem); background: linear-gradient(110deg, var(--eq-color-lavender), #e8f4ec);
-  border-radius: var(--eq-radius-lg);
-}
-.eq-hub-screen .eqh-gameGrid { grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr)); gap: .875rem; }
-.eq-hub-screen .eqh-gameCard { min-inline-size: 0; }
-.eq-hub-screen .eqh-gameInfo { overflow-wrap: anywhere; }
-.eq-hub-screen .eqh-facet { min-inline-size: 0; }
-.eq-hub-practice { background: #fff8e9; }
 @media (min-width: 48rem) {
   .eq-settings-layout { grid-template-columns: 12rem minmax(0, 1fr); }
   .eq-settings-nav { position: sticky; inset-block-start: 1rem; flex-direction: column; }
@@ -243,19 +231,13 @@
 }
 .eq-settings-profile-form { display:grid; grid-template-columns:auto minmax(0,1fr); align-items:center; gap:1rem; }
 .eq-settings-nav a[aria-current] { color:white; background:var(--eq-color-brand); }
-.eq-hub-screen .eq-hub-intro {
-  background:url('/englishquest/account-play.png') right 3% center / min(33%,19rem) auto no-repeat,
-    linear-gradient(160deg,#efe4fa 0 49%,#f7edd6 65%,#def0e8);
-  padding-inline-end:min(35%,20rem);
-}
-.eq-hub-screen .eqh-gameCard { background:#fffdfc; box-shadow:0 4px 13px #48315017; }
 @media (max-width:38rem) {
   .eq-profile-reference .eq-profile-hero,.eq-profile-reference[data-space=teacher] .eq-profile-hero,
-  .eq-settings-intro,.eq-hub-screen .eq-hub-intro { background-size:0,auto,auto; padding-inline-end:1rem; }
+  .eq-settings-intro { background-size:0,auto,auto; padding-inline-end:1rem; }
   .eq-profile-hero-copy { max-inline-size:none; }
 }
 @media (max-width:26rem) { .eq-settings-profile-form { grid-template-columns:1fr; justify-items:stretch; } }
-.eq-hub-screen .eq-hub-intro,.eq-settings-intro { background-size:auto min(100%,8.5rem),auto; }
+.eq-settings-intro { background-size:auto min(100%,8.5rem),auto; }
 .eq-account-disclosure summary.eq-security-summary { display:flex; align-items:center; justify-content:space-between; gap:.4rem 1rem; flex-wrap:wrap; list-style:none; }
 .eq-security-summary::-webkit-details-marker { display:none; }
 .eq-security-summary > span:first-child { display:grid; overflow-wrap:anywhere; gap:.2rem; }
@@ -263,12 +245,8 @@
 .eq-security-action { padding:.375rem .625rem; color:var(--eq-color-brand-dark); border:1px solid #dacee7; border-radius:.5rem; }
 .eq-account-danger { display:flex; gap:1rem; align-items:center; justify-content:space-between; flex-wrap:wrap; }
 .eq-account-danger h3 { color:var(--eq-color-error); }
-@media (min-width:64rem) {
-  .eq-hub-screen .eqh-gameGrid { grid-template-columns:repeat(5,minmax(0,1fr)); }
-  .eq-hub-screen .eqh-gameInfo h3 { font-size:clamp(.95rem,1.4vw,1.15rem); }
-}
 @media (max-width:38rem) {
-  .eq-hub-screen .eq-hub-intro,.eq-settings-intro { background-size:0,auto; }
+  .eq-settings-intro { background-size:0,auto; }
 }
 
 .eq-account-menu-identity { display: grid; min-inline-size: 0; gap: .1rem; text-align: start; }

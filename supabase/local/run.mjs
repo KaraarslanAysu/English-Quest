@@ -389,11 +389,14 @@ if (task === 'app') {
       server.stdout.on('data', d => { if (/Ready|ready/i.test(String(d))) { clearTimeout(timer); ok(); } });
       server.once('exit', () => { clearTimeout(timer); fail(Error('Server exited')); });
     });
-    for (const path of ['/sign-in', '/register', '/forgot-password', '/reset-password', '/auth/confirm', '/auth/google', '/account', '/account/player', '/account/teacher', '/account/settings', '/hub']) {
+    for (const path of ['/sign-in', '/register', '/forgot-password', '/reset-password', '/auth/confirm', '/auth/google', '/account', '/account/player', '/account/teacher', '/account/settings']) {
       const res = await fetch('http://127.0.0.1:' + port + path, { redirect: 'manual', signal: AbortSignal.timeout(15000) });
       assert.equal(res.status, 404, 'Local Auth route reachable in production build');
     }
     console.log('Local Auth routes disabled in production build');
+    const legacy = await fetch('http://127.0.0.1:' + port + '/hub', { redirect: 'manual', signal: AbortSignal.timeout(15000) });
+    assert.equal(legacy.status, 307);
+    assert.equal(legacy.headers.get('location'), '/');
     for (const path of ['/', '/learning/alphabet', ...['hangman', 'hangman/teacher', 'sentence-scramble',
       'sentence-scramble/teacher', 'number-balloons', 'house-parts', 'who-is-it'].map(p => '/games/' + p)]) {
       const res = await fetch('http://127.0.0.1:' + port + path, { redirect: 'error', signal: AbortSignal.timeout(15000) });

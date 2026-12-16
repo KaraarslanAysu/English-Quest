@@ -7,3 +7,7 @@ export function activeWorkspace(preference: unknown, teacher: boolean): Workspac
 export function profilePath(workspace: Workspace) {
   return workspace === 'teacher' ? '/account/teacher' : '/account/player';
 }
+
+export function workspacePath(workspace: Workspace) {
+  return workspace === 'teacher' ? profilePath(workspace) : '/';
+}

@@ -6,7 +6,7 @@ Planning approval and implementation authorization are separate. See the [produc
 | --- | --- | --- | --- |
 | 0 | Project Baseline | Complete | Build, CI, deployment and guest smoke checks. |
 | 0.5 | Database Foundation | Complete | Isolated setup, migrations, permissions, RLS and Storage verified locally and in CI. Production adoption remains separate. |
-| 1 | Authentication & Profiles | Phase 1I local checks complete | Shared authentication, secure sessions, profiles, account settings and deletion. Preserve guest play and Teacher Mode. Final visual approval, Google OAuth and Google-only account operations, later stages and public registration remain open. |
+| 1 | Authentication & Profiles | Phase 1I local checks complete | Shared authentication, secure sessions, profiles, account settings and deletion. Preserve guest play and Teacher Mode. Final visual approval, Google-only sensitive account operations, later stages and public registration remain open. |
 | 1.5 | Game Content Foundation & AI Creator | Approved planning decision | Shared owned collections and reviewed manual and AI authoring. Establish before Teacher Workspace and Classroom. |
 | 1.6 | Audio & Pronunciation Infrastructure | Proposed, pending final approval | Evaluate shared TTS, caching, fallback and game-session readiness. Provider selection remains open. |
 | 2 | Multiplayer Infrastructure | Planned | Private rooms, invitations, join codes, lobbies, readiness, real-time communication, reconnects and server-authoritative game state. |

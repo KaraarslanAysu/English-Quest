@@ -144,7 +144,7 @@ export async function verifyMail(url, key, mailpit, adminKey) {
     await assertPageRedirect(await fetch(origin + '/account/teacher', { headers: accountHeaders, redirect: 'manual' }), '/account/player');
     const activated = await submit('/account/settings', {}, accountCookies, 'Confirm activation');
     assert.equal(activated.headers.get('location'), '/account/settings?status=teacher-enabled#teacher-space');
-    await assertPageRedirect(await fetch(origin + '/account', { headers: accountHeaders, redirect: 'manual' }), '/hub');
+    await assertPageRedirect(await fetch(origin + '/account', { headers: accountHeaders, redirect: 'manual' }), '/');
     const organisation = await submit('/account/settings', { section: 'teacher', organisation: 'Test Organisation' },
       accountCookies, 'name="organisation"');
     assert.equal(organisation.headers.get('location'), '/account/settings?status=saved#teacher-space');
@@ -153,8 +153,8 @@ export async function verifyMail(url, key, mailpit, adminKey) {
     const edited = await submit('/account/settings', { displayName: 'Revised Player', avatar: 'otter' },
       accountCookies, 'name="displayName"');
     assert.equal(edited.headers.get('location'), '/account/settings?status=saved');
-    const hub = await fetch(origin + '/hub', { headers: { Cookie: accountCookies } });
-    assert(hub.ok && (await hub.text()).includes('Alphabet Practice'), 'Game Hub unavailable');
+    const home = await fetch(origin + '/', { headers: { Cookie: accountCookies } });
+    assert(home.ok && (await home.text()).includes('Explore Games'), 'Homepage catalogue unavailable');
 
     await follow(confirmation, '/verify-email');
     assert(!(await client.auth.signInWithPassword({ email, password })).error, 'Confirmed sign-in failed');
@@ -245,7 +245,7 @@ export async function verifyMail(url, key, mailpit, adminKey) {
     assert((await client.auth.signInWithPassword({ email: newEmail, password: settingsPassword })).error, 'Deleted test account could sign in');
     const afterDeletion = await fetch(origin + '/account/player', { headers: { Cookie: newSession }, redirect: 'manual' });
     await assertPageRedirect(afterDeletion, '/sign-in');
-    console.log('Recovery delivery, retry, onboarding, profile editing, Game Hub and synthetic account deletion passed');
+    console.log('Recovery delivery, retry, onboarding, profile editing, homepage catalogue and synthetic account deletion passed');
   } finally {
     app.kill();
   }

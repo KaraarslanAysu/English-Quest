@@ -36,7 +36,7 @@ export default function AccountMenu({ name, avatar, teacher, workspace }: { name
       </span><span className="eq-account-chevron" aria-hidden="true" />
     </summary>
     <div className="eq-account-menu-panel">
-      <Link href="/hub" onClick={() => close()}>Game Hub</Link>
+      <Link href="/#games" onClick={() => close()}>Games</Link>
       <Link href={profilePath(workspace)} onClick={() => close()}>My profile</Link>
       {teacher
         ? <WorkspaceSwitchDialog key={workspace} target={teacherSpace ? 'player' : 'teacher'} />

@@ -42,7 +42,7 @@ Phase 1E–1H are approved for isolated local implementation. Keep public signup
 
 ### Local account experiences through Phase 1H
 
-The same verified Auth identity owns Player and optional Teacher rows. Profile inserts and allowed field edits require authenticated grants and owner RLS. Creating a Teacher row for that identity enables Teacher Space. Workspace links confer no permissions. The shared catalogue query and renderer serve the homepage and signed-in Game Hub. Avatars use four predefined glyphs and an allowlisted database identifier.
+The same verified Auth identity owns Player and optional Teacher rows. Profile inserts and allowed field edits require authenticated grants and owner RLS. Creating a Teacher row for that identity enables Teacher Space. Workspace links confer no permissions. The homepage serves the shared game catalogue for guests, Players and Teachers. Player sessions land on the homepage after sign-in, onboarding and workspace selection. Teacher Space retains its profile destination and links to the homepage catalogue. The legacy Game Hub route redirects to the homepage. Avatars use four predefined glyphs and an allowlisted database identifier.
 
 Sensitive local actions for password accounts verify the current password against the same Auth UUID. Local test deletion is available only when the isolated runner supplies a server-only admin credential. The action targets the current UUID and profile records cascade. Google-only sensitive changes and deletion require provider-specific recent reauthentication before release.
 

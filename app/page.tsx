@@ -3,6 +3,8 @@ import Image from "next/image";
 import type { Metadata } from "next";
 import { Suspense } from "react";
 import GamesSection from '@/components/GameCatalogueSection';
+import AccountFeedback from '@/components/account/AccountFeedback';
+import { localAuthOrigin } from '@/lib/auth/local';
 import AccountNavigation from '@/components/account/AccountNavigation';
 import "./englishquest-home.css";
 
@@ -31,10 +33,16 @@ const features: { icon: IconName; title: string; text: string }[] = [
   { icon: "users", title: "For Everyone", text: "For individual learners and classrooms." },
 ];
 
-export default function Home() {
+async function WorkspaceFeedback({ searchParams }: { searchParams: Promise<{ status?: string }> }) {
+  const { status } = await searchParams;
+  return status === 'workspace-player' ? <AccountFeedback status={status} /> : null;
+}
+
+export default function Home({ searchParams }: { searchParams: Promise<{ status?: string }> }) {
   return (
     <div className="eqh-home" id="top">
       <AccountNavigation current="home" />
+      {localAuthOrigin() && <Suspense fallback={null}><WorkspaceFeedback searchParams={searchParams} /></Suspense>}
       <main>
         <section className="eqh-heroSection" aria-labelledby="hero-title">
           <div className={`eq-container eqh-hero`}>

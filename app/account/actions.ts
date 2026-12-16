@@ -8,7 +8,7 @@ import { redirect } from 'next/navigation';
 import { avatarFor } from '@/lib/auth/avatars';
 import { validEmail } from '@/lib/auth/verification';
 import { localAuthOrigin } from '@/lib/auth/local';
-import { profilePath, type Workspace } from '@/lib/auth/workspace';
+import { workspacePath, type Workspace } from '@/lib/auth/workspace';
 import { accountSession } from '@/lib/auth/profile';
 
 function field(data: FormData, key: string) {
@@ -70,7 +70,7 @@ export async function switchWorkspace(workspace: Workspace) {
     if (error || !teacher) redirect('/account/settings?status=teacher-required#teacher-space');
   }
   const { error } = await client.auth.updateUser({ data: { active_workspace: workspace } });
-  redirect(error ? '/account/settings?status=failed' : profilePath(workspace) + '?status=workspace-' + workspace);
+  redirect(error ? '/account/settings?status=failed' : workspacePath(workspace) + '?status=workspace-' + workspace);
 }
 
 export async function activateTeacher() {

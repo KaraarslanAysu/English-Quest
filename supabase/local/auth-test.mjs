@@ -141,7 +141,7 @@ async function verifyRoutes(url, status, admin, email) {
     const reset = await request('/reset-password', { Cookie: cookies });
     assert.equal(reset.status, 200);
     const account = await request('/account', { Cookie: cookies });
-    await assertPageRedirect(account, '/hub');
+    await assertPageRedirect(account, '/');
     assert.equal((await request('/account/teacher', { Cookie: cookies })).status, 200);
     console.log('Local SSR callback, session cookies and protected routes passed');
   } finally {

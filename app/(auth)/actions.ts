@@ -135,7 +135,7 @@ export async function signInWithGoogle() {
   const client = await authClient(true);
   const { data, error } = await client.auth.signInWithOAuth({
     provider: 'google',
-    options: { redirectTo: origin + '/auth/google', skipBrowserRedirect: true },
+    options: { redirectTo: origin + '/auth/google', skipBrowserRedirect: true, queryParams: { prompt: 'select_account' } },
   });
   if (error || !data.url) redirect('/sign-in?status=google');
   const target = await googleAuthorizationRedirect(data.url, process.env.NEXT_PUBLIC_SUPABASE_URL!, origin);
