@@ -234,6 +234,17 @@ const current = verifyNetwork();
 assert(current.Id === bridge.Id && Object.keys(current.Containers).length === stack.length &&
   stack.every(id => Object.hasOwn(current.Containers, id)), 'Unexpected network membership');
 assert.deepEqual(services.map(service => container(service, true)), stack);
+if (mode === 'oauth') {
+  const kong = nameOf('kong');
+  const hasHeaderBudget = () => docker('exec', kong, 'sh', '-c',
+    'grep -hE "^[[:space:]]*large_client_header_buffers 4 32k;[[:space:]]*$" /usr/local/kong/nginx*.conf || true') !== '';
+  // Loopback browsers share a cookie host across ports. Keep the larger limit scoped to this gateway.
+  if (!hasHeaderBudget()) {
+    docker('exec', '-e', 'KONG_NGINX_HTTP_LARGE_CLIENT_HEADER_BUFFERS=4 32k', kong, 'kong', 'reload');
+  }
+  assert(hasHeaderBudget(), 'OAuth gateway header limit is not configured');
+  await healthy([stack[services.indexOf('kong')]]);
+}
 const status = parseLocal(run('supabase', ['status', '-o', 'json'], { cwd: dir }));
 const url = 'http://127.0.0.1:' + api;
 checkStatus(status, api);

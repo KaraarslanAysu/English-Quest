@@ -7,6 +7,14 @@ export async function proxy(request: NextRequest) {
   if (!origin || request.headers.get('host') !== new URL(origin).host) {
     return request.nextUrl.pathname === '/' ? NextResponse.next() : new NextResponse(null, { status: 404 });
   }
+  // Auth falls back to the site URL when it cannot recover the OAuth redirect from state.
+  if (request.nextUrl.pathname === '/' && request.nextUrl.searchParams.has('error') &&
+      request.nextUrl.searchParams.has('error_code')) {
+    const response = NextResponse.redirect(new URL('/sign-in?status=google', origin));
+    response.headers.set('Cache-Control', 'private, no-store');
+    response.headers.set('Referrer-Policy', 'no-referrer');
+    return response;
+  }
 
   let response = NextResponse.next({ request });
   const client = createServerClient(
