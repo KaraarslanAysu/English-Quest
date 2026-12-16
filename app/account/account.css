@@ -171,7 +171,7 @@
   .eq-account-nav-actions .eq-guest-start { display: none; }
 }
 @media (max-width: 25rem) {
-  .eq-account-header-actions { margin-inline-start: 0; }
+  .eq-account-header-actions:has(.eq-account-nav-actions) { margin-inline-start: 0; }
 }
 
 .eq-avatar-art { display:block; inline-size:100%; block-size:100%; background-size:400% 300%; }
@@ -252,3 +252,7 @@
 @media (max-width:38rem) {
   .eq-hub-screen .eq-hub-intro,.eq-settings-intro { background-size:0,auto; }
 }
+
+.eq-account-menu-identity { display: grid; min-inline-size: 0; gap: .1rem; text-align: start; }
+.eq-account-menu-identity > span { overflow: hidden; text-overflow: ellipsis; }
+.eq-account-menu-identity > small { color: var(--eq-color-muted); font-size: var(--eq-text-xs); }

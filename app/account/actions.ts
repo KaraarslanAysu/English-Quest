@@ -7,6 +7,7 @@ import { redirect } from 'next/navigation';
 import { avatarFor } from '@/lib/auth/avatars';
 import { validEmail } from '@/lib/auth/verification';
 import { localAuthOrigin } from '@/lib/auth/local';
+import { profilePath, type Workspace } from '@/lib/auth/workspace';
 import { accountSession } from '@/lib/auth/profile';
 
 function field(data: FormData, key: string) {
@@ -55,10 +56,24 @@ export async function editProfile(data: FormData) {
   redirect('/account/settings?status=saved');
 }
 
+export async function switchWorkspace(workspace: Workspace) {
+  const { client, user } = await accountSession(true);
+  if (workspace !== 'player' && workspace !== 'teacher') redirect('/account');
+  if (workspace === 'teacher') {
+    const { data: teacher, error } = await client.from('teacher_profiles')
+      .select('user_id').eq('user_id', user.id).maybeSingle();
+    if (error || !teacher) redirect('/account/settings#teacher-space');
+  }
+  const { error } = await client.auth.updateUser({ data: { active_workspace: workspace } });
+  redirect(error ? '/account/settings?status=failed' : profilePath(workspace));
+}
+
 export async function activateTeacher() {
   const { client, user } = await accountSession(true);
   const { error } = await client.from('teacher_profiles').upsert({ user_id: user.id }, { ignoreDuplicates: true });
-  redirect(error ? '/account/settings?status=failed' : '/account/teacher');
+  if (error) redirect('/account/settings?status=failed');
+  const { error: preferenceError } = await client.auth.updateUser({ data: { active_workspace: 'teacher' } });
+  redirect(preferenceError ? '/account/settings?status=failed' : '/account/teacher');
 }
 
 async function reauthenticate(data: FormData, email: string | undefined, id: string) {

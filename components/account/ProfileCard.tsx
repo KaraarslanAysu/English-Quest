@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import { switchWorkspace } from '@/app/account/actions';
 import { Avatar } from './Avatar';
 
 export function ProfileCard({ profile, email, joined, teacherSpace, organisation, teacher }:
@@ -45,9 +46,11 @@ export function ProfileCard({ profile, email, joined, teacherSpace, organisation
     </div>
     <div className="eq-profile-actions">
       <Link href="/hub" className="eq-btn eq-btn--outline">Game Hub</Link>
-      {teacher && <Link href={teacherSpace ? '/account/player' : '/account/teacher'} className="eq-btn eq-btn--secondary">
-        {teacherSpace ? 'Switch to Player Space' : 'Switch to Teacher Space'}
-      </Link>}
+      {teacher && <form action={switchWorkspace.bind(null, teacherSpace ? 'player' : 'teacher')}>
+        <button className="eq-btn eq-btn--secondary">
+          {teacherSpace ? 'Switch to Player Space' : 'Switch to Teacher Space'}
+        </button>
+      </form>}
     </div>
   </section>;
 }

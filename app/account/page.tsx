@@ -1,5 +1,6 @@
 import { Suspense } from 'react';
 import { redirect } from 'next/navigation';
+import { activeWorkspace } from '@/lib/auth/workspace';
 import { profileSession } from '@/lib/auth/profile';
 
 export default function Account() {
@@ -7,6 +8,6 @@ export default function Account() {
 }
 
 async function AccountContent(): Promise<never> {
-  const { teacher } = await profileSession();
-  redirect(teacher ? '/account/teacher' : '/hub');
+  const { teacher, user } = await profileSession();
+  redirect(activeWorkspace(user.user_metadata.active_workspace, Boolean(teacher)) === 'teacher' ? '/account/teacher' : '/hub');
 }

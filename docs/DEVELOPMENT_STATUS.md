@@ -157,3 +157,5 @@ The approved screenshots are tracked separately from application artwork. The sh
 The seven approved screen references are archived in the design system. Browser captures for all seven views were compared with the supplied references. The implementation uses original portrait and animal sheets and original decorative illustrations. The account screens use actual local account information and Game Hub retains the live local catalogue and original covers. Sample-only controls in the references were omitted.
 
 Browser checks covered all seven views at 320, 375, 390, 768, 1024, 1280, 1440 and 1920 pixels. The avatar dialog stayed within the viewport and no horizontal page overflow was observed. The isolated browser verified category switching, keyboard cancellation, persistence of a new animal avatar, desktop login focus and mobile full-page sign-in.
+
+The account menu stores the active workspace as a presentation preference in Supabase Auth user metadata. The server verifies Teacher capability through the existing profile row before accepting a Teacher switch or resolving the preference. The shared sign-in identity, settings and sign-out apply to both spaces.
