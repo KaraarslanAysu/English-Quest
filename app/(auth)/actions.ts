@@ -8,6 +8,7 @@ import { gameDestination } from '@/lib/auth/destinations';
 import { redirect, notFound } from 'next/navigation';
 import { authClient } from '@/lib/auth/server';
 import { localAuthCookie, localAuthOrigin } from '@/lib/auth/local';
+import { googleAuthorizationRedirect } from '@/lib/auth/provider';
 
 function field(data: FormData, key: string) {
   const value = data.get(key);
@@ -137,8 +138,6 @@ export async function signInWithGoogle() {
     options: { redirectTo: origin + '/auth/google', skipBrowserRedirect: true },
   });
   if (error || !data.url) redirect('/sign-in?status=google');
-  const target = new URL(data.url);
-  if (target.origin !== process.env.NEXT_PUBLIC_SUPABASE_URL ||
-      target.pathname !== '/auth/v1/authorize') redirect('/sign-in?status=google');
-  redirect(target.toString());
+  const target = await googleAuthorizationRedirect(data.url, process.env.NEXT_PUBLIC_SUPABASE_URL!, origin);
+  redirect(target ?? '/sign-in?status=google');
 }
