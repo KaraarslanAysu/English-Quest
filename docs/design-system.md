@@ -41,3 +41,17 @@ Check narrow and wide layouts, text wrapping, keyboard operation, visible focus 
 Combine shared classes with a scoped game class when a local variant is necessary. Preserve game-specific colours, artwork, decorative typography and animations. Use semantic controls, visible keyboard focus, `aria-pressed` for selectable filters and genuine disabled states. Communicate answer feedback using text or icons as well as colour.
 
 The homepage and catalogue use shared styles, and Hangman and Sentence Scramble share paper-themed setup styles. Other games retain their existing layouts and local visual identities; migration to shared components is incremental. See [typography](typography.md) for the current text scale.
+
+## Approved Phase 1 screen references
+
+These PNGs are the authoritative visual targets. Obtain explicit owner approval before redesigning these screens. Keep the references in documentation and production illustrations in the application asset directory.
+
+- [Login](design-references/login.png)
+- [Registration](design-references/registration.png)
+- [Game Hub](design-references/game-hub.png)
+- [Player Profile](design-references/player-profile.png)
+- [Teacher Profile](design-references/teacher-profile.png)
+- [Account Settings](design-references/account-settings.png)
+- [Avatar Selection](design-references/avatar-selection.png)
+
+The avatar catalogue stores stable base IDs and groups the artwork by category. The renderer can compose future accessory, clothing, background and frame layers around a base ID without changing existing selections. See the [roadmap](ROADMAP.md) for Avatar Studio.

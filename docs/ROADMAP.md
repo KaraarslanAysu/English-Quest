@@ -15,7 +15,7 @@ Planning approval and implementation authorization are separate. See the [produc
 | 5 | Sentence Scramble Classroom | Planned | Build on Phase 4 for synchronised rounds, server-validated answers and timing, correctness and speed scoring, and session results. |
 | 6 | Administration & Moderation | Planned | Least-privilege management of games, content, accounts, roles and teacher access. Provide moderation appropriate to released features. |
 | 7 | Advanced Game Studio & Teacher Tools | Planned | Extend Phase 1.5 collections and Phase 4 workspace with advanced authoring, imports, controls and multi-game sessions. |
-| 8 | New Games & Multiplayer Modes | Planned | Add selected concepts after evaluating their mechanics and fit with shared infrastructure. |
+| 8 | New Games & Multiplayer Modes | Planned | Add selected concepts after evaluating their mechanics and fit with shared infrastructure. Avatar Studio is a future candidate for layered customisation. |
 | 9 | Premium Teacher & Billing | Planned | Validate demand and operating costs. Plan server-verified entitlements, subscription management and cancellation. Stripe remains a candidate. |
 | 10 | Public Launch & Optimisation | Planned | Final launch checks and performance improvements. |
 
