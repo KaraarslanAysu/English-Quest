@@ -169,3 +169,20 @@ Mailpit exercised signup verification, SMTP failures and retry, recovery and rep
 An isolated browser confirmed that all 28 avatar options appeared across the three categories, tested Escape cancellation and verified persistence of a saved avatar. It also checked activation without a workspace change, both switch notifications, notification dismissal, sign-out, the signed-out Teacher Profile guard and guest Hangman Teacher Mode access. Route type generation, TypeScript, ESLint, all 48 application tests, all 7 isolation tests, the production build and nine public HTTP smoke checks passed. The build kept local Auth routes disabled.
 
 Final visual approval remains pending. Google OAuth, Google-only reauthentication and sensitive account operations remain unverified. Session refresh and revocation were exercised. Wall-clock access-token expiry, external delivery and production permissions were outside these checks. Public registration remains disabled pending eligibility and safeguarding approval. Phase 1J has not started.
+
+### Isolated Google OAuth setup
+
+Use the Google Web OAuth client in testing mode with named test users. Register application origin `http://127.0.0.1:56631` and redirect URI `http://127.0.0.1:56621/auth/v1/callback`. The app callback is `http://127.0.0.1:56631/auth/google`. The reviewed Supabase configuration keeps nonce verification enabled and disables email and SMS signup and anonymous sign-in. Google test users can create local accounts via OAuth.
+
+Enter `SUPABASE_AUTH_EXTERNAL_GOOGLE_CLIENT_ID` and `SUPABASE_AUTH_EXTERNAL_GOOGLE_CLIENT_SECRET` in the Git-ignored `.eq-local/oauth/.env`. Keep that file private. The runner uses a dedicated Docker project and synthetic database. The mail stack shares the OAuth port range and must be stopped before OAuth starts. Stop any running Next.js development process in this checkout using its terminal before launching the OAuth app so the app can acquire the dev lock.
+
+First start from the repository root:
+
+```sh
+node supabase/local/run.mjs oauth oauth-check
+node supabase/local/run.mjs oauth start
+node supabase/local/run.mjs oauth bootstrap
+node supabase/local/run.mjs oauth oauth-app
+```
+
+Open [local sign-in](http://127.0.0.1:56631/sign-in). To stop, exit the app with Ctrl+C and run `node supabase/local/run.mjs oauth stop`. To restart with the same configuration, run `node supabase/local/run.mjs oauth resume` followed by `node supabase/local/run.mjs oauth oauth-app`. Bootstrap runs only for a newly created empty project. Stop preserves its volumes. Credential changes require recreating the OAuth Auth service under separate review because resuming existing containers preserves their configuration.

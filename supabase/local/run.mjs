@@ -8,7 +8,7 @@ import assert from 'node:assert/strict';
 
 assert(process.argv.length === 4, 'Expected a target and one task');
 const [mode, task] = process.argv.slice(2);
-assert(['start', 'verify', 'bootstrap', 'app', 'assets', 'resume', 'stop', 'auth-test', 'auth-dev', 'mail-test', 'preview-content', 'preview-app'].includes(task));
+assert(['start', 'verify', 'bootstrap', 'app', 'assets', 'resume', 'stop', 'auth-test', 'auth-dev', 'mail-test', 'preview-content', 'preview-app', 'oauth-app', 'oauth-check'].includes(task));
 for (const name of Object.keys(process.env)) {
   if (/^(DOCKER_HOST|DOCKER_CONTEXT|DOCKER_CONFIG|SUPABASE_(DB_.*|ACCESS_TOKEN|PROJECT_ID|URL|SERVICE_ROLE_KEY|ANON_KEY)|PGHOST|PGSERVICE|PGPORT|PGDATABASE|DATABASE_URL|NEXT_PUBLIC_SUPABASE_.*)$/.test(name))
     throw Error('Remove inherited Docker or database overrides before continuing');
@@ -17,11 +17,14 @@ assert(task !== 'mail-test' || mode === 'mail', 'Mail tests require the isolated
 assert(!['preview-content', 'preview-app'].includes(task) || mode === 'preview', 'Use the dedicated preview project');
 assert(mode !== 'preview' || ['start', 'resume', 'bootstrap', 'stop', 'preview-content', 'preview-app'].includes(task),
   'Fixture verification cannot run against preview content');
-assert(['dev', 'test', 'review', 'mail', 'preview'].includes(mode), 'Specify dev, test, review, mail or preview');
+assert(['dev', 'test', 'review', 'mail', 'preview', 'oauth'].includes(mode), 'Specify dev, test, review, mail, preview or oauth');
+assert(!task.startsWith('oauth-') || mode === 'oauth', 'OAuth requires its isolated project');
+assert(mode !== 'oauth' || ['start', 'resume', 'bootstrap', 'stop', 'oauth-app', 'oauth-check'].includes(task),
+  'Unsupported OAuth task');
 assert(task !== 'auth-test' || mode === 'test', 'Auth tests require the isolated test project');
 assert(task !== 'auth-dev' || (mode === 'dev' && process.platform === 'darwin'), 'Auth development requires the local development project');
 const project = 'englishquest-' + mode;
-const api = { dev: 56321, test: 56421, review: 56521, mail: 56621, preview: 56721 }[mode];
+const api = { dev: 56321, test: 56421, review: 56521, mail: 56621, oauth: 56621, preview: 56721 }[mode];
 const mailEnabled = mode === 'mail' || mode === 'preview';
 const mailPort = api + 3;
 const appPort = api + 10;
@@ -77,10 +80,13 @@ assert(createHash('sha256').update(template).digest('hex') ===
 const mailConfig = mailEnabled ? readFileSync('supabase/local/mail/config.toml', 'utf8') : '';
 if (mailConfig) assert(createHash('sha256').update(mailConfig).digest('hex') ===
   'f1abe68440e361442d87db6d29d813aeda213a6e1b4361d42ba7a0d6abdec52f', 'Unreviewed mail settings');
+const oauthConfig = mode === 'oauth' ? readFileSync('supabase/local/oauth.toml', 'utf8') : '';
+if (oauthConfig) assert(createHash('sha256').update(oauthConfig).digest('hex') ===
+  'e7642c7498de056bcdfff8f006ad2398cf9f975d3428774d71516bf253e3c338', 'Unreviewed OAuth settings');
 const config = template.replace('englishquest-dev', project)
   .replace('56321', String(api)).replace('56322', String(api + 1)).replace('56320', String(api - 1))
   .replace('[local_smtp]\nenabled = false', mailEnabled
-    ? '[local_smtp]\nenabled = true\nport = ' + mailPort : '[local_smtp]\nenabled = false') + (mailConfig ? '\n' + mailConfig.replaceAll('56631', String(appPort)) : '');
+    ? '[local_smtp]\nenabled = true\nport = ' + mailPort : '[local_smtp]\nenabled = false') + (mailConfig ? '\n' + mailConfig.replaceAll('56631', String(appPort)) : '') + (oauthConfig ? '\n' + oauthConfig : '');
 
 mkdirSync('.eq-local', {recursive:true});
 assert(realpathSync('.eq-local') === resolve('.eq-local'));
@@ -89,7 +95,11 @@ assert(realpathSync(dir) === dir);
 mkdirSync(dir + '/supabase', { recursive: true });
 assert(realpathSync(dir + '/supabase') === dir + '/supabase');
 for (const f of ['.env', '.env.local', 'supabase/.env', 'supabase/.temp/project-ref', 'supabase/migrations', 'supabase/seed.sql'])
-  assert(!existsSync(dir + '/' + f), 'Unexpected linked state or local override');
+  if (mode !== 'oauth' || f !== '.env') assert(!existsSync(dir + '/' + f), 'Unexpected linked state or local override');
+if (mode === 'oauth' && task === 'start') {
+  const credentialFile = dir + '/.env';
+  assert(existsSync(credentialFile) && realpathSync(credentialFile) === credentialFile, 'Expected private OAuth credentials file');
+}
 const file = dir + '/supabase/config.toml';
 let stopOnFailure = false;
 process.on('exit', code => {
@@ -119,15 +129,19 @@ if (mailConfig) {
     else assert(realpathSync(target) === target && source.equals(readFileSync(target)), 'Unexpected Mailpit template');
   }
 }
-if (task === 'start') {
+if (task === 'start' || task === 'oauth-check') {
   for (const [kind, flag, format] of [['ps', '-a', '{{.Names}}'], ['volume', 'ls', '{{.Name}}'], ['network', 'ls', '{{.Name}}']]) {
     assert(!docker(kind, flag, '--format', format).includes(project), 'Existing project resources');
   }
-  for (const port of [api - 1, api, api + 1, ...(mailEnabled ? [mailPort, appPort] : [])]) {
+  for (const port of [api - 1, api, api + 1, ...(mailEnabled ? [mailPort, appPort] : mode === 'oauth' ? [appPort] : [])]) {
     await new Promise((ok, fail) => {
       const s = createServer().once('error', fail);
       s.listen(port, '127.0.0.1', () => s.close(ok));
     });
+  }
+  if (task === 'oauth-check') {
+    console.log('OAuth project ID and loopback ports available');
+    process.exit(0);
   }
   if (existsSync(file)) {
     assert(realpathSync(file) === file && readFileSync(file, 'utf8') === config);
@@ -234,7 +248,7 @@ if (task === 'bootstrap') {
 }
 const applied = sql("SELECT project || ':' || version FROM eq_local.applied ORDER BY version;");
 assert(applied === versions.map(v => project + ':' + v).join('\n'), 'Unexpected local version records');
-if (['auth-test', 'auth-dev', 'mail-test', 'preview-app'].includes(task)) {
+if (['auth-test', 'auth-dev', 'mail-test', 'preview-app', 'oauth-app'].includes(task)) {
   const phase = '20261215000000_account_profiles';
   const recorded = sql("SELECT to_regclass('eq_local.phase_one') IS NOT NULL;");
   if (recorded === 'f') {
@@ -254,10 +268,11 @@ if (['auth-test', 'auth-dev', 'mail-test', 'preview-app'].includes(task)) {
   if (task === 'auth-test') {
     const { verifyAuth } = await import('./auth-test.mjs');
     await verifyAuth(url, status);
-  } else if (task === 'auth-dev' || task === 'preview-app') {
+  } else if (task === 'auth-dev' || task === 'preview-app' || task === 'oauth-app') {
     const result = spawnSync(process.execPath, ['node_modules/next/dist/bin/next', 'dev', '-H', '127.0.0.1', '-p', String(appPort)], {
       env: { ...env, EQ_LOCAL_AUTH_ORIGIN: 'http://127.0.0.1:' + appPort, NEXT_PUBLIC_SUPABASE_URL: url,
-        NEXT_PUBLIC_SUPABASE_ANON_KEY: status.ANON_KEY, EQ_LOCAL_AUTH_ADMIN_KEY: status.SERVICE_ROLE_KEY }, stdio: 'inherit',
+        NEXT_PUBLIC_SUPABASE_ANON_KEY: status.ANON_KEY,
+        ...(mode === 'oauth' ? {} : { EQ_LOCAL_AUTH_ADMIN_KEY: status.SERVICE_ROLE_KEY }) }, stdio: 'inherit',
     });
     process.exit(result.status ?? 1);
   }
