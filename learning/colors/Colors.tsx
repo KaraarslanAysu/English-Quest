@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { createPronunciationPlayer, type Accent, type PlaybackResult } from '@/lib/pronunciation';
-import { categories, colors, colorsIn, label, type Category, type Color } from './content';
+import { categories, clipSource, colors, colorsIn, label, type Category, type Color } from './content';
 import { makeQuestion, type Question } from './quiz';
 import './colors.css';
 
@@ -86,7 +86,7 @@ export default function Colors() {
 
   async function pronounce(color: Color, part: Part, key: string, generation: number): Promise<PlaybackResult> {
     setPlaying(key);
-    const result = await player.play(label(color, accent, part), accent, slow ? 0.7 : 1, color.clips?.[accent]?.[part]);
+    const result = await player.play(label(color, accent, part), accent, slow ? 0.7 : 1, clipSource(color, accent, part));
     if (generation === playback.current) {
       setPlaying(undefined);
       if (result === 'unavailable') {
