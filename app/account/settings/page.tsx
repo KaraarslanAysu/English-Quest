@@ -24,26 +24,30 @@ async function SettingsContent({ searchParams }: { searchParams: Promise<{ statu
   const { status } = await searchParams;
   const passwordAccount = user.identities?.some(identity => identity.provider === 'email');
   return <>
-    <h1 className="eq-heading">Account settings</h1>
+    <header className="eq-settings-intro">
+      <h1 className="eq-heading">Account settings</h1>
+      <p>Manage your account, security and teacher information.</p>
+    </header>
     <div className="eq-settings-layout">
       <SettingsNavigation />
       <div className="eq-stack eq-settings-panels">
         {status && Object.hasOwn(messages, status) && <p className="eq-settings-status" role="status">{messages[status]}</p>}
         <section id="profile" className="eq-card eq-account-card eq-stack" aria-labelledby="profile-heading">
           <h2 className="eq-subheading" id="profile-heading">Profile</h2>
-          <form className="eq-stack" action={editProfile}>
-            <label className="eq-field">Display name<input className="eq-control" name="displayName"
-              maxLength={40} defaultValue={profile.display_name} required /></label>
+          <form className="eq-settings-profile-form" action={editProfile}>
             <AvatarPicker selected={profile.avatar_id} />
-            <button className="eq-btn eq-btn--primary">Save profile</button>
+            <div className="eq-stack"><label className="eq-field">Display name<input className="eq-control" name="displayName"
+              maxLength={40} defaultValue={profile.display_name} required /></label>
+            <div className="eq-profile-actions"><button className="eq-btn eq-btn--primary">Save changes</button>
+              <Link href="/account/player" className="eq-btn eq-btn--outline">Cancel</Link></div></div>
           </form>
         </section>
         <section id="security" className="eq-card eq-account-card eq-stack" aria-labelledby="security-heading">
           <h2 className="eq-subheading" id="security-heading">Security</h2>
-          {user.email && <p className="eq-verification-address">{user.email}</p>}
+          {!passwordAccount && user.email && <p className="eq-verification-address">{user.email}</p>}
           {passwordAccount && <>
             <details className="eq-account-disclosure">
-              <summary>Change email address</summary>
+              <summary className="eq-security-summary"><span><strong>Email address</strong>{user.email && <small>{user.email}</small>}</span><span className="eq-security-action">Change email <span aria-hidden="true">→</span></span></summary>
               <form className="eq-stack" action={updateEmail}>
                 <label className="eq-field">New email<input className="eq-control" type="email" name="email"
                   maxLength={254} autoComplete="email" required /></label>
@@ -52,7 +56,7 @@ async function SettingsContent({ searchParams }: { searchParams: Promise<{ statu
               </form>
             </details>
             <details className="eq-account-disclosure">
-              <summary>Change password</summary>
+              <summary className="eq-security-summary"><span><strong>Password</strong><small aria-hidden="true">••••••••••••</small></span><span className="eq-security-action">Change password <span aria-hidden="true">→</span></span></summary>
               <form className="eq-stack" action={updatePassword}>
                 <PasswordField name="currentPassword" label="Current password" current />
                 <PasswordField name="password" label="New password" />

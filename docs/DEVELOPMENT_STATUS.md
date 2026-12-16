@@ -147,3 +147,13 @@ An isolated synthetic browser flow covered registration, Mailpit confirmation, o
 The home, Game Hub and account screens share one header. Signed-in users see their display name and avatar with account links. Guest navigation keeps access to public games and practice. The local avatar catalogue has twelve original character illustrations. A forward-only constraint migration preserves all four existing identifiers and restricts writes to the approved set. Settings links expose the active section and registration shows the existing twelve-character password requirement.
 
 Synthetic browser checks covered guest and signed-in navigation, keyboard menu dismissal and focus return, active settings links, and saving a new avatar. Home, Game Hub, both profiles, onboarding, settings, sign-in, registration, verification, recovery and reset were checked at 320, 375, 390, 768, 1024, 1280, 1440 and 1920 pixels. No horizontal overflow was measured. At 320 pixels the account menu controls measured 44 px high and sign-in used the full-page route.
+
+### Approved Phase 1 visual references
+
+The approved screenshots are tracked separately from application artwork. The shared avatar dialog offers twelve original illustrated people, twelve original illustrated animals and four icons. It keeps existing identifiers and only commits a selection when the user confirms the dialog and saves the form. See the [design references](design-system.md#approved-phase-1-screen-references).
+
+### Approved Phase 1 screen implementation
+
+The seven approved screen references are archived in the design system. Browser captures for all seven views were compared with the supplied references. The implementation uses original portrait and animal sheets and original decorative illustrations. The account screens use actual local account information and Game Hub retains the live local catalogue and original covers. Sample-only controls in the references were omitted.
+
+Browser checks covered all seven views at 320, 375, 390, 768, 1024, 1280, 1440 and 1920 pixels. The avatar dialog stayed within the viewport and no horizontal page overflow was observed. The isolated browser verified category switching, keyboard cancellation, persistence of a new animal avatar, desktop login focus and mobile full-page sign-in.

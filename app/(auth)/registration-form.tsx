@@ -31,11 +31,11 @@ export default function RegistrationForm() {
         <span className="eq-auth-choice-copy"><strong>Teacher</strong><small>Set up a profile with access to Teacher Space.</small></span>
       </label>
     </fieldset>
-    <label className="eq-field">Display name<input className="eq-control" name="displayName" maxLength={40} autoComplete="nickname" required /></label>
+    <label className="eq-field">Display name<input className="eq-control eq-auth-name-control" name="displayName" maxLength={40} autoComplete="nickname" required /></label>
     {accountType === 'teacher' && <label className="eq-field">School or organisation (optional)
       <input className="eq-control" name="organisation" maxLength={100} autoComplete="organization" />
     </label>}
-    <label className="eq-field">Email<input className="eq-control" name="email" type="email" autoComplete="email" required /></label>
+    <label className="eq-field">Email<input className="eq-control eq-auth-email-control" name="email" type="email" placeholder="Enter your email" autoComplete="email" required /></label>
     <div className="eq-register-passwords"><PasswordField showRequirement /><PasswordField confirm /></div>
     <button className="eq-btn eq-btn--primary">Create account</button>
   </form>;

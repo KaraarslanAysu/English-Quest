@@ -14,7 +14,7 @@ async function Hub() {
       <header className="eq-hub-intro">
         <div className="eq-auth-heading">
           <h1 className="eq-heading">Game Hub</h1>
-          <p>Choose a game to practise English.</p>
+          <p>Choose a game to practise English in a fun way.</p>
         </div>
         {teacher && <Link className="eq-btn eq-btn--outline" href="/account/teacher">Teacher Space</Link>}
       </header>

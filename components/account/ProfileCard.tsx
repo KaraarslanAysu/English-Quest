@@ -1,34 +1,53 @@
 import Link from 'next/link';
 import { Avatar } from './Avatar';
 
-export function ProfileCard({ profile, joined, teacherSpace, organisation, teacher }:
-  { profile: { display_name: string; avatar_id: string }; joined: string; teacherSpace: boolean;
+export function ProfileCard({ profile, email, joined, teacherSpace, organisation, teacher }:
+  { profile: { display_name: string; avatar_id: string }; email?: string; joined: string; teacherSpace: boolean;
     organisation?: string | null; teacher: boolean }) {
-  return <section className="eq-card eq-profile-card" data-space={teacherSpace ? 'teacher' : 'player'}>
+  const role = teacherSpace ? 'Teacher' : 'Player';
+  const date = new Intl.DateTimeFormat('en-GB', { dateStyle: 'medium', timeZone: 'UTC' }).format(new Date(joined));
+  return <section className="eq-profile-reference" data-space={teacherSpace ? 'teacher' : 'player'}>
     <header className="eq-profile-hero">
       <div className="eq-profile-identity">
         <Avatar id={profile.avatar_id} large />
-        <div>
-          <span className="eq-profile-role">{teacherSpace ? 'Teacher Space' : 'Player Space'}</span>
-          <h1 className="eq-heading">{teacherSpace ? 'Teacher Profile' : 'Player Profile'}</h1>
+        <div className="eq-profile-hero-copy">
+          <h1 className="eq-tag" aria-label={role + ' Profile'}>{role}</h1>
           <p className="eq-profile-name">{profile.display_name}</p>
+          {email && <p className="eq-profile-email">{email}</p>}
+          <p>Member since <time dateTime={joined}>{date}</time></p>
+          <Link href="/account/settings#profile" className="eq-btn eq-btn--primary eq-btn--sm">Edit profile</Link>
         </div>
       </div>
     </header>
-    <div className="eq-account-card eq-stack">
-      <dl className="eq-profile-details">
-        <div><dt>Member since</dt><dd><time dateTime={joined}>{new Intl.DateTimeFormat('en-GB', {
-          dateStyle: 'medium', timeZone: 'UTC',
-        }).format(new Date(joined))}</time></dd></div>
-        {organisation && <div><dt>School or organisation</dt><dd>{organisation}</dd></div>}
-      </dl>
-      <div className="eq-profile-actions">
-        <Link href="/hub" className="eq-btn eq-btn--primary">Game Hub</Link>
-        <Link href="/account/settings#profile" className="eq-btn eq-btn--outline">Edit profile</Link>
-        {teacher && <Link href={teacherSpace ? '/account/player' : '/account/teacher'} className="eq-btn eq-btn--secondary">
-          {teacherSpace ? 'Switch to Player Space' : 'Switch to Teacher Space'}
-        </Link>}
-      </div>
+    <div className="eq-profile-content">
+      <section className={teacherSpace ? 'eq-card eq-account-card' : ''}>
+        <h2 className="eq-subheading">{teacherSpace ? 'Account information' : 'Profile information'}</h2>
+        <dl className="eq-profile-details">
+          <div><dt>Display name</dt><dd>{profile.display_name}</dd></div>
+          {email && <div><dt>Email address</dt><dd>{email}</dd></div>}
+          <div><dt>Account type</dt><dd><span className="eq-tag">{role}</span></dd></div>
+          {teacherSpace && <div><dt>Member since</dt><dd>{date}</dd></div>}
+        </dl>
+      </section>
+      {teacherSpace && <div className="eq-stack">
+        <section className="eq-card eq-account-card">
+          <h2 className="eq-subheading">Professional information</h2>
+          <dl className="eq-profile-details"><div><dt>School or organisation</dt><dd>{organisation || '—'}</dd></div></dl>
+        </section>
+        <section className="eq-card eq-account-card eq-stack">
+          <h2 className="eq-subheading">Account actions</h2>
+          <div className="eq-profile-actions">
+            <Link href="/account/settings#profile" className="eq-btn eq-btn--outline">Edit profile</Link>
+            <Link href="/account/settings#security" className="eq-btn eq-btn--outline">Change password</Link>
+          </div>
+        </section>
+      </div>}
+    </div>
+    <div className="eq-profile-actions">
+      <Link href="/hub" className="eq-btn eq-btn--outline">Game Hub</Link>
+      {teacher && <Link href={teacherSpace ? '/account/player' : '/account/teacher'} className="eq-btn eq-btn--secondary">
+        {teacherSpace ? 'Switch to Player Space' : 'Switch to Teacher Space'}
+      </Link>}
     </div>
   </section>;
 }

@@ -173,3 +173,82 @@
 @media (max-width: 25rem) {
   .eq-account-header-actions { margin-inline-start: 0; }
 }
+
+.eq-avatar-art { display:block; inline-size:100%; block-size:100%; background-size:400% 300%; }
+.eq-avatar-art--characters { background-image:url('/englishquest/avatar-characters.png'); }
+.eq-avatar-art--animals { background-image:url('/englishquest/avatar-animals.png'); }
+.eq-avatar-symbol { font-size:clamp(1.2rem,4vw,2.4rem); }
+.eq-avatar-picker-trigger { display:grid; justify-items:center; gap:.3rem; padding:.25rem; color:var(--eq-color-brand-dark); cursor:pointer; }
+.eq-avatar-dialog { width:min(38rem,calc(100vw - 1.5rem)); max-height:calc(100dvh - 1.5rem); margin:auto; overflow:auto; padding:clamp(.85rem,4vw,1.6rem); color:var(--eq-color-ink); }
+.eq-avatar-dialog::backdrop { background:#30204770; }
+.eq-avatar-dialog-header,.eq-avatar-dialog-footer { display:flex; align-items:center; gap:.5rem; justify-content:space-between; }
+.eq-avatar-dialog-footer { flex-wrap:wrap; justify-content:flex-end; margin-top:.85rem; }
+.eq-avatar-preview { display:flex; align-items:center; gap:.35rem; margin-inline-end:auto; font-size:var(--eq-text-xs); }
+.eq-avatar-categories { display:flex; flex-wrap:wrap; gap:.35rem; margin:.45rem 0 .75rem; }
+.eq-avatar-categories button { padding:.5rem .85rem; min-height:2.75rem; border:1px solid var(--eq-color-line); border-radius:.6rem; }
+.eq-avatar-categories button[aria-pressed=true] { color:white; background:var(--eq-color-brand); }
+.eq-avatar-grid { display:grid; grid-template-columns:repeat(6,minmax(0,1fr)); gap:.4rem; }
+.eq-avatar-grid button { display:grid; place-items:center; position:relative; border:2px solid transparent; border-radius:.75rem; aspect-ratio:1; min-height:2.75rem; padding:0; cursor:pointer; }
+.eq-avatar-grid .eq-avatar { width:100%; height:100%; border-radius:.55rem; }
+.eq-avatar-grid button[aria-pressed=true] { border-color:var(--eq-color-brand-dark); }
+.eq-avatar-grid button[aria-pressed=true]::after { content:'✓'; position:absolute; inset:.1rem .1rem auto auto; font-size:.75rem; padding:0 .25rem; color:white; background:var(--eq-color-brand-dark); border-radius:1rem; }
+@media (max-width:29rem) { .eq-avatar-grid { grid-template-columns:repeat(4,minmax(0,1fr)); } }
+
+.eq-profile-reference { display:grid; gap:1rem; }
+.eq-profile-reference .eq-profile-hero {
+  border-radius:var(--eq-radius-lg); background:
+    url('/englishquest/account-play.png') right 4% center / min(34%,21rem) auto no-repeat,
+    radial-gradient(ellipse at 75% 100%, #d9c5f6 0 29%, transparent 29.5%),
+    linear-gradient(150deg,#eee4fa,#f3e9fb);
+}
+.eq-profile-reference[data-space=teacher] .eq-profile-hero {
+  background:
+    url('/englishquest/account-books.png') right 4% center / min(34%,21rem) auto no-repeat,
+    radial-gradient(ellipse at 72% 100%, #cce4ce 0 29%, transparent 29.5%),
+    linear-gradient(145deg,#dcebd6,#edf3e6);
+}
+.eq-profile-hero-copy { max-inline-size:60%; min-inline-size:0; overflow-wrap:anywhere; }
+.eq-profile-reference .eq-profile-name { font-size:clamp(1.6rem,4vw,2.65rem); line-height:1.12; color:var(--eq-color-ink); }
+.eq-profile-reference .eq-avatar--large { inline-size:clamp(4rem,14vw,10rem); block-size:clamp(4rem,14vw,10rem); border:4px solid white; }
+.eq-profile-reference .eq-profile-hero .eq-btn { margin-block-start:.65rem; }
+.eq-profile-email { color:var(--eq-color-muted); }
+.eq-profile-content { display:grid; gap:.75rem; }
+.eq-profile-reference[data-space=teacher] .eq-profile-content { grid-template-columns:repeat(auto-fit,minmax(min(100%,21rem),1fr)); align-items:start; }
+.eq-profile-reference .eq-profile-details { margin-block-start:.65rem; }
+.eq-profile-reference .eq-profile-details > div { background:#fffdfb; border:1px solid var(--eq-color-line); }
+.eq-profile-reference[data-space=teacher] .eq-profile-details { grid-template-columns:1fr; }
+.eq-profile-reference[data-space=teacher] .eq-profile-details > div { border:0; border-block-end:1px solid var(--eq-color-line); border-radius:0; padding:.45rem 0; }
+.eq-settings-intro {
+  padding:clamp(.65rem,2.6vw,1.75rem); padding-inline-end:min(28vw,17rem);
+  background:url('/englishquest/account-stationery.png') right center / min(26%,16rem) auto no-repeat,
+    linear-gradient(120deg,#fbf4ec,var(--eq-color-lavender)); border-radius:var(--eq-radius-lg);
+}
+.eq-settings-profile-form { display:grid; grid-template-columns:auto minmax(0,1fr); align-items:center; gap:1rem; }
+.eq-settings-nav a[aria-current] { color:white; background:var(--eq-color-brand); }
+.eq-hub-screen .eq-hub-intro {
+  background:url('/englishquest/account-play.png') right 3% center / min(33%,19rem) auto no-repeat,
+    linear-gradient(160deg,#efe4fa 0 49%,#f7edd6 65%,#def0e8);
+  padding-inline-end:min(35%,20rem);
+}
+.eq-hub-screen .eqh-gameCard { background:#fffdfc; box-shadow:0 4px 13px #48315017; }
+@media (max-width:38rem) {
+  .eq-profile-reference .eq-profile-hero,.eq-profile-reference[data-space=teacher] .eq-profile-hero,
+  .eq-settings-intro,.eq-hub-screen .eq-hub-intro { background-size:0,auto,auto; padding-inline-end:1rem; }
+  .eq-profile-hero-copy { max-inline-size:none; }
+}
+@media (max-width:26rem) { .eq-settings-profile-form { grid-template-columns:1fr; justify-items:stretch; } }
+.eq-hub-screen .eq-hub-intro,.eq-settings-intro { background-size:auto min(100%,8.5rem),auto; }
+.eq-account-disclosure summary.eq-security-summary { display:flex; align-items:center; justify-content:space-between; gap:.4rem 1rem; flex-wrap:wrap; list-style:none; }
+.eq-security-summary::-webkit-details-marker { display:none; }
+.eq-security-summary > span:first-child { display:grid; overflow-wrap:anywhere; gap:.2rem; }
+.eq-security-summary small { color:var(--eq-color-muted); }
+.eq-security-action { padding:.375rem .625rem; color:var(--eq-color-brand-dark); border:1px solid #dacee7; border-radius:.5rem; }
+.eq-account-danger { display:flex; gap:1rem; align-items:center; justify-content:space-between; flex-wrap:wrap; }
+.eq-account-danger h3 { color:var(--eq-color-error); }
+@media (min-width:64rem) {
+  .eq-hub-screen .eqh-gameGrid { grid-template-columns:repeat(5,minmax(0,1fr)); }
+  .eq-hub-screen .eqh-gameInfo h3 { font-size:clamp(.95rem,1.4vw,1.15rem); }
+}
+@media (max-width:38rem) {
+  .eq-hub-screen .eq-hub-intro,.eq-settings-intro { background-size:0,auto; }
+}

@@ -244,7 +244,7 @@ if (['auth-test', 'auth-dev', 'mail-test', 'preview-app'].includes(task)) {
       + "INSERT INTO eq_local.phase_one VALUES ('" + phase + "'); COMMIT;"));
   }
   assert(sql("SELECT version FROM eq_local.phase_one WHERE version = '" + phase + "';") === phase, 'Unexpected Phase 1 version');
-  for (const migration of ['20261215010000_profile_self_service', '20261215020000_expand_profile_avatars']) {
+  for (const migration of ['20261215010000_profile_self_service', '20261215020000_expand_profile_avatars', '20261216000000_profile_avatar_categories']) {
     if (sql("SELECT count(*) FROM eq_local.phase_one WHERE version = '" + migration + "';") === '0') {
       const source = read('migrations/' + migration + '.sql');
       assert(source.startsWith('BEGIN;') && source.trimEnd().endsWith('COMMIT;'));

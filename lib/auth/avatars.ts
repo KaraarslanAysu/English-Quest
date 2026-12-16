@@ -11,7 +11,34 @@ export const avatars = [
   { id: 'nova', label: 'Nova', tone: 'lavender', skin: '#6e4037', hair: '#1e1b26', cut: 'wrap', shirt: '#65529b' },
   { id: 'pearl', label: 'Pearl', tone: 'rose', skin: '#f2c5a5', hair: '#5d4b44', cut: 'sweep', shirt: '#954959' },
   { id: 'cedar', label: 'Cedar', tone: 'gold', skin: '#c18863', hair: '#573c2b', cut: 'crop', shirt: '#836135' },
+  { id: 'luna', label: 'Luna', tone: 'mint' },
+  { id: 'milo', label: 'Milo', tone: 'mint' },
+  { id: 'olive', label: 'Olive', tone: 'mint' },
+  { id: 'jade', label: 'Jade', tone: 'mint' },
+  { id: 'fox', label: 'Fox', tone: 'mint' },
+  { id: 'cat', label: 'Cat', tone: 'mint' },
+  { id: 'dog', label: 'Dog', tone: 'mint' },
+  { id: 'rabbit', label: 'Rabbit', tone: 'mint' },
+  { id: 'panda', label: 'Panda', tone: 'mint' },
+  { id: 'bear', label: 'Bear', tone: 'mint' },
+  { id: 'owl', label: 'Owl', tone: 'mint' },
+  { id: 'frog', label: 'Frog', tone: 'mint' },
+  { id: 'otter', label: 'Otter', tone: 'mint' },
+  { id: 'lion', label: 'Lion', tone: 'mint' },
+  { id: 'koala', label: 'Koala', tone: 'mint' },
+  { id: 'penguin', label: 'Penguin', tone: 'mint' },
 ] as const;
+
+export const avatarGroups = [
+  { id: 'characters', label: 'Characters' },
+  { id: 'animals', label: 'Animals' },
+  { id: 'icons', label: 'Icons' },
+] as const;
+
+export function avatarGroup(id: unknown) {
+  const index = avatars.findIndex(avatar => avatar.id === id);
+  return index < 4 ? 'icons' : index < 16 ? 'characters' : 'animals';
+}
 
 export function avatarFor(id: unknown) {
   return avatars.find(avatar => avatar.id === id) ?? avatars[0];

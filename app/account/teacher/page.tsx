@@ -10,5 +10,5 @@ export default function Teacher() {
 async function TeacherContent() {
   const { profile, teacher, user } = await profileSession();
   if (!teacher) redirect('/account/player');
-  return <ProfileCard profile={profile} joined={user.created_at} teacherSpace teacher organisation={teacher.organisation_name} />;
+  return <ProfileCard profile={profile} email={user.email} joined={user.created_at} teacherSpace teacher organisation={teacher.organisation_name} />;
 }

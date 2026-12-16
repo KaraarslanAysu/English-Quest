@@ -8,5 +8,5 @@ export default function Player() {
 
 async function PlayerContent() {
   const { profile, teacher, user } = await profileSession();
-  return <ProfileCard profile={profile} joined={user.created_at} teacherSpace={false} teacher={Boolean(teacher)} />;
+  return <ProfileCard profile={profile} email={user.email} joined={user.created_at} teacherSpace={false} teacher={Boolean(teacher)} />;
 }

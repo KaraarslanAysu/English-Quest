@@ -8,9 +8,9 @@ export default function DeleteAccountDialog() {
   const dialog = useRef<HTMLDialogElement>(null);
   const trigger = useRef<HTMLButtonElement>(null);
   const title = useId();
-  return <section className="eq-account-danger eq-stack" aria-labelledby={title + '-section'}>
-    <h3 className="eq-subheading" id={title + '-section'}>Delete local test account</h3>
-    <p>Permanently delete this account and its profiles.</p>
+  return <section className="eq-account-danger" aria-labelledby={title + '-section'}>
+    <div><h3 className="eq-subheading" id={title + '-section'}>Delete local test account</h3>
+    <p>Permanently delete this account and its profiles.</p></div>
     <button ref={trigger} type="button" className="eq-btn eq-btn--outline" onClick={() => dialog.current?.showModal()}>
       Delete account…
     </button>
