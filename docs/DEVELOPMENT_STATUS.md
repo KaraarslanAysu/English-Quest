@@ -186,3 +186,7 @@ node supabase/local/run.mjs oauth oauth-app
 ```
 
 Open [local sign-in](http://127.0.0.1:56631/sign-in). To stop, exit the app with Ctrl+C and run `node supabase/local/run.mjs oauth stop`. To restart with the same configuration, run `node supabase/local/run.mjs oauth resume` followed by `node supabase/local/run.mjs oauth oauth-app`. Bootstrap runs only for a newly created empty project. Stop preserves its volumes. Credential changes require recreating the OAuth Auth service under separate review because resuming existing containers preserves their configuration.
+
+Keep each credential assignment on a single physical line. A wrapped value can cause the CLI to reject the environment file before any services start. The runner reports a fixed diagnostic without printing CLI output and can reuse the verified empty OAuth bridge left by an interrupted first start. Existing containers or volumes still block a fresh start.
+
+The corrected OAuth setup passed CLI startup, service health, Docker and OS loopback checks, synthetic bootstrap and local sign-in rendering with the Google control. The provider consent and callback flow remain open for interactive testing.

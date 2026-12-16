@@ -40,7 +40,16 @@ function run(bin, args, opts = {}) {
   const result = spawnSync(bin, args, { encoding: 'utf8', env, timeout: 60000, maxBuffer: 32 * 1024 * 1024, ...opts });
   if (result.status !== 0) {
     const issue = (result.stderr || '').match(/Unexpected column metadata|Unexpected constraints|Unexpected policies|permission denied|address already in use|connection refused|assertion failed|unhealthy|out of memory|already exists/i);
-    throw Error(bin + ' failed: ' + (issue?.[0] ?? 'check local service health and configuration'));
+    const diagnostic = (result.stdout || '') + '\n' + (result.stderr || '');
+    const reason = [
+      [/environment variable.*(?:unset|not set|missing|not found|required)|(?:missing|unset).*environment variable/i, 'required environment variable unavailable'],
+      [/failed to parse environment file/i, 'invalid .env syntax; put each assignment on one line'],
+      [/failed to parse|failed to load config|decoding|invalid config/i, 'invalid local CLI configuration'],
+      [/no such (?:container|object)|no such (?:network|image)/i, 'required Docker resource absent'],
+      [/failed to pull|pull access denied/i, 'container image unavailable'],
+    ].find(([pattern]) => pattern.test(diagnostic))?.[1];
+    throw Error(bin + ' ' + args[0] + ' failed: ' + (reason ?? issue?.[0] ??
+      (result.error?.code === 'ETIMEDOUT' ? 'timed out' : 'unrecognized local failure (output withheld)')));
   }
   return result.stdout.trim();
 }
@@ -129,9 +138,14 @@ if (mailConfig) {
     else assert(realpathSync(target) === target && source.equals(readFileSync(target)), 'Unexpected Mailpit template');
   }
 }
+let reuseEmptyOAuthBridge = false;
 if (task === 'start' || task === 'oauth-check') {
   for (const [kind, flag, format] of [['ps', '-a', '{{.Names}}'], ['volume', 'ls', '{{.Name}}'], ['network', 'ls', '{{.Name}}']]) {
-    assert(!docker(kind, flag, '--format', format).includes(project), 'Existing project resources');
+    const names = docker(kind, flag, '--format', format).split('\n').filter(name => name.includes(project));
+    if (mode === 'oauth' && kind === 'network' && names.length === 1 && names[0] === network) {
+      assert(!Object.keys(verifyNetwork().Containers ?? {}).length, 'OAuth bridge is in use');
+      reuseEmptyOAuthBridge = true;
+    } else assert(!names.length, 'Existing project resources');
   }
   for (const port of [api - 1, api, api + 1, ...(mailEnabled ? [mailPort, appPort] : mode === 'oauth' ? [appPort] : [])]) {
     await new Promise((ok, fail) => {
@@ -146,7 +160,7 @@ if (task === 'start' || task === 'oauth-check') {
   if (existsSync(file)) {
     assert(realpathSync(file) === file && readFileSync(file, 'utf8') === config);
   } else writeFileSync(file, config, { flag: 'wx' });
-  docker('network','create','--driver','bridge','--opt',bindingOption+'='+loopback,network);
+  if (!reuseEmptyOAuthBridge) docker('network','create','--driver','bridge','--opt',bindingOption+'='+loopback,network);
   verifyNetwork();
   stopOnFailure = true;
   console.log('Local ports available, starting platform services');
