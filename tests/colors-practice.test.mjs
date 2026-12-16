@@ -30,6 +30,8 @@ test('each quiz round has four distinct catalog colors and skips the previous an
 test('pronunciation rejects remote or wrong-accent voices and only succeeds after completed speech', async (context) => {
   const localUK = { lang: 'en_GB', localService: true };
   const remoteUS = { lang: 'en-US', localService: false };
+  const localUS = { lang: 'en-US', localService: true };
+  let voices = [remoteUS, localUK];
   assert.equal(findLocalVoice([remoteUS, localUK], 'en-US'), undefined);
 
   let utterance;
@@ -38,7 +40,7 @@ test('pronunciation rejects remote or wrong-accent voices and only succeeds afte
   const oldUtterance = globalThis.SpeechSynthesisUtterance;
   globalThis.window = { speechSynthesis: {
     speaking: true,
-    getVoices: () => [remoteUS, localUK],
+    getVoices: () => voices,
     speak: value => { utterance = value; },
     cancel: () => { cancelled++; },
   } };
@@ -67,6 +69,18 @@ test('pronunciation rejects remote or wrong-accent voices and only succeeds afte
   utterance.onstart();
   utterance.onend();
   assert.equal(await success, 'played');
+
+  voices = [remoteUS, localUK, localUS];
+  const uk = player.play('Grey', 'en-GB', 1);
+  const ukUtterance = utterance;
+  const us = player.play('Gray', 'en-US', 1);
+  assert.equal(await uk, 'cancelled');
+  assert.equal(ukUtterance.onend, null);
+  assert.equal(utterance.voice, localUS);
+  assert.equal(utterance.lang, 'en-US');
+  utterance.onstart();
+  utterance.onend();
+  assert.equal(await us, 'played');
 });
 
 test('a configured static clip can complete or cancel without starting speech', async (context) => {
