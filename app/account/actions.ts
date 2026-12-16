@@ -2,7 +2,7 @@
 
 import { minimumPasswordLength } from '@/lib/auth/password';
 
-import { createClient } from '@supabase/supabase-js';
+import { createClient, type User } from '@supabase/supabase-js';
 import { revalidatePath } from 'next/cache';
 import { redirect } from 'next/navigation';
 import { avatarFor } from '@/lib/auth/avatars';
@@ -80,7 +80,10 @@ export async function activateTeacher() {
   redirect('/account/settings?status=' + (error ? 'failed' : 'teacher-enabled') + '#teacher-space');
 }
 
-async function reauthenticate(data: FormData, email: string | undefined, id: string) {
+async function reauthenticate(data: FormData, user: User) {
+  const { email, id, identities } = user;
+  // Provider-only identities require a separate, recent provider proof for sensitive changes.
+  if (!identities?.some(identity => identity.provider === 'email')) return false;
   if (!email || !field(data, 'currentPassword')) return false;
   const client = createClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!, {
     auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false },
@@ -99,7 +102,7 @@ export async function updateEmail(data: FormData) {
   const { client, user } = await accountSession(true);
   const email = validEmail(field(data, 'email'));
   if (!email || email.toLowerCase() === user.email?.toLowerCase()) securityResult('invalid');
-  if (!await reauthenticate(data, user.email, user.id)) securityResult('reauthenticate');
+  if (!await reauthenticate(data, user)) securityResult('reauthenticate');
   const { error } = await client.auth.updateUser({ email }, { emailRedirectTo: localAuthOrigin() + '/auth/confirm?flow=email-change' });
   securityResult(error ? 'failed' : 'email-pending');
 }
@@ -108,7 +111,7 @@ export async function updatePassword(data: FormData) {
   const { client, user } = await accountSession(true);
   const password = field(data, 'password');
   if (password.length < minimumPasswordLength || password !== field(data, 'confirmPassword')) securityResult('invalid');
-  if (!await reauthenticate(data, user.email, user.id)) securityResult('reauthenticate');
+  if (!await reauthenticate(data, user)) securityResult('reauthenticate');
   const { error } = await client.auth.updateUser({ password });
   securityResult(error ? 'failed' : 'saved');
 }
@@ -117,7 +120,7 @@ export async function deleteLocalAccount(data: FormData) {
   const { client, user } = await accountSession(true);
   const key = process.env.EQ_LOCAL_AUTH_ADMIN_KEY;
   if (!key || field(data, 'confirmation') !== 'DELETE' ||
-      !await reauthenticate(data, user.email, user.id)) redirect('/account/settings?status=reauthenticate');
+      !await reauthenticate(data, user)) redirect('/account/settings?status=reauthenticate');
 
   const admin = createClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, key, {
     auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false },
