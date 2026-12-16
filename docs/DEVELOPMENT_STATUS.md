@@ -239,3 +239,11 @@ Google sign-in requests `prompt=select_account`. A live initiation probe verifie
 Player sign-in, completed onboarding and selection of Player Space land on the homepage. Teacher Space retains its destination and links to the homepage catalogue. Legacy `/hub` requests redirect to the homepage. The existing catalogue and covers remain on the same entry point for guests and signed-in users.
 
 Public launch still requires final visual approval, a verified Google-only sensitive-operation step-up and resolution of public account eligibility and child-safeguarding requirements. Production database migration adoption and permission hardening remain separate. Phase 1J has not started.
+
+### Colors Practice
+
+Colors is available at `/learning/colors` from Learning / Practice. Explore and Listen & Find share 16 color definitions. The listening quiz accepts an answer after pronunciation completes. Accent and speed persist when switching views.
+
+The provider-independent pronunciation player supports optional approved accent-specific MP3s. Colors currently uses on-device browser voices that match the selected accent exactly. If unavailable, it shows a playback message and leaves the round unscored. Sonia Neural (UK) and Guy Neural (US) remain preferred candidates for future recordings. Confirm distribution and commercial rights before adding static pronunciation assets. No existing Alphabet recordings or rejected Kokoro samples are used.
+
+Local browser checks covered 320–1920 px, category filters, UK/US spelling, audio cancellation on settings changes, correct and incorrect answers with US speech, round progression and reset, and Explore after reloading the quiz. The browser exposed no on-device UK voice, so the unavailable-audio state and disabled score inputs were verified for UK. The isolated production build and all 52 automated tests passed.

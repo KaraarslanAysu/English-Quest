@@ -397,12 +397,13 @@ if (task === 'app') {
     const legacy = await fetch('http://127.0.0.1:' + port + '/hub', { redirect: 'manual', signal: AbortSignal.timeout(15000) });
     assert.equal(legacy.status, 307);
     assert.equal(legacy.headers.get('location'), '/');
-    for (const path of ['/', '/learning/alphabet', ...['hangman', 'hangman/teacher', 'sentence-scramble',
+    for (const path of ['/', '/learning/alphabet', '/learning/colors', ...['hangman', 'hangman/teacher', 'sentence-scramble',
       'sentence-scramble/teacher', 'number-balloons', 'house-parts', 'who-is-it'].map(p => '/games/' + p)]) {
       const res = await fetch('http://127.0.0.1:' + port + path, { redirect: 'error', signal: AbortSignal.timeout(15000) });
       const html = await res.text();
       assert.equal(res.status, 200);
-      if (path === '/') assert(html.includes('Practice with Hangman') && !html.includes('Inactive fixture'));
+      if (path === '/') assert(html.includes('Practice with Hangman') && !html.includes('Inactive fixture') && html.includes('/learning/colors'));
+      if (path === '/learning/colors') assert(html.includes('English Colors') && html.includes('16 Colors'));
       console.log(path, res.status);
     }
   } finally { server.kill(); }

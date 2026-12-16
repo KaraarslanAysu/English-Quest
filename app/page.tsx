@@ -77,7 +77,7 @@ export default function Home({ searchParams }: { searchParams: Promise<{ status?
                 <div className="eqh-alphabetArt" aria-hidden="true"><span>A</span><span>B</span><span>C</span></div>
                 <div><h3 className="eq-subheading">Alphabet</h3><p>Learn letters and sounds from A to Z, then put them into practice.</p><span className="eqh-inlineLink">Start practice <Icon name="arrow"/></span></div>
               </Link>
-              <article className="eq-card eqh-practiceCard"><span className="eqh-practiceIcon"><Icon name="book"/></span><h3 className="eq-subheading">Topic Practice</h3><p>Reinforce vocabulary and expressions by topic.</p><span className="eqh-soon">Vocabulary · Coming soon</span></article>
+              <Link href="/learning/colors" className="eq-card eqh-practiceCard eq-card--interactive eq-lift"><span className="eqh-practiceIcon"><Icon name="book"/></span><h3 className="eq-subheading">Colors</h3><p>Explore English color names and match the shades you hear.</p><span className="eqh-inlineLink">Start practice <Icon name="arrow"/></span></Link>
               <article className="eq-card eqh-practiceCard"><span className="eqh-practiceIcon"><Icon name="target"/></span><h3 className="eq-subheading">Skill Practice</h3><p>Grammar, listening and reading practice.</p><span className="eqh-soon">Coming soon</span></article>
             </div>
           </div>
