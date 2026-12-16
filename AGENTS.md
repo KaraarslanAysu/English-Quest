@@ -39,6 +39,7 @@ Pause for material architecture changes, unresolved security concerns, external 
 <!-- BEGIN:englishquest-shared-components -->
 ## Shared React components
 
+- Follow the [standard for new games](docs/shared-game-components.md#standard-for-new-games). Refine existing games as part of related feature work.
 - Review `docs/shared-game-components.md` and `components/game/` before introducing a new abstraction.
 - Pass state and callbacks through props. Keep game-specific rules, scoring, timing, navigation and visual identity in their respective modules.
 - Reuse components only where behaviour genuinely matches. Test existing and updated behaviour before replacing implementations.
