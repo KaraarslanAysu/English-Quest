@@ -3,9 +3,9 @@
 import Link from 'next/link';
 import { useRef } from 'react';
 import { signOut } from '@/app/(auth)/actions';
-import { switchWorkspace } from '@/app/account/actions';
 import { profilePath, type Workspace } from '@/lib/auth/workspace';
 import { Avatar } from './Avatar';
+import WorkspaceSwitchDialog from './WorkspaceSwitchDialog';
 
 export default function AccountMenu({ name, avatar, teacher, workspace }: { name: string; avatar: string; teacher: boolean; workspace: Workspace }) {
   const menu = useRef<HTMLDetailsElement>(null);
@@ -19,8 +19,15 @@ export default function AccountMenu({ name, avatar, teacher, workspace }: { name
   }
 
   return <details ref={menu} className="eq-account-menu"
-    onBlur={event => { if (!event.currentTarget.contains(event.relatedTarget)) close(); }}
-    onKeyDown={event => { if (event.key === 'Escape' && menu.current?.open) { event.preventDefault(); close(true); } }}>
+    onBlur={event => {
+      if (!event.currentTarget.contains(event.relatedTarget) && !event.currentTarget.querySelector('dialog[open]')) close();
+    }}
+    onKeyDown={event => {
+      if (event.key === 'Escape' && event.currentTarget.open && !event.currentTarget.querySelector('dialog[open]')) {
+        event.preventDefault();
+        close(true);
+      }
+    }}>
     <summary ref={control} className="eq-account-menu-trigger">
       <Avatar id={avatar} />
       <span className="eq-account-menu-identity">
@@ -32,9 +39,7 @@ export default function AccountMenu({ name, avatar, teacher, workspace }: { name
       <Link href="/hub" onClick={() => close()}>Game Hub</Link>
       <Link href={profilePath(workspace)} onClick={() => close()}>My profile</Link>
       {teacher
-        ? <form action={switchWorkspace.bind(null, teacherSpace ? 'player' : 'teacher')}>
-          <button>{teacherSpace ? 'Switch to Player Space' : 'Switch to Teacher Space'}</button>
-        </form>
+        ? <WorkspaceSwitchDialog key={workspace} target={teacherSpace ? 'player' : 'teacher'} />
         : <Link href="/account/settings#teacher-space" onClick={() => close()}>Enable Teacher Space</Link>}
       <Link href="/account/settings" onClick={() => close()}>Account settings</Link>
       <form action={signOut}><button>Sign out</button></form>

@@ -1,10 +1,11 @@
 import Link from 'next/link';
-import { switchWorkspace } from '@/app/account/actions';
+import type { Workspace } from '@/lib/auth/workspace';
 import { Avatar } from './Avatar';
+import WorkspaceSwitchDialog from './WorkspaceSwitchDialog';
 
-export function ProfileCard({ profile, email, joined, teacherSpace, organisation, teacher }:
+export function ProfileCard({ profile, email, joined, teacherSpace, organisation, workspace }:
   { profile: { display_name: string; avatar_id: string }; email?: string; joined: string; teacherSpace: boolean;
-    organisation?: string | null; teacher: boolean }) {
+    organisation?: string | null; workspace?: Workspace }) {
   const role = teacherSpace ? 'Teacher' : 'Player';
   const date = new Intl.DateTimeFormat('en-GB', { dateStyle: 'medium', timeZone: 'UTC' }).format(new Date(joined));
   return <section className="eq-profile-reference" data-space={teacherSpace ? 'teacher' : 'player'}>
@@ -46,11 +47,8 @@ export function ProfileCard({ profile, email, joined, teacherSpace, organisation
     </div>
     <div className="eq-profile-actions">
       <Link href="/hub" className="eq-btn eq-btn--outline">Game Hub</Link>
-      {teacher && <form action={switchWorkspace.bind(null, teacherSpace ? 'player' : 'teacher')}>
-        <button className="eq-btn eq-btn--secondary">
-          {teacherSpace ? 'Switch to Player Space' : 'Switch to Teacher Space'}
-        </button>
-      </form>}
+      {workspace && <WorkspaceSwitchDialog target={workspace === 'teacher' ? 'player' : 'teacher'}
+        className="eq-btn eq-btn--secondary" />}
     </div>
   </section>;
 }

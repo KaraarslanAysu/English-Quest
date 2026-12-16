@@ -131,11 +131,29 @@
   border: 1px solid var(--eq-color-line); border-radius: var(--eq-radius-md);
   box-shadow: var(--eq-shadow-card); background: var(--eq-color-surface);
 }
-.eq-account-menu-panel a, .eq-account-menu-panel button {
+.eq-account-menu-panel > a, .eq-account-menu-panel > button, .eq-account-menu-panel > form > button {
   display: flex; align-items: center; min-block-size: 2.75rem; inline-size: 100%;
   border-radius: .5rem; padding: .5rem .75rem; color: var(--eq-color-ink); text-align: start;
 }
-.eq-account-menu-panel a:hover, .eq-account-menu-panel button:hover { background: var(--eq-color-lavender); }
+.eq-account-menu-panel > a:hover, .eq-account-menu-panel > button:hover, .eq-account-menu-panel > form > button:hover {
+  background: var(--eq-color-lavender);
+}
+.eq-workspace-dialog {
+  --workspace-accent: var(--eq-color-lavender);
+  --workspace-ink: var(--eq-color-brand-dark);
+  border-block-start: .35rem solid var(--workspace-ink);
+}
+.eq-workspace-dialog[data-space=teacher] {
+  --workspace-accent: #e2f2eb;
+  --workspace-ink: var(--eq-color-success);
+}
+.eq-workspace-dialog h2 { color: var(--workspace-ink); }
+.eq-workspace-confirm {
+  background: var(--workspace-accent);
+  border-color: var(--workspace-ink);
+  color: var(--workspace-ink);
+}
+.eq-workspace-confirm:hover { background: var(--workspace-ink); color: var(--eq-color-surface); }
 .eq-avatar--rose { background: #f7e3e7; }
 .eq-avatar-options {
   display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 4.5rem), 1fr)); gap: .5rem;
