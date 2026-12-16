@@ -1,14 +1,16 @@
+import AccountFeedback from '@/components/account/AccountFeedback';
 import { Suspense } from 'react';
 import { redirect } from 'next/navigation';
 import { profileSession } from '@/lib/auth/profile';
 import { ProfileCard } from '@/components/account/ProfileCard';
 
-export default function Teacher() {
-  return <Suspense fallback={<p role="status">Loading…</p>}><TeacherContent /></Suspense>;
+export default function Teacher(props: { searchParams: Promise<{ status?: string }> }) {
+  return <Suspense fallback={<p role="status">Loading…</p>}><TeacherContent {...props} /></Suspense>;
 }
 
-async function TeacherContent() {
+async function TeacherContent({ searchParams }: { searchParams: Promise<{ status?: string }> }) {
   const { profile, teacher, user } = await profileSession();
   if (!teacher) redirect('/account/player');
-  return <ProfileCard profile={profile} email={user.email} joined={user.created_at} teacherSpace teacher organisation={teacher.organisation_name} />;
+  const { status } = await searchParams;
+  return <><AccountFeedback key={status} status={status} /><ProfileCard profile={profile} email={user.email} joined={user.created_at} teacherSpace teacher organisation={teacher.organisation_name} /></>;
 }

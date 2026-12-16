@@ -3,6 +3,7 @@
 import { minimumPasswordLength } from '@/lib/auth/password';
 
 import { createClient } from '@supabase/supabase-js';
+import { revalidatePath } from 'next/cache';
 import { redirect } from 'next/navigation';
 import { avatarFor } from '@/lib/auth/avatars';
 import { validEmail } from '@/lib/auth/verification';
@@ -35,6 +36,8 @@ export async function onboard(data: FormData) {
       user_id: user.id, organisation_name: organisation || null,
     }, { ignoreDuplicates: true });
     if (teacherError) redirect('/account/onboarding?status=failed');
+    const { error: preferenceError } = await client.auth.updateUser({ data: { active_workspace: 'teacher' } });
+    if (preferenceError) redirect('/account/onboarding?status=failed');
   }
   redirect('/account');
 }
@@ -62,18 +65,17 @@ export async function switchWorkspace(workspace: Workspace) {
   if (workspace === 'teacher') {
     const { data: teacher, error } = await client.from('teacher_profiles')
       .select('user_id').eq('user_id', user.id).maybeSingle();
-    if (error || !teacher) redirect('/account/settings#teacher-space');
+    if (error || !teacher) redirect('/account/settings?status=teacher-required#teacher-space');
   }
   const { error } = await client.auth.updateUser({ data: { active_workspace: workspace } });
-  redirect(error ? '/account/settings?status=failed' : profilePath(workspace));
+  redirect(error ? '/account/settings?status=failed' : profilePath(workspace) + '?status=workspace-' + workspace);
 }
 
 export async function activateTeacher() {
   const { client, user } = await accountSession(true);
   const { error } = await client.from('teacher_profiles').upsert({ user_id: user.id }, { ignoreDuplicates: true });
-  if (error) redirect('/account/settings?status=failed');
-  const { error: preferenceError } = await client.auth.updateUser({ data: { active_workspace: 'teacher' } });
-  redirect(preferenceError ? '/account/settings?status=failed' : '/account/teacher');
+  if (!error) revalidatePath('/', 'layout');
+  redirect('/account/settings?status=' + (error ? 'failed' : 'teacher-enabled') + '#teacher-space');
 }
 
 async function reauthenticate(data: FormData, email: string | undefined, id: string) {

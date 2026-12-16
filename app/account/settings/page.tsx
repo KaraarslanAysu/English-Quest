@@ -5,15 +5,9 @@ import { profileSession } from '@/lib/auth/profile';
 import { AvatarPicker } from '@/components/account/Avatar';
 import DeleteAccountDialog from '@/components/account/DeleteAccountDialog';
 import SettingsNavigation from '@/components/account/SettingsNavigation';
-import { activateTeacher, editProfile, updateEmail, updatePassword } from '../actions';
-
-const messages: Record<string, string> = {
-  saved: 'Changes saved.',
-  'email-pending': 'Follow the links in Mailpit to confirm the email change.',
-  reauthenticate: 'This action requires your current account password.',
-  invalid: 'Check the fields and try again.',
-  failed: 'The change could not be completed. Try again.',
-};
+import AccountFeedback from '@/components/account/AccountFeedback';
+import TeacherActivationDialog from '@/components/account/TeacherActivationDialog';
+import { editProfile, updateEmail, updatePassword } from '../actions';
 
 export default function Settings(props: { searchParams: Promise<{ status?: string }> }) {
   return <Suspense fallback={<p role="status">Loading…</p>}><SettingsContent {...props} /></Suspense>;
@@ -31,7 +25,7 @@ async function SettingsContent({ searchParams }: { searchParams: Promise<{ statu
     <div className="eq-settings-layout">
       <SettingsNavigation />
       <div className="eq-stack eq-settings-panels">
-        {status && Object.hasOwn(messages, status) && <p className="eq-settings-status" role="status">{messages[status]}</p>}
+        <AccountFeedback key={status} status={status} />
         <section id="profile" className="eq-card eq-account-card eq-stack" aria-labelledby="profile-heading">
           <h2 className="eq-subheading" id="profile-heading">Profile</h2>
           <form className="eq-settings-profile-form" action={editProfile}>
@@ -79,7 +73,7 @@ async function SettingsContent({ searchParams }: { searchParams: Promise<{ statu
               <button className="eq-btn eq-btn--primary">Save organisation</button>
             </form>
             <Link href="/account/teacher">Teacher Profile</Link>
-          </> : <form action={activateTeacher}><button className="eq-btn eq-btn--outline">Enable Teacher Space</button></form>}
+          </> : <TeacherActivationDialog />}
         </section>
       </div>
     </div>

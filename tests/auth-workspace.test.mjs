@@ -8,5 +8,5 @@ test('workspace preferences require Teacher capability to resolve to Teacher Spa
   }
   assert.equal(profilePath(activeWorkspace('teacher', true)), '/account/teacher');
   assert.equal(profilePath(activeWorkspace('player', true)), '/account/player');
-  assert.equal(activeWorkspace(undefined, true), 'teacher');
+  assert.equal(activeWorkspace(undefined, true), 'player');
 });

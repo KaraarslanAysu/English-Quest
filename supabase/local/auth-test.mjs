@@ -50,6 +50,19 @@ export async function verifyAuth(url, status) {
   const ownUpdate = await owner.user.from('profiles').update({ display_name: 'Updated Player', avatar_id: 'fox' })
     .eq('user_id', owner.id).select('avatar_id').single();
   assert.equal(ownUpdate.data?.avatar_id, 'fox');
+  const playerBefore = await owner.user.from('profiles').select('*').eq('user_id', owner.id).single();
+  const teacherBefore = await owner.user.from('teacher_profiles').select('*').eq('user_id', owner.id).single();
+  assert(!playerBefore.error && !teacherBefore.error);
+  for (const workspace of ['teacher', 'player', 'teacher', 'player']) {
+    const changed = await owner.user.auth.updateUser({ data: { active_workspace: workspace } });
+    assert.equal(changed.data.user?.id, owner.id);
+    assert.equal(changed.data.user?.user_metadata.active_workspace, workspace);
+    const playerAfter = await owner.user.from('profiles').select('*').eq('user_id', owner.id).single();
+    const teacherAfter = await owner.user.from('teacher_profiles').select('*').eq('user_id', owner.id).single();
+    assert.deepEqual(playerAfter.data, playerBefore.data);
+    assert.deepEqual(teacherAfter.data, teacherBefore.data);
+  }
+  console.log('Repeated workspace preference changes preserved identity and both profile rows');
   const recovery = await admin.auth.admin.generateLink({ type: 'recovery', email: owner.email });
   assert(!recovery.error, 'Local recovery fixture failed');
   const tokenHash = recovery.data.properties.hashed_token;
@@ -113,7 +126,7 @@ async function verifyRoutes(url, status, admin, email) {
     const reset = await request('/reset-password', { Cookie: cookies });
     assert.equal(reset.status, 200);
     const account = await request('/account', { Cookie: cookies });
-    await assertPageRedirect(account, '/account/teacher');
+    await assertPageRedirect(account, '/hub');
     assert.equal((await request('/account/teacher', { Cookie: cookies })).status, 200);
     console.log('Local SSR callback, session cookies and protected routes passed');
   } finally {

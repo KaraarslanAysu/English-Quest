@@ -1,12 +1,14 @@
+import AccountFeedback from '@/components/account/AccountFeedback';
 import { Suspense } from 'react';
 import { profileSession } from '@/lib/auth/profile';
 import { ProfileCard } from '@/components/account/ProfileCard';
 
-export default function Player() {
-  return <Suspense fallback={<p role="status">Loading…</p>}><PlayerContent /></Suspense>;
+export default function Player(props: { searchParams: Promise<{ status?: string }> }) {
+  return <Suspense fallback={<p role="status">Loading…</p>}><PlayerContent {...props} /></Suspense>;
 }
 
-async function PlayerContent() {
+async function PlayerContent({ searchParams }: { searchParams: Promise<{ status?: string }> }) {
   const { profile, teacher, user } = await profileSession();
-  return <ProfileCard profile={profile} email={user.email} joined={user.created_at} teacherSpace={false} teacher={Boolean(teacher)} />;
+  const { status } = await searchParams;
+  return <><AccountFeedback key={status} status={status} /><ProfileCard profile={profile} email={user.email} joined={user.created_at} teacherSpace={false} teacher={Boolean(teacher)} /></>;
 }

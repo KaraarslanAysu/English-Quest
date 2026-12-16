@@ -256,3 +256,13 @@
 .eq-account-menu-identity { display: grid; min-inline-size: 0; gap: .1rem; text-align: start; }
 .eq-account-menu-identity > span { overflow: hidden; text-overflow: ellipsis; }
 .eq-account-menu-identity > small { color: var(--eq-color-muted); font-size: var(--eq-text-xs); }
+
+.eq-account-toast {
+  position: fixed; z-index: 40; inset-inline-end: 1rem; inset-block-end: 1rem;
+  display: flex; align-items: center; gap: .75rem; max-inline-size: min(28rem, calc(100vw - 2rem));
+  padding: .5rem .65rem .5rem 1rem; border: 1px solid var(--eq-color-line);
+  border-radius: var(--eq-radius-md); background: var(--eq-color-surface);
+  color: var(--eq-color-ink); box-shadow: var(--eq-shadow-card);
+}
+.eq-account-toast[data-error] { background: var(--eq-color-error-bg); }
+.eq-account-toast .eq-account-close { flex: 0 0 auto; }
