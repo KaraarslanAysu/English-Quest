@@ -21,6 +21,12 @@ Discuss work and report results in Turkish. Keep routine reports under 200 words
 
 Pause for material architecture changes, unresolved security concerns, external provider configuration, destructive operations or production changes. Obtain explicit owner approval before changing approved UI, adding or upgrading dependencies, changing schemas or security policies, switching branches, pushing or deploying. Justify dependency upgrades.
 
+## Development priorities
+
+- Build a professional portfolio project with enjoyable, polished English games and a small genuine user base. Near-term work prioritises playable improvements, visual quality, security and maintainability. Monetisation remains a long-term option. Obtain explicit owner approval before introducing paid services or recurring costs.
+- Keep the approved roadmap and implement it incrementally as features deliver practical value. New standalone games can ship throughout the roadmap, alongside improvements to existing games. Keep unimplemented features disabled or clearly marked Coming soon.
+- Build extensible foundations around concrete needs. Avoid premature infrastructure, speculative abstractions, unnecessary dependencies and repetitive planning or documentation. Make routine decisions autonomously within approved scope. Preserve security, data integrity, accessibility, approved game designs and original assets. Keep reports concise and rerun checks relevant to the change.
+
 <!-- BEGIN:englishquest-design-system -->
 ## EnglishQuest design system
 

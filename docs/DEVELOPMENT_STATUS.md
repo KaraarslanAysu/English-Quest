@@ -208,3 +208,9 @@ Google OAuth initiation now resolves the Supabase authorize redirect server-side
 The browser callback regression was isolated to Kong's request-header limit at `/auth/v1/callback`. The logged 400 had no corresponding Auth callback. A synthetic Cookie header above the original 8 KiB buffer reproduced the same 29-byte JSON response. The OAuth runner applies a bounded `4 32k` header buffer only to its own Kong container and checks the setting after service startup. The callback and session hooks are unchanged. Local site-URL fallback errors now redirect to the EnglishQuest sign-in message without retaining callback parameters.
 
 Run `node supabase/local/oauth-callback-test.mjs` while the OAuth app and services are running. It exercises real PKCE initiation, provider-denial and invalid-state callbacks through Kong, the friendly error screen and rejection above the new bound. The probe does not contact Google. A successful provider code exchange still requires the approved tester's manual browser check.
+
+#### Owner-verified Google browser retest
+
+After `1f39321`, the owner confirmed that the approved Google account signed in and reached Game Hub with its existing profile. The unapproved account returned to EnglishQuest sign-in with “Google sign-in could not be completed.” All five playable game covers loaded and neither flow displayed raw JSON. This confirms the browser outcomes. Correlation with the exact rejected callback in local Auth logs and confirmation that it issued neither an application session nor an access token remain pending because the Docker log check was blocked by automatic approval review. Earlier direct Auth probes verified a separate denial for a previously created unlisted identity.
+
+Google-only sensitive account operations, new-account onboarding, end-to-end account isolation in the Google flow and JWT expiry remain open. Phase 1J has not started.
