@@ -81,6 +81,14 @@ test('pronunciation rejects remote or wrong-accent voices and only succeeds afte
   utterance.onstart();
   utterance.onend();
   assert.equal(await us, 'played');
+
+  const updatedUK = { lang: 'en-GB', localService: true };
+  voices = [updatedUK];
+  assert.equal(await player.play('Gray', 'en-US', 1), 'unavailable');
+  const replacement = player.play('Grey', 'en-GB', 1);
+  assert.equal(utterance.voice, updatedUK);
+  player.stop();
+  assert.equal(await replacement, 'cancelled');
 });
 
 test('a configured static clip can complete or cancel without starting speech', async (context) => {
@@ -108,4 +116,9 @@ test('a configured static clip can complete or cancel without starting speech', 
   player.stop();
   assert.equal(await second, 'cancelled');
   assert.equal(audio.paused, true);
+
+  const third = player.play('Red', 'en-GB', 1, '/sample.mp3');
+  audio.onerror();
+  player.stop();
+  assert.equal(await third, 'cancelled');
 });

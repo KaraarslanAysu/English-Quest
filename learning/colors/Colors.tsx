@@ -57,9 +57,12 @@ export default function Colors() {
 
   useEffect(() => {
     // Some browsers discover installed voices asynchronously on the first read.
-    window.speechSynthesis?.getVoices();
-    return cancelPlayback;
-  }, [cancelPlayback]);
+    const cleanup = player.prepare();
+    return () => {
+      cleanup?.();
+      cancelPlayback();
+    };
+  }, [cancelPlayback, player]);
 
   useEffect(() => {
     // A full reload starts on Explore, even if the current history entry was a quiz.
