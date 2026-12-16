@@ -35,3 +35,5 @@
   .eqh-home .eqh-play { font-size:var(--eq-text-sm); }
   .eqh-home .eqh-navLinks { font-size:var(--eq-text-sm); }
 }
+
+.eqh-practiceIcon.eqh-numbersIcon{background:#e2f4eb;color:#146748;font-weight:750}

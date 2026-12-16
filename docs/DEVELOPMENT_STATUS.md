@@ -253,3 +253,11 @@ The development-only audio route serves approved filenames from the Git-ignored 
 Local browser checks covered 320–1920 px, category filters, UK/US spelling, audio cancellation on settings changes, correct and incorrect answers with US speech, round progression and reset, and Explore after reloading the quiz. The browser exposed no on-device UK voice, so the unavailable-audio state and disabled score inputs were verified for UK. The isolated production build and all 52 automated tests passed.
 
 In manual browser testing, the owner confirmed that the utterance reported Samantha (en-US) for US and Daniel (en-GB) for UK at playback time. Both still sounded like the same female voice to the listener. The temporary diagnostics were removed. Browser TTS remains a temporary exact-locale fallback when a static clip is missing or fails. If playback is unavailable, Colors shows a message and leaves the listening question unscored.
+
+### Numbers Practice
+
+The Learning & Practice catalogue links to `/learning/numbers`. Explore includes 29 entries from the local Numbers generation manifest, with filters for 0–10, 11–20 and tens from 30–100. Listen & Find offers four distinct answers and enables scoring after completed audio playback. The filtered Play Numbers sequence reads the number names in order.
+
+The 116 static MP3s come from the supplied Azure Speech Standard (S0) batch: 29 number names and 29 phrases per accent, with en-GB-SoniaNeural for UK and en-US-GuyNeural for US. The development route serves these clips from the Git-ignored `.eq-local/azure-speech/generated/numbers/` directory on the loopback preview. The shared player prioritizes them and keeps exact-locale browser TTS as a fallback. All 116 clips matched the source manifest and passed MPEG frame and byte-for-byte loopback HTTP checks. The recordings remain outside Git and production builds pending the same redistribution-rights confirmation as Colors Practice.
+
+Browser checks covered Explore and quiz layout from 320 to 1920 px, keyboard filtering and answering, UK/Slow quiz playback, score reset, and starting and stopping the playback sequence.
