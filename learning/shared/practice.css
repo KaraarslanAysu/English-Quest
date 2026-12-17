@@ -6,6 +6,14 @@
   --practice-surface: #fff;
   --practice-ink: #29283b;
   --practice-track: #f0f3f8;
+  /* Exact Alphabet brand colors. Topic themes supply the learning surfaces. */
+  --practice-brand-lavender: #eae7fa;
+  --practice-brand-lavender-hover: #ded9f5;
+  --practice-brand-lavender-badge: #ece9fa;
+  --practice-brand-lavender-ink: #8174c7;
+  --practice-brand-control-ink: #7166b5;
+  --practice-brand-control-muted: #77758b;
+  --practice-brand-eyebrow: #9489d0;
   --practice-header-line: #e5eaf0;
   --practice-card-line: #eae8f1;
   --practice-card-shadow: 0 4px 18px rgb(80 70 130 / .035);
@@ -45,8 +53,8 @@
   place-items: center;
   flex: none;
   border-radius: var(--practice-radius-button);
-  background: var(--practice-selected);
-  color: var(--practice-heading);
+  background: var(--practice-brand-lavender);
+  color: var(--practice-brand-lavender-ink);
 }
 .eq-practice-controls,
 .eq-practice-filters { display: flex; flex-wrap: wrap; align-items: center; gap: var(--eq-space-2); }
@@ -68,7 +76,18 @@
   color: var(--practice-heading);
   box-shadow: var(--practice-selection-shadow);
 }
-.eq-practice-mode button:first-child[aria-pressed="true"],
+.eq-practice-controls .eq-practice-group:not(.eq-practice-mode) button,
+.eq-practice-mode button:first-child { color: var(--practice-brand-control-muted); }
+.eq-practice-controls .eq-practice-group:not(.eq-practice-mode) button:hover { background: transparent; }
+.eq-practice-controls .eq-practice-group:not(.eq-practice-mode) button[aria-pressed="true"] {
+  background: white;
+  color: var(--practice-brand-control-ink);
+}
+.eq-practice-mode button:first-child:hover { background: var(--practice-brand-lavender-hover); }
+.eq-practice-mode button:first-child[aria-pressed="true"] {
+  background: var(--practice-brand-lavender);
+  color: var(--practice-brand-lavender-ink);
+}
 .eq-practice-filters button[aria-pressed="true"] { background: var(--practice-selected); }
 .eq-practice-mode button:last-child[aria-pressed="true"] {
   background: var(--practice-action);
@@ -204,11 +223,11 @@
   justify-content: space-between;
   gap: var(--eq-space-3);
 }
-.eq-practice-kicker { color: var(--practice-accent-text); }
+.eq-practice-kicker { color: var(--practice-brand-eyebrow); }
 .eq-practice-count {
   border-radius: var(--eq-radius-pill);
-  background: var(--practice-selected);
-  color: var(--practice-heading);
+  background: var(--practice-brand-lavender-badge);
+  color: var(--practice-brand-lavender-ink);
   font-weight: var(--eq-font-weight-semibold);
 }
 .eq-practice-card {

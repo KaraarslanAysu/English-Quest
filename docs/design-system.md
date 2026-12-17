@@ -20,6 +20,8 @@ Match Alphabet’s 1280 px shell, 24 px desktop/tablet and 12 px mobile gutters,
 
 Define each topic’s banner surface, border, decorative ring, heading, muted copy, accent text, action, selected state, restart and quiz surfaces as `--practice-*` tokens on its root. Use Alphabet’s blue and lavender as the tonal reference. Colors uses peach and terracotta, while Numbers uses mint and muted green. Check normal text contrast against its actual background, including white action labels and badges. Compare both modes against Alphabet at identical browser dimensions and zoom across desktop, tablet and mobile.
 
+Use the exact Alphabet lavender tokens in the shared Practice stylesheet for the header topic icon, active Explore tab, accent and speed controls, section eyebrows and item counts. Topic themes leave these brand tokens alone and supply their own banner, primary action, category filter and learning element colors.
+
 ## Shared style entry point
 
 `app/layout.tsx` loads `app/globals.css`, which imports Tailwind v4 and the shared styles. Reusable classes are defined in `@layer components`, allowing utilities and appropriately scoped local rules to override them. Keep game-specific styles within the relevant game and avoid broad selectors that unintentionally affect other routes.
