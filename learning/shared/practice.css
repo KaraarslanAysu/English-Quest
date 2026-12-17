@@ -346,6 +346,8 @@
   font-size: clamp(.9rem, 1.28vw, 1.32rem);
   line-height: 1.15;
 }
+/* Keep the original label line box when reducing the visible type size. */
+.eq-practice-choice-label > span { font-size: .9em; line-height: 1; }
 .eq-practice-choice .eq-practice-swatch { height: clamp(2.75rem, 3.65vw, 4rem); border-radius: var(--eq-radius-md); }
 .eq-practice-choice:not(:disabled):hover { border-color: var(--practice-action); }
 .eq-practice-choice[data-result="correct"] { background: var(--eq-color-success-bg); border-color: var(--eq-color-success); }

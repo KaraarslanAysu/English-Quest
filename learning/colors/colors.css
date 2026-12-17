@@ -16,3 +16,8 @@
 }
 
 .eq-colors .eq-practice-card[data-active="true"] .eq-practice-swatch-button { box-shadow: none; }
+
+.eq-colors .eq-practice-choice .eq-practice-swatch {
+  width: 82%;
+  justify-self: center;
+}

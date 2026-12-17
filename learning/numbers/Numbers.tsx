@@ -206,7 +206,8 @@ export default function Numbers() {
               disabled={!heard || Boolean(selected)}
               data-result={selected && (item === question.answer ? 'correct' : item.id === selected ? 'incorrect' : undefined)}
               onClick={() => answer(item)}>
-              <NumberPanel item={item} />{item.name}
+              <NumberPanel item={item} />
+              <span className="eq-practice-choice-label"><span>{item.name}</span></span>
             </PracticeChoiceCard>)}
           </div>
           {!selected && <p className="eq-practice-quiz-hint">Select the matching number above</p>}

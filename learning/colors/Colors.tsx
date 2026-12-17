@@ -214,7 +214,8 @@ export default function Colors() {
               disabled={!heard || Boolean(selected)}
               data-result={selected && (color === question.answer ? 'correct' : color.id === selected ? 'incorrect' : undefined)}
               onClick={() => answer(color)}>
-              <Swatch color={color} />{label(color, accent)}
+              <Swatch color={color} />
+              <span className="eq-practice-choice-label"><span>{label(color, accent)}</span></span>
             </PracticeChoiceCard>)}
           </div>
           {selected && <>

@@ -15,6 +15,7 @@
 }
 
 .eq-numbers .eq-practice-swatch {
+  --numbers-digit-size: clamp(2rem, 3.1vw, 3.4rem);
   position: relative;
   isolation: isolate;
   display: grid;
@@ -23,13 +24,14 @@
   border-color: #daeee5;
   background: white;
   color: #146748;
-  font-size: clamp(2rem, 3.1vw, 3.4rem);
+  font-size: var(--numbers-digit-size);
   font-weight: var(--eq-font-weight-bold);
   line-height: 1;
   font-variant-numeric: tabular-nums;
 }
 .eq-numbers .eq-practice-choice .eq-practice-swatch {
   height: clamp(3.8rem, 6vw, 7.1rem);
+  font-size: calc(var(--numbers-digit-size) * .82);
 }
 
 /* Three digits need less visual weight than the single Alphabet glyph. */
