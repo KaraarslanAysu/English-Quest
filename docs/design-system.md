@@ -12,6 +12,12 @@ Preserve the mobile Hangman keyboard and revealed letters in `games/hangman/hang
 
 Check narrow and wide layouts, text wrapping, keyboard operation, visible focus and reduced motion. Review [shared game components](shared-game-components.md) before extracting a control.
 
+## Practice layout
+
+Alphabet Practice (`/learning/alphabet`) is the mandatory visual and layout reference for every Practice page. Match its computed header and main gutters, banner placement, section spacing and grid breakpoints in Explore and Listen & Find. Use `learning/shared/practice-layout.css` for the shared layout and [the Practice typography hierarchy](typography.md#practice-pages) for text. Keep topic palettes, artwork and learning interactions local.
+
+The reference uses a 1280 px shell, 24 px desktop and tablet gutters, and 12 px mobile gutters below 640 px. The listening quiz is capped at 672 px. On mobile, use the header's Listen & Find control in place of the Explore promotional banner, and keep the quiz heading and restart visible.
+
 ## Shared style entry point
 
 `app/layout.tsx` loads `app/globals.css`, which imports Tailwind v4 and the shared styles. Reusable classes are defined in `@layer components`, allowing utilities and appropriately scoped local rules to override them. Keep game-specific styles within the relevant game and avoid broad selectors that unintentionally affect other routes.

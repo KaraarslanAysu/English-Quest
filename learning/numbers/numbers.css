@@ -5,9 +5,6 @@
   --numbers-line: #c7e8d9;
   background: #f5f7f9;
 }
-.eq-numbers .eq-colors-header {
-  padding-inline: max(1rem, calc((100% - 84rem) / 2));
-}
 .eq-numbers .eq-colors-brand-icon,
 .eq-numbers .eq-colors-hero-palette {
   font-weight: var(--eq-font-weight-semibold);
@@ -15,9 +12,6 @@
 .eq-numbers .eq-colors-hero-palette {
   border-radius: var(--eq-radius-lg);
   color: white;
-}
-.eq-numbers .eq-colors-explore {
-  max-width: 87rem;
 }
 .eq-numbers .eq-colors-hero,
 .eq-numbers .eq-colors-quiz-banner {
@@ -43,19 +37,13 @@
   font-variant-numeric: tabular-nums;
 }
 .eq-numbers .eq-colors-example { overflow-wrap: anywhere; }
-.eq-numbers .eq-colors-quiz {
-  max-width: 64rem;
-  gap: clamp(.85rem, 1.3vw, 1.35rem);
-}
 .eq-numbers .eq-colors-counters > div {
   min-height: clamp(4.4rem, 6.8vw, 7.15rem);
 }
 .eq-numbers .eq-colors-question {
   gap: clamp(.65rem, 1.1vw, 1.2rem);
-  padding-block: clamp(1.35rem, 2.4vw, 3rem);
 }
 .eq-numbers .eq-colors-question > .eq-colors-note { width: clamp(3.2rem, 5.3vw, 6.5rem); }
-.eq-numbers .eq-colors-choices { width: min(100%, 46rem); }
 .eq-numbers .eq-colors-choice {
   border-width: 2px;
   padding: clamp(.55rem, 1.15vw, 1.35rem);
@@ -68,7 +56,4 @@
   font-size: var(--eq-text-sm);
   color: var(--colors-muted);
   margin-top: .5rem;
-}
-@media (max-width: 36rem) {
-  .eq-numbers .eq-colors-example-speaker { width: 1.55rem; height: 1.55rem; }
 }

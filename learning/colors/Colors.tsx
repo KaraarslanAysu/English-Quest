@@ -171,31 +171,33 @@ export default function Colors() {
 
   return <div className="eq-colors" data-view={view}>
     <header className="eq-colors-header">
-      <div className="eq-colors-brand">
-        <span className="eq-colors-brand-icon"><Glyph name="palette" /></span>
-        <div><h1>English Colors</h1><p>Listen, learn and practice</p></div>
-      </div>
-      <div className="eq-colors-controls">
-        <div className="eq-colors-group eq-colors-mode" role="group" aria-label="Practice view">
-          <button type="button" aria-pressed={view === 'explore'} onClick={() => selectView('explore')}><Glyph name="grid" /> Explore</button>
-          <button type="button" aria-pressed={view === 'quiz'} onClick={() => selectView('quiz')}><span aria-hidden="true">✦</span> Listen &amp; Find</button>
+      <div className="eq-practice-header-inner">
+        <div className="eq-colors-brand">
+          <span className="eq-colors-brand-icon"><Glyph name="palette" /></span>
+          <div><h1>English Colors</h1><p>Listen, learn and practice</p></div>
         </div>
-        <div className="eq-colors-group" role="group" aria-label="English accent">
-          <button type="button" aria-pressed={accent === 'en-US'} onClick={() => changeAccent('en-US')}><span aria-hidden="true">🇺🇸</span> US</button>
-          <button type="button" aria-pressed={accent === 'en-GB'} onClick={() => changeAccent('en-GB')}><span aria-hidden="true">🇬🇧</span> UK</button>
+        <div className="eq-colors-controls">
+          <div className="eq-colors-group eq-colors-mode" role="group" aria-label="Practice view">
+            <button type="button" aria-pressed={view === 'explore'} onClick={() => selectView('explore')}><Glyph name="grid" /> Explore</button>
+            <button type="button" aria-pressed={view === 'quiz'} onClick={() => selectView('quiz')}><span aria-hidden="true">✦</span> Listen &amp; Find</button>
+          </div>
+          <div className="eq-colors-group" role="group" aria-label="English accent">
+            <button type="button" aria-pressed={accent === 'en-US'} onClick={() => changeAccent('en-US')}><span aria-hidden="true">🇺🇸</span> US</button>
+            <button type="button" aria-pressed={accent === 'en-GB'} onClick={() => changeAccent('en-GB')}><span aria-hidden="true">🇬🇧</span> UK</button>
+          </div>
+          <div className="eq-colors-group" role="group" aria-label="Pronunciation speed">
+            <button type="button" aria-pressed={!slow} onClick={() => changeSpeed(false)}>Normal</button>
+            <button type="button" aria-pressed={slow} onClick={() => changeSpeed(true)}><span aria-hidden="true">🐢</span> Slow</button>
+          </div>
+          {view === 'explore' && <button type="button" className="eq-btn eq-colors-primary" onClick={playSequence}>
+            <span aria-hidden="true">{sequence ? '■' : '▶'}</span> {sequence ? 'Stop' : 'Play Colors'}
+          </button>}
         </div>
-        <div className="eq-colors-group" role="group" aria-label="Pronunciation speed">
-          <button type="button" aria-pressed={!slow} onClick={() => changeSpeed(false)}>Normal</button>
-          <button type="button" aria-pressed={slow} onClick={() => changeSpeed(true)}><span aria-hidden="true">🐢</span> Slow</button>
-        </div>
-        {view === 'explore' && <button type="button" className="eq-btn eq-colors-primary" onClick={playSequence}>
-          <span aria-hidden="true">{sequence ? '■' : '▶'}</span> {sequence ? 'Stop' : 'Play Colors'}
-        </button>}
       </div>
     </header>
 
-    {view === 'explore' ? <main className="eq-colors-explore">
-      <section className="eq-colors-hero" aria-labelledby="colors-intro">
+    {view === 'explore' ? <main className="eq-practice-main">
+      <section className="eq-colors-hero eq-practice-feature" aria-labelledby="colors-intro">
         <div>
           <p className="eq-colors-eyebrow"><span aria-hidden="true">● </span>Listening Game</p>
           <h2 id="colors-intro">Listen &amp; Find</h2>
@@ -211,7 +213,7 @@ export default function Colors() {
         </div>
       </section>
       <section aria-labelledby="colors-catalogue">
-        <div className="eq-colors-catalogue">
+        <div className="eq-colors-catalogue eq-practice-section-heading">
           <div><p className="eq-colors-kicker">Let&apos;s learn together</p><h2 id="colors-catalogue">The Colors</h2></div>
           <div className="eq-colors-filters">
             <div className="eq-colors-group" role="group" aria-label="Color category">
@@ -223,7 +225,7 @@ export default function Colors() {
           </div>
         </div>
         {notice && <p className="eq-colors-notice" role="status">{notice}</p>}
-        <div className="eq-colors-grid">
+        <div className="eq-practice-grid">
           {visibleColors.map(color => <article className="eq-card eq-colors-card" key={color.id}>
             <div className="eq-colors-card-top">
               <span>{color.category}</span>
@@ -240,38 +242,40 @@ export default function Colors() {
           </article>)}
         </div>
       </section>
-    </main> : question && <main className="eq-colors-quiz">
-      <header className="eq-colors-quiz-banner">
-        <span className="eq-colors-note"><Glyph name="note" /></span>
-        <div><p className="eq-colors-eyebrow">Listening Game</p><h2>Listen &amp; Find</h2><p>Which color did you hear?</p></div>
-        <button type="button" className="eq-btn eq-colors-restart" onClick={restart}><span aria-hidden="true">↻</span> Restart</button>
-      </header>
-      <div className="eq-colors-counters">
-        <div className="eq-card"><span>Score</span><strong>{score}</strong></div>
-        <div className="eq-card"><span>Mistakes</span><strong>{mistakes}</strong></div>
-      </div>
-      <section className="eq-card eq-colors-question" aria-labelledby="colors-choose">
-        <span className="eq-colors-note"><Glyph name="note" /></span>
-        <p>Listen to the sound</p>
-        <button type="button" className="eq-btn eq-colors-primary" onClick={() => void playQuestion(question)}>
-          <span aria-hidden="true">▶</span> {playing === 'question' ? 'Playing…' : 'Play Again'}
-        </button>
-        {notice && <p className="eq-colors-notice" role="status">{notice}</p>}
-        <h3 id="colors-choose">Choose the color</h3>
-        <div className="eq-colors-choices">
-          {question.options.map(color => <button type="button" className="eq-colors-choice" key={color.id}
-            disabled={!heard || Boolean(selected)}
-            data-result={selected && (color === question.answer ? 'correct' : color.id === selected ? 'incorrect' : undefined)}
-            onClick={() => answer(color)}>
-            <Swatch color={color} />{label(color, accent)}
-          </button>)}
+    </main> : question && <main className="eq-practice-main">
+      <div className="eq-practice-quiz">
+        <header className="eq-colors-quiz-banner eq-practice-quiz-banner">
+          <span className="eq-colors-note"><Glyph name="note" /></span>
+          <div><p className="eq-colors-eyebrow">Listening Game</p><h2>Listen &amp; Find</h2><p>Which color did you hear?</p></div>
+          <button type="button" className="eq-btn eq-colors-restart" onClick={restart}><span aria-hidden="true">↻</span> Restart</button>
+        </header>
+        <div className="eq-colors-counters eq-practice-quiz-stats">
+          <div className="eq-card"><span>Score</span><strong>{score}</strong></div>
+          <div className="eq-card"><span>Mistakes</span><strong>{mistakes}</strong></div>
         </div>
-        {selected && <>
-          <p className="eq-colors-result" role="status">{selected === question.answer.id ? 'Correct!' :
-            `Not quite. The answer was ${label(question.answer, accent)}.`}</p>
-          <button type="button" className="eq-btn eq-colors-primary" onClick={() => startQuestion(question.answer)}>Next Question →</button>
-        </>}
-      </section>
+        <section className="eq-card eq-colors-question eq-practice-quiz-card" aria-labelledby="colors-choose">
+          <span className="eq-colors-note"><Glyph name="note" /></span>
+          <p>Listen to the sound</p>
+          <button type="button" className="eq-btn eq-colors-primary" onClick={() => void playQuestion(question)}>
+            <span aria-hidden="true">▶</span> {playing === 'question' ? 'Playing…' : 'Play Again'}
+          </button>
+          {notice && <p className="eq-colors-notice" role="status">{notice}</p>}
+          <h3 id="colors-choose">Choose the color</h3>
+          <div className="eq-colors-choices eq-practice-quiz-choices">
+            {question.options.map(color => <button type="button" className="eq-colors-choice" key={color.id}
+              disabled={!heard || Boolean(selected)}
+              data-result={selected && (color === question.answer ? 'correct' : color.id === selected ? 'incorrect' : undefined)}
+              onClick={() => answer(color)}>
+              <Swatch color={color} />{label(color, accent)}
+            </button>)}
+          </div>
+          {selected && <>
+            <p className="eq-colors-result" role="status">{selected === question.answer.id ? 'Correct!' :
+              `Not quite. The answer was ${label(question.answer, accent)}.`}</p>
+            <button type="button" className="eq-btn eq-colors-primary" onClick={() => startQuestion(question.answer)}>Next Question →</button>
+          </>}
+        </section>
+      </div>
     </main>}
   </div>;
 }
