@@ -282,6 +282,21 @@
   border: 1px solid #24355613;
   border-radius: var(--practice-radius-button);
 }
+.eq-practice-emoji-panel {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--eq-space-2);
+  font-size: clamp(var(--eq-text-2xl), 3vw, var(--eq-text-4xl));
+  line-height: 1;
+}
+.eq-practice-panel-marker {
+  padding: var(--eq-space-1) var(--eq-space-2);
+  font-size: var(--eq-text-xs);
+  font-weight: var(--eq-font-weight-semibold);
+  background: var(--practice-surface);
+  color: var(--practice-heading);
+}
 .eq-practice-card h3 {
   font-size: clamp(1rem, 1.28vw, 1.5rem);
   font-weight: var(--eq-font-weight-semibold);

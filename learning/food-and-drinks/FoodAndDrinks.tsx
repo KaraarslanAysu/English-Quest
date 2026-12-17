@@ -12,7 +12,7 @@ export default function FoodAndDrinks() {
       filterLabel="Food and drink category" playLabel="Play All" quizPrompt="Which word did you hear?"
       choicePrompt="Choose the food or drink" items={foodItems} categories={categories}
       visibleItems={foodIn} label={foodLabel} clipSource={foodClip} showExampleIcon={false}
-      renderVisual={item => <span className="eq-practice-swatch" aria-hidden="true"
+      renderVisual={item => <span className="eq-practice-swatch eq-practice-emoji-panel" aria-hidden="true"
         style={{ backgroundColor: foodPastel(item) }}>{item.icon}</span>} />
   );
 }

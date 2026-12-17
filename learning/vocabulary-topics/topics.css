@@ -1,0 +1,50 @@
+.eq-animals {
+  --practice-banner: #fbf3db;
+  --practice-banner-line: #f0dfab;
+  --practice-decoration: #f2e3b2;
+  --practice-ring: #dfc58a;
+  --practice-card-active-border: #b3944b;
+  --practice-heading: #75530f;
+  --practice-muted: #795e2b;
+  --practice-accent-text: #7e5d1b;
+  --practice-action: #8b651e;
+  --practice-action-hover: #72521a;
+  --practice-selected: #f7edcf;
+  --practice-restart: #f5e9c6;
+  --practice-panel-line: #efeadc;
+  --practice-example-surface: #faf7ee;
+}
+
+.eq-days {
+  --practice-banner: #f7eaf6;
+  --practice-banner-line: #eed5eb;
+  --practice-decoration: #eed8ec;
+  --practice-ring: #d7b6d2;
+  --practice-card-active-border: #ad78a1;
+  --practice-heading: #754269;
+  --practice-muted: #79536f;
+  --practice-accent-text: #824a73;
+  --practice-action: #89547f;
+  --practice-action-hover: #734369;
+  --practice-selected: #f5e5f2;
+  --practice-restart: #f1dfee;
+  --practice-panel-line: #eee1ed;
+  --practice-example-surface: #faf3f9;
+}
+
+.eq-months {
+  --practice-banner: #e6f5f3;
+  --practice-banner-line: #cce9e4;
+  --practice-decoration: #d3ebe7;
+  --practice-ring: #a4d3cc;
+  --practice-card-active-border: #659f95;
+  --practice-heading: #265e59;
+  --practice-muted: #396963;
+  --practice-accent-text: #346d65;
+  --practice-action: #36756e;
+  --practice-action-hover: #2b625d;
+  --practice-selected: #ddf1ee;
+  --practice-restart: #d6ede9;
+  --practice-panel-line: #deeeeb;
+  --practice-example-surface: #f1f8f6;
+}
