@@ -10,7 +10,7 @@
 }
 .eq-numbers .eq-colors-brand-icon,
 .eq-numbers .eq-colors-hero-palette {
-  font-weight: 750;
+  font-weight: var(--eq-font-weight-semibold);
 }
 .eq-numbers .eq-colors-hero-palette {
   border-radius: var(--eq-radius-lg);
@@ -38,7 +38,7 @@
   background: linear-gradient(145deg, #edf8f3, #e0f3ea);
   color: var(--colors-accent);
   font-size: clamp(2rem, 3.1vw, 3.4rem);
-  font-weight: 750;
+  font-weight: var(--eq-font-weight-bold);
   line-height: 1;
   font-variant-numeric: tabular-nums;
 }
