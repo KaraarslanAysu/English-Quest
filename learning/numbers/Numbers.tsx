@@ -162,7 +162,7 @@ export default function Numbers() {
 
   return <PracticePage theme="eq-numbers" header={{
     title: 'English Numbers', icon: '123', view, slow, accent: accent === 'en-US' ? 'US' : 'UK',
-    onView: selectView, onAccent: next => changeAccent(next === 'US' ? 'en-US' : 'en-GB'), onSpeed: changeSpeed,
+    onLeave: stop, onView: selectView, onAccent: next => changeAccent(next === 'US' ? 'en-US' : 'en-GB'), onSpeed: changeSpeed,
     sequence: { icon: sequence ? '■' : '▶', label: sequence ? 'Stop' : 'Play Numbers', onPlay: playSequence },
   }}>
     {view === 'explore' ? <>

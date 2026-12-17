@@ -185,7 +185,7 @@ export function VocabularyPractice<Item extends VocabularyItem, Category extends
 
   return <PracticePage theme={theme} header={{
     title, icon, view, slow, accent: accent === 'en-US' ? 'US' : 'UK',
-    onView: selectView, onAccent: next => changeAccent(next === 'US' ? 'en-US' : 'en-GB'), onSpeed: changeSpeed,
+    onLeave: stop, onView: selectView, onAccent: next => changeAccent(next === 'US' ? 'en-US' : 'en-GB'), onSpeed: changeSpeed,
     sequence: { icon: sequence ? '■' : '▶', label: sequence ? 'Stop' : playLabel, onPlay: playSequence },
   }}>
     {view === 'explore' ? <>

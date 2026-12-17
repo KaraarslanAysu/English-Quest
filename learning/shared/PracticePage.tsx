@@ -1,3 +1,4 @@
+import Link from 'next/link';
 import type { ReactNode } from 'react';
 import { PracticeBadge } from './PracticePresentation';
 import './practice.css';
@@ -11,6 +12,7 @@ type PracticeHeaderProps = {
   view: View;
   accent: Accent;
   slow: boolean;
+  onLeave: () => void;
   onView: (view: View) => void;
   onAccent: (accent: Accent) => void;
   onSpeed: (slow: boolean) => void;
@@ -26,11 +28,18 @@ export function PracticePage({ theme, header, children }: { theme: string; heade
   );
 }
 
-function PracticeHeader({ title, icon, view, accent, slow, onView, onAccent, onSpeed, sequence }: PracticeHeaderProps) {
+function PracticeHeader({ title, icon, view, accent, slow, onLeave, onView, onAccent, onSpeed, sequence }: PracticeHeaderProps) {
   return (
     <header className="eq-practice-header">
       <div className="eq-practice-header-inner">
         <div className="eq-practice-brand">
+          <Link className="eq-practice-home" href="/" aria-label="Back to Home" onNavigate={onLeave}>
+            <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+              strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round">
+              <path d="m3 10 9-7 9 7M5 9v11h5v-6h4v6h5V9" />
+            </svg>
+            <span className="eq-practice-home-label">Home</span>
+          </Link>
           <span className="eq-practice-brand-icon">{icon}</span>
           <div><h1>{title}</h1><p>Listen, learn and practice</p></div>
         </div>

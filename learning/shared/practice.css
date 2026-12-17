@@ -46,6 +46,40 @@
 }
 
 .eq-practice-brand { display: flex; align-items: center; }
+.eq-practice-home {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  gap: var(--eq-space-2);
+  min-height: 44px;
+  padding: .625rem var(--eq-space-4);
+  border: 1px solid var(--practice-banner-line);
+  border-radius: var(--practice-radius-control);
+  background: var(--practice-surface);
+  color: var(--practice-heading);
+  font-size: var(--eq-text-sm);
+  line-height: var(--text-sm--line-height);
+  font-weight: var(--eq-font-weight-semibold);
+  text-decoration: none;
+}
+.eq-practice-home svg { width: var(--eq-text-lg); height: var(--eq-text-lg); }
+.eq-practice .eq-practice-home:focus-visible { outline: 2px solid currentColor; outline-offset: 2px; }
+
+@media (hover: hover) {
+  .eq-practice-home:hover { background: var(--practice-selected); }
+}
+
+/* Keep the brand line tall enough for the badge without enlarging the header. */
+@media (width < 40rem) {
+  .eq-practice-home { margin-block: -.25rem; }
+}
+
+/* Leave room for the longest topic title and the desktop control row. */
+@media (width < 23.4375rem), (64rem <= width < 66rem) {
+  .eq-practice-home-label { display: none; }
+}
+
 .eq-practice-brand p { color: var(--practice-brand-subtitle, var(--practice-muted)); }
 .eq-practice-brand-icon {
   display: grid;

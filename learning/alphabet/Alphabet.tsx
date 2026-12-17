@@ -266,6 +266,7 @@ export default function Alphabet() {
   return (
     <PracticePage theme="eq-alphabet" header={{
       title: 'English Alphabet', icon: 'Aa', view: mode, accent, slow,
+      onLeave: stopAudio,
       onView: next => next === 'explore' ? openExplore() : openQuiz(),
       onAccent: next => { stopAudio(); setAccent(next); },
       onSpeed: changeSpeed,
