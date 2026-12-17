@@ -6,7 +6,7 @@ type PracticeCardProps = {
   children: ReactNode;
   example: {
     phrase: string;
-    icon: string;
+    icon?: string;
     onPlay: () => void;
     playing?: boolean;
   };
@@ -22,7 +22,7 @@ export function PracticeCard({ children, example, active, className = '', onClic
       <div className="eq-practice-example">
         <div className="eq-practice-example-row" onClick={onClick ? undefined : example.onPlay}>
           <div className="eq-practice-example-label">
-            <span>{example.icon}</span>
+            {example.icon && <span>{example.icon}</span>}
             <p>{example.phrase}</p>
           </div>
           <button type="button" className="eq-practice-audio eq-practice-example-audio transition" aria-label={`Play ${example.phrase}`}

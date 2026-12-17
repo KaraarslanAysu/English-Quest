@@ -79,6 +79,7 @@ export default function Home({ searchParams }: { searchParams: Promise<{ status?
               </Link>
               <Link href="/learning/colors" className="eq-card eqh-practiceCard eq-card--interactive eq-lift"><span className="eqh-practiceIcon"><Icon name="book"/></span><h3 className="eq-subheading">Colors</h3><p>Explore English color names and match the shades you hear.</p><span className="eqh-inlineLink">Start practice <Icon name="arrow"/></span></Link>
               <Link href="/learning/numbers" className="eq-card eqh-practiceCard eq-card--interactive eq-lift"><span className="eqh-practiceIcon eqh-numbersIcon" aria-hidden="true">123</span><h3 className="eq-subheading">Numbers</h3><p>Practise counting in English and match the numbers you hear.</p><span className="eqh-inlineLink">Start practice <Icon name="arrow"/></span></Link>
+              <Link href="/learning/food-and-drinks" className="eq-card eqh-practiceCard eq-card--interactive eq-lift"><span className="eqh-practiceIcon" aria-hidden="true">🍽️</span><h3 className="eq-subheading">Food &amp; Drinks</h3><p>Learn English food and drink words, then match the words you hear.</p><span className="eqh-inlineLink">Start practice <Icon name="arrow"/></span></Link>
               <article className="eq-card eqh-practiceCard"><span className="eqh-practiceIcon"><Icon name="target"/></span><h3 className="eq-subheading">Skill Practice</h3><p>Grammar, listening and reading practice.</p><span className="eqh-soon">Coming soon</span></article>
             </div>
           </div>

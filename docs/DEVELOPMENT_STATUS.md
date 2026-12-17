@@ -261,3 +261,9 @@ The Learning & Practice catalogue links to `/learning/numbers`. Explore includes
 The 116 static MP3s come from the supplied Azure Speech Standard (S0) batch: 29 number names and 29 phrases per accent, with en-GB-SoniaNeural for UK and en-US-GuyNeural for US. The development route serves these clips from the Git-ignored `.eq-local/azure-speech/generated/numbers/` directory on the loopback preview. The shared player prioritizes them and keeps exact-locale browser TTS as a fallback. All 116 clips matched the source manifest and passed MPEG frame and byte-for-byte loopback HTTP checks. The recordings remain outside Git and production builds pending the same redistribution-rights confirmation as Colors Practice.
 
 Browser checks covered Explore and quiz layout from 320 to 1920 px, keyboard filtering and answering, UK/Slow quiz playback, score reset, and starting and stopping the playback sequence.
+
+### Food & Drinks Practice
+
+Learning & Practice links to `/learning/food-and-drinks`. The topic uses the shared Practice shell, cards and vocabulary interaction flow. Its typed content mirrors the 36-entry Azure generation manifest. Explore supports six categories, separate word and phrase playback, and Play All for the displayed filter. Listen & Find offers four distinct answers, reuses the word clips and enables scoring after completed audio playback.
+
+The supplied Azure Speech Standard (S0) batch contains 36 word clips and 36 phrase clips per accent. UK uses en-GB-SoniaNeural and US uses en-US-GuyNeural. All 144 recordings matched the manifest and passed MPEG frame and byte-for-byte loopback HTTP checks. The local development route serves recordings from the Git-ignored `.eq-local/azure-speech/generated/food-and-drinks/` directory, with exact-locale browser TTS as fallback. The same redistribution-rights requirement as Colors and Numbers applies. Keep these MP3s outside Git and production builds until the applicable rights are confirmed.

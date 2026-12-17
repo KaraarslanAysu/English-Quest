@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { categories, colors, colorsIn, label } from '../learning/colors/content.ts';
-import { makeQuestion } from '../learning/colors/quiz.ts';
+import { makeQuestion } from '../learning/shared/vocabulary-quiz.ts';
 import { createPronunciationPlayer, findLocalVoice } from '../lib/pronunciation.ts';
 
 test('color filters partition the 16 colors and regional labels share one record', () => {

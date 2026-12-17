@@ -1,0 +1,23 @@
+.eq-food-and-drinks {
+  --practice-banner: #f7e4ed;
+  --practice-banner-line: #efd0df;
+  --practice-decoration: #efd0df;
+  --practice-ring: #e4bacd;
+  --practice-card-active-border: #b27892;
+  --practice-heading: #75475e;
+  --practice-muted: #795469;
+  --practice-accent-text: #89546e;
+  --practice-action: #925773;
+  --practice-action-hover: #7e4862;
+  --practice-selected: #f5e1eb;
+  --practice-restart: #efd9e7;
+  --practice-panel-line: #ecdde6;
+  --practice-example-surface: #fbf3f7;
+}
+
+.eq-food-and-drinks .eq-practice-swatch {
+  display: grid;
+  place-items: center;
+  font-size: clamp(var(--eq-text-2xl), 3vw, var(--eq-text-4xl));
+  line-height: 1;
+}
