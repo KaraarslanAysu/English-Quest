@@ -10,11 +10,10 @@ import './numbers.css';
 type View = 'explore' | 'quiz';
 type Part = 'name' | 'example';
 
-function Glyph({ name }: { name: 'speaker' | 'note' | 'grid' }) {
+function Glyph({ name }: { name: 'speaker' | 'note' }) {
   const paths = {
     speaker: <path d="M3 9h4l5-4v14l-5-4H3zm12 0a4 4 0 0 1 0 6m2-8a7 7 0 0 1 0 10" />,
     note: <path d="M10 17a3 3 0 1 1-3-3h3V4h7v4h-7z" fill="currentColor" />,
-    grid: <path d="M3 3h7v7H3zm11 0h7v7h-7zM3 14h7v7H3zm11 0h7v7h-7z" />,
   };
   return <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8"
     strokeLinecap="round" strokeLinejoin="round">{paths[name]}</svg>;
@@ -177,7 +176,7 @@ export default function Numbers() {
         </div>
         <div className="eq-colors-controls">
           <div className="eq-colors-group eq-colors-mode" role="group" aria-label="Practice view">
-            <button type="button" aria-pressed={view === 'explore'} onClick={() => selectView('explore')}><Glyph name="grid" /> Explore</button>
+            <button type="button" aria-pressed={view === 'explore'} onClick={() => selectView('explore')}><span aria-hidden="true">▦</span> Explore</button>
             <button type="button" aria-pressed={view === 'quiz'} onClick={() => selectView('quiz')}><span aria-hidden="true">✦</span> Listen &amp; Find</button>
           </div>
           <div className="eq-colors-group" role="group" aria-label="English accent">
@@ -188,7 +187,7 @@ export default function Numbers() {
             <button type="button" aria-pressed={!slow} onClick={() => changeSpeed(false)}>Normal</button>
             <button type="button" aria-pressed={slow} onClick={() => changeSpeed(true)}><span aria-hidden="true">🐢</span> Slow</button>
           </div>
-          {view === 'explore' && <button type="button" className="eq-btn eq-colors-primary" onClick={playSequence}>
+          {view === 'explore' && <button type="button" className="eq-btn eq-colors-primary eq-practice-play" onClick={playSequence}>
             <span aria-hidden="true">{sequence ? '■' : '▶'}</span> {sequence ? 'Stop' : 'Play Numbers'}
           </button>}
         </div>
@@ -201,7 +200,7 @@ export default function Numbers() {
           <p className="eq-colors-eyebrow"><span aria-hidden="true">● </span>Listening Game</p>
           <h2 id="numbers-intro">Listen &amp; Find</h2>
           <p>Listen to the number pronunciation and select the matching digit!</p>
-          <button type="button" className="eq-btn eq-colors-primary" onClick={() => selectView('quiz')}>
+          <button type="button" className="eq-btn eq-colors-primary eq-practice-start" onClick={() => selectView('quiz')}>
             <span aria-hidden="true">▶</span> Start Game <span aria-hidden="true">→</span>
           </button>
         </div>
@@ -235,7 +234,7 @@ export default function Numbers() {
             <h3>{item.name}</h3>
             <button type="button" className="eq-colors-example" onClick={() => playSingle(item, 'example')}
               aria-label={`Play ${item.example}`} aria-pressed={playing === item.id + '-example'}>
-              <span aria-hidden="true">{item.icon}</span>{item.example}
+              <span aria-hidden="true">{item.icon}</span><span className="eq-practice-example-text">{item.example}</span>
               <span className="eq-colors-example-speaker"><Glyph name="speaker" /></span>
             </button>
           </article>)}
@@ -254,8 +253,9 @@ export default function Numbers() {
         </div>
         <section className="eq-card eq-colors-question eq-practice-quiz-card" aria-labelledby="numbers-choose">
           <span className="eq-colors-note"><Glyph name="note" /></span>
-          <p>Listen to the sound</p>
-          <button type="button" className="eq-btn eq-colors-primary" onClick={() => void playQuestion(question)}>
+          <p className="eq-practice-quiz-prompt"><span className="eq-practice-quiz-prompt-desktop">Listen to the sound</span>
+            <span className="eq-practice-quiz-prompt-mobile">Which number did you hear?</span></p>
+          <button type="button" className="eq-btn eq-colors-primary eq-practice-quiz-action eq-practice-replay" onClick={() => void playQuestion(question)}>
             <span aria-hidden="true">▶</span> {playing === 'question' ? 'Playing…' : 'Play Again'}
           </button>
           {notice && <p className="eq-colors-notice" role="status">{notice}</p>}
@@ -272,7 +272,7 @@ export default function Numbers() {
           {selected && <>
             <p className="eq-colors-result" role="status">{selected === question.answer.id ? 'Correct!' :
               `Not quite. The answer was ${question.answer.name}.`}</p>
-            <button type="button" className="eq-btn eq-colors-primary" onClick={() => startQuestion(question.answer)}>Next Question →</button>
+            <button type="button" className="eq-btn eq-colors-primary eq-practice-quiz-action" onClick={() => startQuestion(question.answer)}>Next Question →</button>
           </>}
         </section>
       </div>
