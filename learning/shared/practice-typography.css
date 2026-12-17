@@ -143,14 +143,6 @@
   line-height: var(--text-lg--line-height);
 }
 
-.eq-practice-example .eq-practice-example-text {
-  min-width: 0;
-  font-size: var(--eq-text-xs);
-  line-height: var(--text-xs--line-height);
-  font-weight: var(--eq-font-weight-semibold);
-  overflow-wrap: anywhere;
-}
-
 .eq-practice-quiz-prompt-mobile { display: none; }
 
 @media (width < 40rem) {
@@ -202,7 +194,6 @@
     font-weight: var(--eq-font-weight-bold);
   }
 
-  .eq-practice-example .eq-practice-example-text { line-height: 1.15; }
   .eq-practice-quiz-prompt-desktop { display: none; }
   .eq-practice-quiz-prompt-mobile { display: inline; }
 }

@@ -22,6 +22,8 @@ Define each topic’s banner surface, border, decorative ring, heading, muted co
 
 Use the exact Alphabet lavender tokens in the shared Practice stylesheet for the header topic icon, active Explore tab, accent and speed controls, section eyebrows and item counts. Topic themes leave these brand tokens alone and supply their own banner, primary action, category filter and learning element colors.
 
+Every Practice topic uses `PracticeCard` for Explore and `PracticeChoiceCard` for quiz options. The shared card stylesheet owns the Alphabet surface, padding, radius, shadow, example separator, typography and 44 px audio targets. Compose the learning visual and optional title inside the card and keep pronunciation, selection and scoring in the topic. Quiz options contain answer visuals and labels. Numbers uses white digit panels and reveals the mint gradient on hover-capable pointers, with a 200 ms fade and a reduced-motion override.
+
 ## Shared style entry point
 
 `app/layout.tsx` loads `app/globals.css`, which imports Tailwind v4 and the shared styles. Reusable classes are defined in `@layer components`, allowing utilities and appropriately scoped local rules to override them. Keep game-specific styles within the relevant game and avoid broad selectors that unintentionally affect other routes.

@@ -2,6 +2,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
+import { PracticeCard, PracticeChoiceCard } from "../shared/PracticeCard";
 import "./alphabet-responsive.css";
 
 const alphabet = [
@@ -474,14 +475,11 @@ export default function Alphabet() {
             {/* Alphabet cards */}
             <section className="eq-alpha-grid grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6">
               {alphabet.map((item) => (
-                <article
+                <PracticeCard
                   key={item[0]}
                   onClick={() => speakLetter(item[0])}
-                  className="eq-alpha-card group cursor-pointer rounded-3xl border border-[#EAE8F1] bg-white p-3.5 shadow-[0_4px_18px_rgba(80,70,130,0.035)] hover:border-[#D9D3F3] sm:p-4
-                  transition-all duration-200 ease-out
-hover:-translate-y-1
-hover:bg-[#E8F5FF]
-hover:shadow-md"
+                  className="eq-alpha-card group"
+                  example={{ phrase: item[2], icon: item[3], audioIcon: "🔊", onPlay: () => speakWord(item[0], item[2]) }}
                 >
                   <div className="eq-alpha-wave mb-3 flex items-center justify-end">
                     <span className="text-sm text-[#B8B4CC] transition group-hover:text-[#8174C7]">
@@ -498,31 +496,7 @@ hover:shadow-md"
                     </div>
                   </div>
 
-                  <div className="eq-alpha-word mt-4 border-t border-[#F0EEF5] pt-3">
-                    <div className="eq-alpha-word-row flex items-center justify-between gap-2 rounded-2xl bg-[#F8F7FB] px-2.5 py-2.5">
-                      <div className="eq-alpha-word-label flex min-w-0 items-center gap-2">
-                        <span className="text-xl">{item[3]}</span>
-
-                        <p className="truncate text-xs font-bold text-[#48455D]">
-                          {item[2]}
-                        </p>
-                      </div>
-
-                      <button
-                      
-                        type="button"
-                        aria-label={`Play ${item[2]}`}
-                        onClick={(e) => {
-                          e.stopPropagation();
-                          speakWord(item[0], item[2]);
-                        }}
-                        className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-[#ECEAF3] bg-white text-xl text-[#548BBE] transition hover:bg-[#087dc0] "
-                      >
-                        🔊
-                      </button>
-                    </div>
-                  </div>
-                </article>
+                </PracticeCard>
               ))}
             </section>
 
@@ -624,15 +598,14 @@ hover:shadow-md"
                   }
 
                   return (
-                    <button
+                    <PracticeChoiceCard
                       key={choice}
-                      type="button"
                       disabled={quizAnswered}
                       onClick={() => checkAnswer(choice)}
-                      className={`flex h-24 items-center justify-center rounded-2xl border-2 text-4xl font-[number:var(--eq-font-weight-art)] transition-all duration-200 disabled:cursor-default ${choiceStyle}`}
+                      className={`flex h-24 items-center justify-center text-4xl font-[number:var(--eq-font-weight-art)] transition-all duration-200 disabled:cursor-default ${choiceStyle}`}
                     >
                       {choice}
-                    </button>
+                    </PracticeChoiceCard>
                   );
                 })}
               </div>

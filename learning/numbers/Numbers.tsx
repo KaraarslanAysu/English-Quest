@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { createPronunciationPlayer, type Accent, type PlaybackResult } from '@/lib/pronunciation';
 import { categories, categoryOf, clipSource, numbers, numbersIn, type Category, type NumberItem } from './content';
+import { PracticeCard, PracticeChoiceCard } from '../shared/PracticeCard';
 import { PracticeFeature, PracticeListen, PracticeQuizIntro } from '../shared/PracticePresentation';
 import { makeQuestion, type Question } from './quiz';
 import '../shared/practice.css';
@@ -10,14 +11,6 @@ import './numbers.css';
 
 type View = 'explore' | 'quiz';
 type Part = 'name' | 'example';
-
-function Glyph({ name }: { name: 'speaker' }) {
-  const paths = {
-    speaker: <path d="M3 9h4l5-4v14l-5-4H3zm12 0a4 4 0 0 1 0 6m2-8a7 7 0 0 1 0 10" />,
-  };
-  return <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8"
-    strokeLinecap="round" strokeLinejoin="round">{paths[name]}</svg>;
-}
 
 function NumberPanel({ item }: { item: NumberItem }) {
   return <span aria-hidden="true" className="eq-practice-swatch">{item.id}</span>;
@@ -210,20 +203,19 @@ export default function Numbers() {
         </div>
         {notice && <p className="eq-practice-notice" role="status">{notice}</p>}
         <div className="eq-practice-grid">
-          {visibleNumbers.map(item => <article className="eq-card eq-practice-card" key={item.id}>
-            <div className="eq-practice-card-top">
-              <span>{categoryOf(item)}</span>
-              <span className="eq-practice-dot" aria-hidden="true" />
+          {visibleNumbers.map(item => <PracticeCard key={item.id}
+            example={{ phrase: item.example, icon: item.icon,
+              playing: playing === item.id + '-example', onPlay: () => playSingle(item, 'example') }}>
+            <div className="eq-practice-card-content">
+              <div className="eq-practice-card-top">
+                <span>{categoryOf(item)}</span>
+                <span className="eq-practice-dot" aria-hidden="true" />
+              </div>
+              <button type="button" className="eq-practice-swatch-button" onClick={() => playSingle(item, 'name')}
+                aria-label={`Play ${item.name}`} aria-pressed={playing === item.id + '-name'}><NumberPanel item={item} /></button>
+              <h3>{item.name}</h3>
             </div>
-            <button type="button" className="eq-practice-swatch-button" onClick={() => playSingle(item, 'name')}
-              aria-label={`Play ${item.name}`} aria-pressed={playing === item.id + '-name'}><NumberPanel item={item} /></button>
-            <h3>{item.name}</h3>
-            <button type="button" className="eq-practice-example" onClick={() => playSingle(item, 'example')}
-              aria-label={`Play ${item.example}`} aria-pressed={playing === item.id + '-example'}>
-              <span aria-hidden="true">{item.icon}</span><span className="eq-practice-example-text">{item.example}</span>
-              <span className="eq-practice-example-speaker"><Glyph name="speaker" /></span>
-            </button>
-          </article>)}
+          </PracticeCard>)}
         </div>
       </section>
     </main> : question && <main className="eq-practice-main">
@@ -239,12 +231,12 @@ export default function Numbers() {
           {notice && <p className="eq-practice-notice" role="status">{notice}</p>}
           <h3 id="numbers-choose">Choose the number</h3>
           <div className="eq-practice-quiz-choices">
-            {question.options.map(item => <button type="button" className="eq-practice-choice" key={item.id}
+            {question.options.map(item => <PracticeChoiceCard className="eq-practice-choice" key={item.id}
               disabled={!heard || Boolean(selected)}
               data-result={selected && (item === question.answer ? 'correct' : item.id === selected ? 'incorrect' : undefined)}
               onClick={() => answer(item)}>
               <NumberPanel item={item} />{item.name}
-            </button>)}
+            </PracticeChoiceCard>)}
           </div>
           {!selected && <p className="eq-practice-quiz-hint">Select the matching number above</p>}
           {selected && <>

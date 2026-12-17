@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { createPronunciationPlayer, type Accent, type PlaybackResult } from '@/lib/pronunciation';
 import { categories, clipSource, colors, colorsIn, label, type Category, type Color } from './content';
+import { PracticeCard, PracticeChoiceCard } from '../shared/PracticeCard';
 import { PracticeFeature, PracticeListen, PracticeQuizIntro } from '../shared/PracticePresentation';
 import { makeQuestion, type Question } from './quiz';
 import '../shared/practice.css';
@@ -11,13 +12,11 @@ import './colors.css';
 type View = 'explore' | 'quiz';
 type Part = 'name' | 'example';
 
-function Glyph({ name }: { name: 'speaker' | 'palette' }) {
-  const paths = {
-    speaker: <path d="M3 9h4l5-4v14l-5-4H3zm12 0a4 4 0 0 1 0 6m2-8a7 7 0 0 1 0 10" />,
-    palette: <path d="M4 20a3 3 0 0 1-2-3V6a3 3 0 0 1 6 0v11a3 3 0 0 1-4 3zm4-9 5-6a3 3 0 0 1 5 4l-7 9m2-3h5a3 3 0 0 1 0 6H5M5 17h.01" />,
-  };
+function PaletteIcon() {
   return <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8"
-    strokeLinecap="round" strokeLinejoin="round">{paths[name]}</svg>;
+    strokeLinecap="round" strokeLinejoin="round">
+    <path d="M4 20a3 3 0 0 1-2-3V6a3 3 0 0 1 6 0v11a3 3 0 0 1-4 3zm4-9 5-6a3 3 0 0 1 5 4l-7 9m2-3h5a3 3 0 0 1 0 6H5M5 17h.01" />
+  </svg>;
 }
 
 function Swatch({ color }: { color: Color }) {
@@ -173,7 +172,7 @@ export default function Colors() {
     <header className="eq-practice-header">
       <div className="eq-practice-header-inner">
         <div className="eq-practice-brand">
-          <span className="eq-practice-brand-icon"><Glyph name="palette" /></span>
+          <span className="eq-practice-brand-icon"><PaletteIcon /></span>
           <div><h1>English Colors</h1><p>Listen, learn and practice</p></div>
         </div>
         <div className="eq-practice-controls">
@@ -212,20 +211,19 @@ export default function Colors() {
         </div>
         {notice && <p className="eq-practice-notice" role="status">{notice}</p>}
         <div className="eq-practice-grid">
-          {visibleColors.map(color => <article className="eq-card eq-practice-card" key={color.id}>
-            <div className="eq-practice-card-top">
-              <span>{color.category}</span>
-              <span className="eq-practice-dot" aria-hidden="true" />
+          {visibleColors.map(color => <PracticeCard key={color.id}
+            example={{ phrase: label(color, accent, 'example'), icon: color.icon,
+              playing: playing === color.id + '-example', onPlay: () => playSingle(color, 'example') }}>
+            <div className="eq-practice-card-content">
+              <div className="eq-practice-card-top">
+                <span>{color.category}</span>
+                <span className="eq-practice-dot" aria-hidden="true" />
+              </div>
+              <button type="button" className="eq-practice-swatch-button" onClick={() => playSingle(color, 'name')}
+                aria-label={`Play ${label(color, accent)}`} aria-pressed={playing === color.id + '-name'}><Swatch color={color} /></button>
+              <h3>{label(color, accent)}</h3>
             </div>
-            <button type="button" className="eq-practice-swatch-button" onClick={() => playSingle(color, 'name')}
-              aria-label={`Play ${label(color, accent)}`} aria-pressed={playing === color.id + '-name'}><Swatch color={color} /></button>
-            <h3>{label(color, accent)}</h3>
-            <button type="button" className="eq-practice-example" onClick={() => playSingle(color, 'example')}
-              aria-label={`Play ${label(color, accent, 'example')}`} aria-pressed={playing === color.id + '-example'}>
-              <span aria-hidden="true">{color.icon}</span><span className="eq-practice-example-text">{label(color, accent, 'example')}</span>
-              <span className="eq-practice-example-speaker"><Glyph name="speaker" /></span>
-            </button>
-          </article>)}
+          </PracticeCard>)}
         </div>
       </section>
     </main> : question && <main className="eq-practice-main">
@@ -241,12 +239,12 @@ export default function Colors() {
           {notice && <p className="eq-practice-notice" role="status">{notice}</p>}
           <h3 id="colors-choose">Choose the color</h3>
           <div className="eq-practice-quiz-choices">
-            {question.options.map(color => <button type="button" className="eq-practice-choice" key={color.id}
+            {question.options.map(color => <PracticeChoiceCard className="eq-practice-choice" key={color.id}
               disabled={!heard || Boolean(selected)}
               data-result={selected && (color === question.answer ? 'correct' : color.id === selected ? 'incorrect' : undefined)}
               onClick={() => answer(color)}>
               <Swatch color={color} />{label(color, accent)}
-            </button>)}
+            </PracticeChoiceCard>)}
           </div>
           {selected && <>
             <p className="eq-practice-result" data-result={selected === question.answer.id ? 'correct' : 'incorrect'} role="status">{selected === question.answer.id ? 'Correct!' :

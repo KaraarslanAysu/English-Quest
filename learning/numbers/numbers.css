@@ -15,11 +15,13 @@
 }
 
 .eq-numbers .eq-practice-swatch {
+  position: relative;
+  isolation: isolate;
   display: grid;
   place-items: center;
   height: clamp(4.5rem, 7.1vw, 7.3rem);
   border-color: #daeee5;
-  background: linear-gradient(145deg, #edf8f3, #e0f3ea);
+  background: white;
   color: #146748;
   font-size: clamp(2rem, 3.1vw, 3.4rem);
   font-weight: var(--eq-font-weight-bold);
@@ -28,4 +30,26 @@
 }
 .eq-numbers .eq-practice-choice .eq-practice-swatch {
   height: clamp(3.8rem, 6vw, 7.1rem);
+}
+
+.eq-numbers .eq-practice-card-top span:first-child { background: var(--practice-card-example); }
+
+.eq-numbers .eq-practice-swatch::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  border-radius: inherit;
+  background: linear-gradient(145deg, #edf8f3, #e0f3ea);
+  opacity: 0;
+  transition: opacity var(--eq-duration-normal) ease;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .eq-numbers .eq-practice-swatch-button:hover .eq-practice-swatch::before,
+  .eq-numbers .eq-practice-choice:not(:disabled):hover .eq-practice-swatch::before { opacity: 1; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .eq-numbers .eq-practice-swatch::before { transition: none; }
 }
