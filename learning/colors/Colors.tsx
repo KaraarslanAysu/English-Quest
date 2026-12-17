@@ -3,16 +3,17 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { createPronunciationPlayer, type Accent, type PlaybackResult } from '@/lib/pronunciation';
 import { categories, clipSource, colors, colorsIn, label, type Category, type Color } from './content';
+import { PracticeFeature, PracticeListen, PracticeQuizIntro } from '../shared/PracticePresentation';
 import { makeQuestion, type Question } from './quiz';
+import '../shared/practice.css';
 import './colors.css';
 
 type View = 'explore' | 'quiz';
 type Part = 'name' | 'example';
 
-function Glyph({ name }: { name: 'speaker' | 'note' | 'palette' }) {
+function Glyph({ name }: { name: 'speaker' | 'palette' }) {
   const paths = {
     speaker: <path d="M3 9h4l5-4v14l-5-4H3zm12 0a4 4 0 0 1 0 6m2-8a7 7 0 0 1 0 10" />,
-    note: <path d="M10 17a3 3 0 1 1-3-3h3V4h7v4h-7z" fill="currentColor" />,
     palette: <path d="M4 20a3 3 0 0 1-2-3V6a3 3 0 0 1 6 0v11a3 3 0 0 1-4 3zm4-9 5-6a3 3 0 0 1 5 4l-7 9m2-3h5a3 3 0 0 1 0 6H5M5 17h.01" />,
   };
   return <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8"
@@ -20,7 +21,7 @@ function Glyph({ name }: { name: 'speaker' | 'note' | 'palette' }) {
 }
 
 function Swatch({ color }: { color: Color }) {
-  return <span aria-hidden="true" className="eq-colors-swatch"
+  return <span aria-hidden="true" className="eq-practice-swatch"
     style={{ backgroundImage: `linear-gradient(145deg, ${color.shades[0]}, ${color.shades[1]})` }} />;
 }
 
@@ -168,101 +169,79 @@ export default function Colors() {
     else setMistakes(value => value + 1);
   }
 
-  return <div className="eq-colors" data-view={view}>
-    <header className="eq-colors-header">
+  return <div className="eq-practice eq-colors" data-view={view}>
+    <header className="eq-practice-header">
       <div className="eq-practice-header-inner">
-        <div className="eq-colors-brand">
-          <span className="eq-colors-brand-icon"><Glyph name="palette" /></span>
+        <div className="eq-practice-brand">
+          <span className="eq-practice-brand-icon"><Glyph name="palette" /></span>
           <div><h1>English Colors</h1><p>Listen, learn and practice</p></div>
         </div>
-        <div className="eq-colors-controls">
-          <div className="eq-colors-group eq-colors-mode" role="group" aria-label="Practice view">
+        <div className="eq-practice-controls">
+          <div className="eq-practice-group eq-practice-mode" role="group" aria-label="Practice view">
             <button type="button" aria-pressed={view === 'explore'} onClick={() => selectView('explore')}><span aria-hidden="true">▦</span> Explore</button>
             <button type="button" aria-pressed={view === 'quiz'} onClick={() => selectView('quiz')}><span aria-hidden="true">✦</span> Listen &amp; Find</button>
           </div>
-          <div className="eq-colors-group" role="group" aria-label="English accent">
+          <div className="eq-practice-group" role="group" aria-label="English accent">
             <button type="button" aria-pressed={accent === 'en-US'} onClick={() => changeAccent('en-US')}><span aria-hidden="true">🇺🇸</span> US</button>
             <button type="button" aria-pressed={accent === 'en-GB'} onClick={() => changeAccent('en-GB')}><span aria-hidden="true">🇬🇧</span> UK</button>
           </div>
-          <div className="eq-colors-group" role="group" aria-label="Pronunciation speed">
+          <div className="eq-practice-group" role="group" aria-label="Pronunciation speed">
             <button type="button" aria-pressed={!slow} onClick={() => changeSpeed(false)}>Normal</button>
             <button type="button" aria-pressed={slow} onClick={() => changeSpeed(true)}><span aria-hidden="true">🐢</span> Slow</button>
           </div>
-          {view === 'explore' && <button type="button" className="eq-btn eq-colors-primary eq-practice-play" onClick={playSequence}>
-            <span aria-hidden="true">{sequence ? '■' : '▶'}</span> {sequence ? 'Stop' : 'Play Colors'}
+          {view === 'explore' && <button type="button" className="eq-btn eq-practice-primary eq-practice-play" onClick={playSequence}>
+            <span className="eq-practice-play-icon" aria-hidden="true">{sequence ? '■' : '▶'}</span> {sequence ? 'Stop' : 'Play Colors'}
           </button>}
         </div>
       </div>
     </header>
 
     {view === 'explore' ? <main className="eq-practice-main">
-      <section className="eq-colors-hero eq-practice-feature" aria-labelledby="colors-intro">
-        <div>
-          <p className="eq-colors-eyebrow"><span aria-hidden="true">● </span>Listening Game</p>
-          <h2 id="colors-intro">Listen &amp; Find</h2>
-          <p>Listen to the color name and pick the matching shade!</p>
-          <button type="button" className="eq-btn eq-colors-primary eq-practice-start" onClick={() => selectView('quiz')}>
-            <span aria-hidden="true">▶</span> Start Game <span aria-hidden="true">→</span>
-          </button>
-        </div>
-        <div className="eq-colors-hero-art" aria-hidden="true">
-          <span className="eq-colors-hero-note"><Glyph name="note" /></span>
-          <span className="eq-colors-hero-speaker"><Glyph name="speaker" /></span>
-          <span className="eq-colors-hero-palette">🎨</span>
-        </div>
-      </section>
+      <PracticeFeature mark="🎨" description="Listen to the color name and pick the matching shade!" onStart={() => selectView('quiz')} />
       <section aria-labelledby="colors-catalogue">
-        <div className="eq-colors-catalogue eq-practice-section-heading">
-          <div><p className="eq-colors-kicker">Let&apos;s learn together</p><h2 id="colors-catalogue">The Colors</h2></div>
-          <div className="eq-colors-filters">
-            <div className="eq-colors-group" role="group" aria-label="Color category">
+        <div className="eq-practice-catalogue eq-practice-section-heading">
+          <div><p className="eq-practice-kicker">Let&apos;s learn together</p><h2 id="colors-catalogue">The Colors</h2></div>
+          <div className="eq-practice-filters">
+            <div className="eq-practice-group" role="group" aria-label="Color category">
               {categories.map(filter => <button type="button" key={filter} aria-pressed={category === filter} onClick={() => {
                 if (filter !== category) { stop(); setCategory(filter); }
               }}>{filter}</button>)}
             </div>
-            <span className="eq-colors-count" role="status">{`${visibleColors.length} ${visibleColors.length === 1 ? 'Color' : 'Colors'}`}</span>
+            <span className="eq-practice-count" role="status">{`${visibleColors.length} ${visibleColors.length === 1 ? 'Color' : 'Colors'}`}</span>
           </div>
         </div>
-        {notice && <p className="eq-colors-notice" role="status">{notice}</p>}
+        {notice && <p className="eq-practice-notice" role="status">{notice}</p>}
         <div className="eq-practice-grid">
-          {visibleColors.map(color => <article className="eq-card eq-colors-card" key={color.id}>
-            <div className="eq-colors-card-top">
+          {visibleColors.map(color => <article className="eq-card eq-practice-card" key={color.id}>
+            <div className="eq-practice-card-top">
               <span>{color.category}</span>
-              <span className="eq-colors-dot" aria-hidden="true" />
+              <span className="eq-practice-dot" aria-hidden="true" />
             </div>
-            <button type="button" className="eq-colors-swatch-button" onClick={() => playSingle(color, 'name')}
+            <button type="button" className="eq-practice-swatch-button" onClick={() => playSingle(color, 'name')}
               aria-label={`Play ${label(color, accent)}`} aria-pressed={playing === color.id + '-name'}><Swatch color={color} /></button>
             <h3>{label(color, accent)}</h3>
-            <button type="button" className="eq-colors-example" onClick={() => playSingle(color, 'example')}
+            <button type="button" className="eq-practice-example" onClick={() => playSingle(color, 'example')}
               aria-label={`Play ${label(color, accent, 'example')}`} aria-pressed={playing === color.id + '-example'}>
               <span aria-hidden="true">{color.icon}</span><span className="eq-practice-example-text">{label(color, accent, 'example')}</span>
-              <span className="eq-colors-example-speaker"><Glyph name="speaker" /></span>
+              <span className="eq-practice-example-speaker"><Glyph name="speaker" /></span>
             </button>
           </article>)}
         </div>
       </section>
     </main> : question && <main className="eq-practice-main">
       <div className="eq-practice-quiz">
-        <header className="eq-colors-quiz-banner eq-practice-quiz-banner">
-          <span className="eq-colors-note"><Glyph name="note" /></span>
-          <div><p className="eq-colors-eyebrow">Listening Game</p><h2>Listen &amp; Find</h2><p>Which color did you hear?</p></div>
-          <button type="button" className="eq-btn eq-colors-restart" onClick={restart}><span aria-hidden="true">↻</span> Restart</button>
-        </header>
-        <div className="eq-colors-counters eq-practice-quiz-stats">
+        <PracticeQuizIntro prompt="Which color did you hear?" onRestart={restart} />
+        <div className="eq-practice-quiz-stats">
           <div className="eq-card"><span>Score</span><strong>{score}</strong></div>
           <div className="eq-card"><span>Mistakes</span><strong>{mistakes}</strong></div>
         </div>
-        <section className="eq-card eq-colors-question eq-practice-quiz-card" aria-labelledby="colors-choose">
-          <span className="eq-colors-note"><Glyph name="note" /></span>
-          <p className="eq-practice-quiz-prompt"><span className="eq-practice-quiz-prompt-desktop">Listen to the sound</span>
-            <span className="eq-practice-quiz-prompt-mobile">Which color did you hear?</span></p>
-          <button type="button" className="eq-btn eq-colors-primary eq-practice-quiz-action eq-practice-replay" onClick={() => void playQuestion(question)}>
-            <span aria-hidden="true">▶</span> {playing === 'question' ? 'Playing…' : 'Play Again'}
-          </button>
-          {notice && <p className="eq-colors-notice" role="status">{notice}</p>}
+        <section className="eq-card eq-practice-quiz-card" aria-labelledby="colors-choose">
+          <PracticeListen prompt="Which color did you hear?" playing={playing === 'question'}
+            onReplay={() => void playQuestion(question)} />
+          {notice && <p className="eq-practice-notice" role="status">{notice}</p>}
           <h3 id="colors-choose">Choose the color</h3>
-          <div className="eq-colors-choices eq-practice-quiz-choices">
-            {question.options.map(color => <button type="button" className="eq-colors-choice" key={color.id}
+          <div className="eq-practice-quiz-choices">
+            {question.options.map(color => <button type="button" className="eq-practice-choice" key={color.id}
               disabled={!heard || Boolean(selected)}
               data-result={selected && (color === question.answer ? 'correct' : color.id === selected ? 'incorrect' : undefined)}
               onClick={() => answer(color)}>
@@ -270,9 +249,9 @@ export default function Colors() {
             </button>)}
           </div>
           {selected && <>
-            <p className="eq-colors-result" role="status">{selected === question.answer.id ? 'Correct!' :
+            <p className="eq-practice-result" data-result={selected === question.answer.id ? 'correct' : 'incorrect'} role="status">{selected === question.answer.id ? 'Correct!' :
               `Not quite. The answer was ${label(question.answer, accent)}.`}</p>
-            <button type="button" className="eq-btn eq-colors-primary eq-practice-quiz-action" onClick={() => startQuestion(question.answer)}>Next Question →</button>
+            <button type="button" className="eq-btn eq-practice-primary eq-practice-quiz-action eq-practice-next" onClick={() => startQuestion(question.answer)}>Next Question →</button>
           </>}
         </section>
       </div>

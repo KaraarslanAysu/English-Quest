@@ -31,7 +31,7 @@ Pause for material architecture changes, unresolved security concerns, external 
 ## EnglishQuest design system
 
 - Review `docs/design-system.md`, `styles/tokens.css` and relevant shared styles before writing new UI.
-- Use Alphabet Practice as the mandatory visual and layout reference for every Practice page. Match its computed typography, header controls and responsive structure using the shared Practice styles. Verify both modes at identical viewport dimensions and zoom, and preserve topic-specific palettes and content.
+- Use Alphabet Practice as the mandatory visual and layout reference for every Practice page. Load the shared Practice stylesheet and presentation components for each new topic. Match Alphabet’s computed typography, controls, banners, surfaces and responsive structure. Configure topic theme tokens, check text contrast and verify both modes at identical viewport dimensions and zoom. Preserve Alphabet and existing topic content.
 - Reuse design tokens and `eq-*` classes for common typography, colours, controls, cards, forms and layout. Load shared CSS through `app/globals.css`.
 - Scope game-specific styles to the relevant game; preserve existing visuals, special fonts, animations and mechanics unless changes are requested.
 - Verify responsive layout, keyboard focus and reduced-motion behaviour when changing UI. Report any checks that could not be run.

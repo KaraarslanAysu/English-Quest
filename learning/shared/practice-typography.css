@@ -1,8 +1,8 @@
 /* Alphabet Practice is the reference. These roles use its computed text scale
    and control metrics while inheriting the global Geist stack. */
-.eq-practice-header-inner .eq-colors-brand { gap: var(--eq-space-3); }
+.eq-practice-header-inner .eq-practice-brand { gap: var(--eq-space-3); }
 
-.eq-practice-header-inner .eq-colors-brand-icon {
+.eq-practice-header-inner .eq-practice-brand-icon {
   width: 2.75rem;
   height: 2.75rem;
   font-size: var(--eq-text-xl);
@@ -23,17 +23,17 @@
   letter-spacing: var(--tracking-tight, -.025em);
 }
 
-.eq-practice-header-inner .eq-colors-brand p,
-.eq-practice-section-heading .eq-colors-count {
+.eq-practice-header-inner .eq-practice-brand p,
+.eq-practice-section-heading .eq-practice-count {
   font-size: var(--eq-text-xs);
   line-height: var(--text-xs--line-height);
 }
 
-.eq-practice-section-heading .eq-colors-count { padding: .375rem var(--eq-space-3); }
+.eq-practice-section-heading .eq-practice-count { padding: .375rem var(--eq-space-3); }
 
-.eq-practice-header-inner .eq-colors-controls { gap: var(--eq-space-2); }
+.eq-practice-header-inner .eq-practice-controls { gap: var(--eq-space-2); }
 
-.eq-practice-header-inner .eq-colors-group {
+.eq-practice-header-inner .eq-practice-group {
   display: flex;
   flex-wrap: nowrap;
   gap: 0;
@@ -41,7 +41,7 @@
   border: 0;
 }
 
-.eq-practice-header-inner .eq-colors-group > button,
+.eq-practice-header-inner .eq-practice-group > button,
 .eq-practice-header-inner .eq-practice-play {
   display: block;
   min-height: 0;
@@ -53,7 +53,7 @@
 .eq-practice-header-inner .eq-practice-play { padding: .625rem var(--eq-space-4); }
 
 .eq-practice-header-inner button,
-.eq-practice-section-heading .eq-colors-filters button,
+.eq-practice-section-heading .eq-practice-filters button,
 .eq-practice-feature .eq-practice-start,
 .eq-practice-quiz-card .eq-practice-quiz-action,
 .eq-practice-quiz-prompt,
@@ -68,28 +68,28 @@
   line-height: var(--text-4xl--line-height);
 }
 
-.eq-practice-feature p:not(.eq-colors-eyebrow) {
+.eq-practice-feature p:not(.eq-practice-eyebrow) {
   font-size: var(--eq-text-sm);
   line-height: var(--eq-space-6);
   margin-block-start: var(--eq-space-3);
 }
 
-.eq-practice-feature .eq-colors-eyebrow,
-.eq-practice-section-heading .eq-colors-kicker,
-.eq-practice-quiz-banner .eq-colors-eyebrow {
+.eq-practice-feature .eq-practice-eyebrow,
+.eq-practice-section-heading .eq-practice-kicker,
+.eq-practice-quiz-banner .eq-practice-eyebrow {
   font-weight: var(--eq-font-weight-semibold);
   letter-spacing: .16em;
   text-transform: uppercase;
 }
 
-.eq-practice-feature .eq-colors-eyebrow {
+.eq-practice-feature .eq-practice-eyebrow {
   font-size: var(--eq-text-2xs);
   line-height: 1.5;
   margin-block-end: var(--eq-space-4);
 }
 
-.eq-practice-section-heading .eq-colors-kicker,
-.eq-practice-quiz-banner .eq-colors-eyebrow {
+.eq-practice-section-heading .eq-practice-kicker,
+.eq-practice-quiz-banner .eq-practice-eyebrow {
   font-size: var(--eq-text-xs);
   line-height: var(--text-xs--line-height);
   margin-block-end: var(--eq-space-1);
@@ -107,7 +107,7 @@
   margin-block-start: var(--eq-space-1);
 }
 
-.eq-practice-quiz-banner .eq-colors-restart {
+.eq-practice-quiz-banner .eq-practice-restart {
   display: inline-block;
   flex-shrink: 0;
   min-height: 44px;
@@ -143,7 +143,7 @@
   line-height: var(--text-lg--line-height);
 }
 
-.eq-colors-example .eq-practice-example-text {
+.eq-practice-example .eq-practice-example-text {
   min-width: 0;
   font-size: var(--eq-text-xs);
   line-height: var(--text-xs--line-height);
@@ -154,28 +154,28 @@
 .eq-practice-quiz-prompt-mobile { display: none; }
 
 @media (width < 40rem) {
-  .eq-practice-header-inner .eq-colors-brand { gap: var(--eq-space-2); }
-  .eq-practice-header-inner .eq-colors-brand-icon { width: 36px; height: 36px; }
+  .eq-practice-header-inner .eq-practice-brand { gap: var(--eq-space-2); }
+  .eq-practice-header-inner .eq-practice-brand-icon { width: 36px; height: 36px; }
 
   .eq-practice-header-inner h1 {
     font-size: clamp(18px, 5vw, 23px);
     line-height: var(--text-lg--line-height);
   }
 
-  .eq-practice-header-inner .eq-colors-controls { gap: 6px; }
+  .eq-practice-header-inner .eq-practice-controls { gap: 6px; }
 
-  .eq-practice-header-inner .eq-colors-group { min-width: 0; padding: 2px; }
+  .eq-practice-header-inner .eq-practice-group { min-width: 0; padding: 2px; }
 
-  .eq-practice-header-inner .eq-colors-group > button,
+  .eq-practice-header-inner .eq-practice-group > button,
   .eq-practice-header-inner .eq-practice-play,
-  .eq-practice-section-heading .eq-colors-filters button {
+  .eq-practice-section-heading .eq-practice-filters button {
     min-height: 44px;
     min-width: 0;
     font-size: clamp(11px, 3.2vw, 14px);
   }
 
-  .eq-practice-header-inner .eq-colors-group > button,
-  .eq-practice-section-heading .eq-colors-filters button {
+  .eq-practice-header-inner .eq-practice-group > button,
+  .eq-practice-section-heading .eq-practice-filters button {
     padding: 4px 3px;
     line-height: 1.15;
   }
@@ -187,7 +187,7 @@
     line-height: var(--text-xl--line-height);
   }
 
-  .eq-practice-section-heading .eq-colors-kicker { font-size: var(--eq-text-2xs); }
+  .eq-practice-section-heading .eq-practice-kicker { font-size: var(--eq-text-2xs); }
 
   .eq-practice-quiz-banner h2 {
     font-size: var(--eq-text-xl);
@@ -202,7 +202,7 @@
     font-weight: var(--eq-font-weight-bold);
   }
 
-  .eq-colors-example .eq-practice-example-text { line-height: 1.15; }
+  .eq-practice-example .eq-practice-example-text { line-height: 1.15; }
   .eq-practice-quiz-prompt-desktop { display: none; }
   .eq-practice-quiz-prompt-mobile { display: inline; }
 }

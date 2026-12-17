@@ -17,7 +17,6 @@
 .eq-practice-main { padding-block: calc(var(--eq-space-8) + var(--eq-space-1)); }
 
 .eq-practice-feature {
-  gap: var(--eq-space-6);
   padding: var(--eq-space-8);
   margin-block-end: calc(var(--eq-space-6) + var(--eq-space-1));
 }

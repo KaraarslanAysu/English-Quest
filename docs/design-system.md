@@ -14,9 +14,11 @@ Check narrow and wide layouts, text wrapping, keyboard operation, visible focus 
 
 ## Practice layout
 
-Alphabet Practice (`/learning/alphabet`) is the mandatory visual and layout reference for every Practice page. Match its computed header and main gutters, banner placement, section spacing and grid breakpoints in Explore and Listen & Find. Use `learning/shared/practice-layout.css` for the shared layout and [the Practice typography hierarchy](typography.md#practice-pages) for text. Keep topic palettes, artwork and learning interactions local.
+Alphabet Practice (`/learning/alphabet`) is the mandatory visual reference for every Practice page. Leave Alphabet intact. New topics load `learning/shared/practice.css` to inherit the layout, [computed typography](typography.md#practice-pages), controls, cards, badges and surfaces. Use the shared presentation components for the Explore banner and listening quiz. Keep topic styles focused on theme tokens and learning-specific elements such as swatches and digit panels.
 
-The reference uses a 1280 px shell, 24 px desktop and tablet gutters, and 12 px mobile gutters below 640 px. The listening quiz is capped at 672 px. On mobile, use the header's Listen & Find control in place of the Explore promotional banner, and keep the quiz heading and restart visible.
+Match Alphabet’s 1280 px shell, 24 px desktop/tablet and 12 px mobile gutters, and 672 px quiz. The Explore banner uses its 32 px corners, translucent badge, decorative circles, audio illustration and 16 px rounded Start Game button. Below 640 px, the header opens the listening view directly. Match Alphabet’s compact quiz heading, joined counters and circular replay control on mobile.
+
+Define each topic’s banner surface, border, decorative ring, heading, muted copy, accent text, action, selected state, restart and quiz surfaces as `--practice-*` tokens on its root. Use Alphabet’s blue and lavender as the tonal reference. Colors uses peach and terracotta, while Numbers uses mint and muted green. Check normal text contrast against its actual background, including white action labels and badges. Compare both modes against Alphabet at identical browser dimensions and zoom across desktop, tablet and mobile.
 
 ## Shared style entry point
 
