@@ -1,4 +1,5 @@
 import type { ComponentPropsWithoutRef, ReactNode } from 'react';
+import { PracticeSpeaker } from './PracticePresentation';
 import './practice-card.css';
 
 type PracticeCardProps = {
@@ -6,17 +7,17 @@ type PracticeCardProps = {
   example: {
     phrase: string;
     icon: string;
-    audioIcon?: ReactNode;
     onPlay: () => void;
     playing?: boolean;
   };
+  active?: boolean;
   className?: string;
   onClick?: () => void;
 };
 
-export function PracticeCard({ children, example, className = '', onClick }: PracticeCardProps) {
+export function PracticeCard({ children, example, active, className = '', onClick }: PracticeCardProps) {
   return (
-    <article className={`eq-practice-card ${className}`} onClick={onClick}>
+    <article className={`eq-practice-card ${className}`} data-active={active} onClick={onClick}>
       {children}
       <div className="eq-practice-example">
         <div className="eq-practice-example-row" onClick={onClick ? undefined : example.onPlay}>
@@ -24,25 +25,16 @@ export function PracticeCard({ children, example, className = '', onClick }: Pra
             <span>{example.icon}</span>
             <p>{example.phrase}</p>
           </div>
-          <button type="button" className="eq-practice-example-audio transition" aria-label={`Play ${example.phrase}`}
+          <button type="button" className="eq-practice-audio eq-practice-example-audio transition" aria-label={`Play ${example.phrase}`}
             aria-pressed={example.playing} onClick={event => {
               event.stopPropagation();
               example.onPlay();
             }}>
-            {example.audioIcon ?? <SpeakerIcon />}
+            <PracticeSpeaker />
           </button>
         </div>
       </div>
     </article>
-  );
-}
-
-function SpeakerIcon() {
-  return (
-    <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-      strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
-      <path d="M3 9h4l5-4v14l-5-4H3zm12 0a4 4 0 0 1 0 6m2-8a7 7 0 0 1 0 10" />
-    </svg>
   );
 }
 

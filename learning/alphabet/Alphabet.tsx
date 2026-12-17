@@ -3,6 +3,8 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import { PracticeCard, PracticeChoiceCard } from "../shared/PracticeCard";
+import { PracticeFeature, PracticeListen, PracticeQuizIntro } from "../shared/PracticePresentation";
+import { PracticePage, PracticeSectionHeading } from "../shared/PracticePage";
 import "./alphabet-responsive.css";
 
 const alphabet = [
@@ -262,224 +264,31 @@ export default function Alphabet() {
   useEffect(() => cancelPlayback, [cancelPlayback]);
 
   return (
-    <div className="eq-alphabet min-h-screen bg-[#F7F9FC] text-[#29283B]">
-      {/* Header */}
-      <header className="eq-alpha-header sticky top-0 z-30 border-b border-[#E5EAF0] bg-white/90 backdrop-blur-xl">
-        <div className="eq-alpha-header-inner mx-auto flex max-w-7xl flex-col gap-4 px-4 py-4 lg:flex-row lg:items-center lg:justify-between sm:px-6">
-          <div className="eq-alpha-brand flex items-center gap-3">
-            <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-[#EAE7FA] font-bold text-xl text-[#8174C7]">
-              Aa
-            </div>
-
-            <div>
-              <h1 className="text-lg font-extrabold tracking-tight sm:text-xl">
-                English Alphabet
-              </h1>
-              <p className="eq-alpha-subtitle text-xs text-[#85839A]">
-                Listen, learn and practice
-              </p>
-            </div>
-          </div>
-
-          <div className="eq-alpha-controls flex flex-wrap items-center gap-2">
-            <div className="eq-alpha-mode flex rounded-xl bg-[#F0F3F8] p-1">
-              <button
-                type="button"
-                onClick={openExplore}
-                className={`rounded-lg px-3 py-2 text-sm font-semibold transition ${
-                mode === "explore"
-                    ? "bg-[#EAE7FA] text-[#8174C7] shadow-sm"
-                    : "text-[#77758B] hover:bg-[#DED9F5]"
-                }`}
-              >
-                ▦ Explore
-              </button>
-
-              <button
-                type="button"
-                onClick={openQuiz}
-                className={`rounded-lg px-3 py-2 text-sm font-bold transition ${
-                  mode === "quiz"
-                    ? "bg-[#548BBE] text-white shadow-sm"
-                    : "text-[#477CA9] hover:bg-[#DCEEFF]"
-                }`}
-              >
-                ✦ Listen & Find
-              </button>
-            </div>
-
-            <div className="eq-alpha-accent flex rounded-xl bg-[#F0F3F8] p-1">
-              <button
-                type="button"
-                onClick={() => {
-                  stopAudio();
-                  setAccent("US");
-                }}
-                className={`rounded-lg px-3 py-2 text-sm font-semibold ${
-                  accent === "US"
-                    ? "bg-white text-[#7166B5] shadow-sm"
-                    : "text-[#77758B]"
-                }`}
-              >
-                🇺🇸 US
-              </button>
-
-              <button
-                type="button"
-                onClick={() => {
-                  stopAudio();
-                  setAccent("UK");
-                }}
-                className={`rounded-lg px-3 py-2 text-sm font-semibold ${
-                  accent === "UK"
-                    ? "bg-white text-[#7166B5] shadow-sm"
-                    : "text-[#77758B]"
-                }`}
-              >
-                🇬🇧 UK
-              </button>
-            </div>
-
-            <div className="eq-alpha-speed flex rounded-xl bg-[#F0F3F8] p-1">
-              <button
-                type="button"
-                aria-pressed={!slow}
-                onClick={() => changeSpeed(false)}
-                className={`rounded-lg px-3 py-2 text-sm font-semibold ${
-                  !slow
-                    ? "bg-white text-[#7166B5] shadow-sm"
-                    : "text-[#77758B]"
-                }`}
-              >
-                Normal
-              </button>
-
-              <button
-                type="button"
-                aria-pressed={slow}
-                onClick={() => changeSpeed(true)}
-                className={`rounded-lg px-3 py-2 text-sm font-semibold ${
-                  slow
-                    ? "bg-white text-[#7166B5] shadow-sm"
-                    : "text-[#77758B]"
-                }`}
-              >
-                🐢 Slow
-              </button>
-            </div>
-
-            {mode === "explore" && (
-              <button
-                type="button"
-                onClick={playAlphabet}
-                aria-label={sequenceStatus === "playing" ? "Pause alphabet" : sequenceStatus === "replay" ? "Replay alphabet" : "Play alphabet"}
-                className="eq-alpha-play rounded-xl bg-[#548BBE] px-4 py-2.5 text-sm font-bold text-white shadow-md shadow-[#548BBE]/20 transition hover:bg-[#3F78A8]"
-              >
-                {sequenceStatus === "playing" ? "⏸ Pause A–Z" : sequenceStatus === "replay" ? "↻ Replay A–Z" : "▶ Play A–Z"}
-              </button>
-            )}
-
-          </div>
-        </div>
-      </header>
-
-      <main className="eq-alpha-main mx-auto max-w-7xl px-4 py-7 sm:px-6 sm:py-9">
+    <PracticePage theme="eq-alphabet" header={{
+      title: 'English Alphabet', icon: 'Aa', view: mode, accent, slow,
+      onView: next => next === 'explore' ? openExplore() : openQuiz(),
+      onAccent: next => { stopAudio(); setAccent(next); },
+      onSpeed: changeSpeed,
+      sequence: {
+        icon: sequenceStatus === 'playing' ? '⏸' : sequenceStatus === 'replay' ? '↻' : '▶',
+        label: sequenceStatus === 'playing' ? 'Pause A–Z' : sequenceStatus === 'replay' ? 'Replay A–Z' : 'Play A–Z',
+        accessibleLabel: sequenceStatus === 'playing' ? 'Pause alphabet' : sequenceStatus === 'replay' ? 'Replay alphabet' : 'Play alphabet',
+        onPlay: playAlphabet,
+      },
+    }}>
         {mode === "explore" ? (
           <>
-            {/* Listen & Find featured game card */}
-            <section className="eq-alpha-feature relative mb-7 overflow-hidden rounded-4xl border border-[#C7E2F8] bg-[#DCEEFF] p-6 shadow-[0_8px_28px_rgba(84,139,190,0.10)] sm:p-8 lg:p-9">
-              <div className="pointer-events-none absolute -right-10 -top-14 h-52 w-52 rounded-full bg-white/40" />
-              <div className="pointer-events-none absolute -bottom-20 right-36 h-48 w-48 rounded-full bg-[#BBDCF7]/50" />
-
-              <div className="relative z-10 flex flex-col items-center gap-6 sm:flex-row sm:justify-between">
-                <div className="max-w-lg">
-                  <div className="mb-4 inline-flex items-center gap-2 rounded-full border border-white/80 bg-white/70 px-3 py-1.5 text-[10px] font-extrabold uppercase tracking-[0.16em] text-[#548BBE]">
-                    <span className="h-2 w-2 rounded-full bg-[#548BBE]" />
-                    Listening Game
-                  </div>
-
-                  <h2 className="text-3xl font-extrabold tracking-tight text-[#365D83] sm:text-4xl">
-                    Listen & Find
-                  </h2>
-
-                  <p className="mt-3 max-w-md text-sm leading-6 text-[#557795]">
-                    Listen to the sound and find the correct letter!
-                  </p>
-
-                  <button
-                    type="button"
-                    onClick={openQuiz}
-                    className="mt-6 inline-flex items-center gap-3 rounded-2xl bg-[#548BBE] px-6 py-3.5 text-sm font-semibold text-white shadow-lg shadow-[#548BBE]/25 transition duration-200 hover:-translate-y-0.5 hover:bg-[#3F78A8] hover:shadow-xl active:translate-y-0"
-                  >
-                    <span>▶</span>
-                    Start Game
-                    <span className="text-lg">→</span>
-                  </button>
-                </div>
-
-                <div className="relative flex h-36 w-36 shrink-0 items-center justify-center rounded-full border-8 border-white/60 bg-white/70 shadow-inner sm:h-44 sm:w-44">
-                  <div className="absolute inset-3 rounded-full border border-[#BBDCF7]" />
-                  <span className="text-6xl text-[#548BBE] sm:text-7xl">
-                    ♫
-                  </span>
-                  <span className="absolute -right-1 top-5 flex h-11 w-11 items-center justify-center rounded-2xl bg-white text-2xl shadow-md">
-                    🔊
-                  </span>
-                  <span className="absolute -bottom-1 left-1 flex h-12 w-12 items-center justify-center rounded-2xl bg-[#548BBE] text-2xl font-[number:var(--eq-font-weight-art)] text-white shadow-md">
-                    A
-                  </span>
-                </div>
-              </div>
-            </section>
-
-            {/* How to use 
-            <section className="mb-6 flex flex-col gap-5 rounded-3xl border border-[#EAE8F3] bg-white p-5 shadow-[0_5px_24px_rgba(80,70,130,0.04)] lg:flex-row lg:items-center lg:justify-between">
-              <div className="flex items-start gap-3">
-                <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-[#F0EDFF] text-xl text-[#8174C7]">
-                  ♫
-                </div>
-
-                <div>
-                  <h2 className="mb-1 text-sm font-bold">
-                    How to use
-                  </h2>
-                  <p className="max-w-xl text-xs leading-6 text-[#85839A]">
-                    Tap a letter to hear its sound. Tap the speaker to hear the word.
-                  </p>
-                </div>
-              </div>
-
-              <div className="flex items-center gap-1.5 rounded-xl bg-[#F5F4FA] p-1">
-                <span className="rounded-lg bg-white px-3 py-2 text-xs font-bold text-[#7166B5] shadow-sm">
-                  A–Z (26)
-                </span>
-              </div>
-            </section>
-*/}
-            {/* Alphabet title */}
-            <div className="eq-alpha-section-title mb-5 flex items-end justify-between">
-              <div>
-                <p className="mb-1 text-xs font-bold uppercase tracking-[0.16em] text-[#9489D0]">
-                  Let&apos;s learn together
-                </p>
-                <h2 className="text-xl font-extrabold tracking-tight sm:text-2xl">
-                  The Alphabet
-                </h2>
-              </div>
-
-              <span className="rounded-full bg-[#ECE9FA] px-3 py-1.5 text-xs font-bold text-[#8174C7]">
-                26 Letters
-              </span>
-            </div>
+            <PracticeFeature mark="A" description="Listen to the sound and find the correct letter!" onStart={openQuiz} />
+            <PracticeSectionHeading id="alphabet-catalogue" title="The Alphabet" kicker="Let's learn together" count="26 Letters" />
 
             {/* Alphabet cards */}
-            <section className="eq-alpha-grid grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6">
+            <section className="eq-practice-grid">
               {alphabet.map((item) => (
                 <PracticeCard
                   key={item[0]}
                   onClick={() => speakLetter(item[0])}
                   className="eq-alpha-card group"
-                  example={{ phrase: item[2], icon: item[3], audioIcon: "🔊", onPlay: () => speakWord(item[0], item[2]) }}
+                  example={{ phrase: item[2], icon: item[3], onPlay: () => speakWord(item[0], item[2]) }}
                 >
                   <div className="eq-alpha-wave mb-3 flex items-center justify-end">
                     <span className="text-sm text-[#B8B4CC] transition group-hover:text-[#8174C7]">
@@ -508,29 +317,8 @@ export default function Alphabet() {
           </>
         ) : (
           /* Listen & Find game */
-          <section className="eq-alpha-quiz mx-auto max-w-2xl">
-            <div className="eq-alpha-quiz-banner mb-6 rounded-4xl border border-[#C7E2F8] bg-[#DCEEFF] px-5 py-7 text-center sm:px-8">
-              <div className="eq-alpha-quiz-banner-icon flex h-16 w-16 shrink-0 items-center justify-center rounded-2xl bg-white text-3xl text-[#548BBE] shadow-sm" aria-hidden="true">
-                ♫
-              </div>
-              <div className="eq-alpha-quiz-banner-copy min-w-0">
-                <p className="mb-1 text-xs font-extrabold uppercase tracking-[0.16em] text-[#548BBE]">
-                  Listening Game
-                </p>
-                <h2 className="text-2xl font-extrabold tracking-tight text-[#365D83]">
-                  Listen & Find
-                </h2>
-                <p className="mt-1 text-sm text-[#557795]">
-                  Which letter did you hear?
-                </p>
-              </div>
-              <button type="button" className="eq-alpha-restart eq-alpha-desktop-restart" onClick={restartQuiz}>↻ Restart</button>
-            </div>
-
-            <div className="eq-alpha-quiz-heading">
-              <h2>♫ Listen &amp; Find</h2>
-              <button type="button" className="eq-alpha-restart" onClick={restartQuiz}>↻ Restart</button>
-            </div>
+          <section className="eq-practice-quiz">
+            <PracticeQuizIntro prompt="Which letter did you hear?" onRestart={restartQuiz} />
             {/* Score and mistakes */}
             <div className="eq-alpha-stats mb-5 grid grid-cols-2 gap-3">
               <div className="rounded-2xl border border-[#DCEAF6] bg-white p-4 text-center shadow-[0_4px_18px_rgba(80,120,160,0.05)]">
@@ -554,26 +342,8 @@ export default function Alphabet() {
 
             {/* Quiz card */}
             <div className="eq-alpha-quiz-card rounded-3xl border border-[#DCEAF6] bg-white p-6 shadow-[0_8px_30px_rgba(80,120,160,0.07)] sm:p-9">
-              <div className="eq-alpha-listen mb-7 text-center">
-                <div className="eq-alpha-desktop-note mx-auto mb-4 flex h-28 w-28 items-center justify-center rounded-full border-8 border-[#EAF5FF] bg-[#DCEEFF] text-5xl text-[#548BBE]">
-                  ♫
-                </div>
-
-                <button type="button" className="eq-alpha-sound-circle" aria-label="Play letter again" onClick={() => speakLetter(quizQuestion)}>🔊</button>
-                <p className="eq-alpha-mobile-prompt">Which letter did you hear?</p>
-                <p className="eq-alpha-desktop-prompt mb-4 text-sm font-semibold text-[#6F8DA8]">
-                  Listen to the sound
-                </p>
-
-                <button
-                  type="button"
-                  onClick={() => speakLetter(quizQuestion)}
-                  className="eq-alpha-desktop-play inline-flex items-center gap-2 rounded-2xl bg-[#548BBE] px-8 py-4 text-sm font-semibold text-white shadow-lg shadow-[#548BBE]/20 transition hover:-translate-y-0.5 hover:bg-[#3F78A8] active:translate-y-0"
-                >
-                  <span className="text-lg">🔊</span>
-                  Play Again
-                </button>
-              </div>
+              <PracticeListen prompt="Which letter did you hear?" replayLabel="Play letter again"
+                onReplay={() => speakLetter(quizQuestion)} />
 
               <div className="eq-alpha-choice-label mb-4 text-center">
                 <h3 className="text-sm font-bold text-[#365D83]">
@@ -581,7 +351,7 @@ export default function Alphabet() {
                 </h3>
               </div>
 
-              <div className="eq-alpha-choices grid grid-cols-2 gap-3">
+              <div className="eq-alpha-choices eq-practice-quiz-choices">
                 {quizChoices.map((choice) => {
                   const isCorrect = choice === quizQuestion;
                   const isSelected = choice === selectedAnswer;
@@ -642,7 +412,6 @@ export default function Alphabet() {
             </p>
           </section>
         )}
-      </main>
-    </div>
+    </PracticePage>
   );
 }

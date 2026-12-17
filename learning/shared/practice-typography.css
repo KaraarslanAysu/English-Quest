@@ -55,7 +55,7 @@
 .eq-practice-header-inner button,
 .eq-practice-section-heading .eq-practice-filters button,
 .eq-practice-feature .eq-practice-start,
-.eq-practice-quiz-card .eq-practice-quiz-action,
+.eq-practice-quiz-action,
 .eq-practice-quiz-prompt,
 .eq-practice-quiz-card h3 {
   font-size: var(--eq-text-sm);
@@ -119,7 +119,7 @@
 }
 
 .eq-practice-feature .eq-practice-start,
-.eq-practice-quiz-card .eq-practice-quiz-action {
+.eq-practice-quiz-action {
   min-height: 0;
   gap: var(--eq-space-3);
   border: 0;
@@ -130,12 +130,12 @@
   padding: .875rem var(--eq-space-6);
 }
 
-.eq-practice-quiz-card .eq-practice-quiz-action {
+.eq-practice-quiz-action {
   gap: var(--eq-space-2);
   padding: var(--eq-space-4) var(--eq-space-5);
 }
 
-.eq-practice-quiz-card .eq-practice-replay { padding-inline: var(--eq-space-8); }
+.eq-practice-listen .eq-practice-replay { padding-inline: var(--eq-space-8); }
 
 .eq-practice-start > span:last-child,
 .eq-practice-replay > span {
@@ -188,7 +188,7 @@
     letter-spacing: normal;
   }
 
-  .eq-practice-quiz-card .eq-practice-quiz-prompt {
+  .eq-practice-listen .eq-practice-quiz-prompt {
     font-size: var(--eq-text-base);
     line-height: 1.5;
     font-weight: var(--eq-font-weight-bold);

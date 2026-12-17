@@ -4,9 +4,9 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { createPronunciationPlayer, type Accent, type PlaybackResult } from '@/lib/pronunciation';
 import { categories, categoryOf, clipSource, numbers, numbersIn, type Category, type NumberItem } from './content';
 import { PracticeCard, PracticeChoiceCard } from '../shared/PracticeCard';
-import { PracticeFeature, PracticeListen, PracticeQuizIntro } from '../shared/PracticePresentation';
+import { PracticeBadge, PracticeFeature, PracticeListen, PracticeQuizIntro } from '../shared/PracticePresentation';
+import { PracticeFilters, PracticePage, PracticeSectionHeading } from '../shared/PracticePage';
 import { makeQuestion, type Question } from './quiz';
-import '../shared/practice.css';
 import './numbers.css';
 
 type View = 'explore' | 'quiz';
@@ -160,47 +160,18 @@ export default function Numbers() {
     else setMistakes(value => value + 1);
   }
 
-  return <div className="eq-practice eq-numbers" data-view={view}>
-    <header className="eq-practice-header">
-      <div className="eq-practice-header-inner">
-        <div className="eq-practice-brand">
-          <span className="eq-practice-brand-icon">123</span>
-          <div><h1>English Numbers</h1><p>Listen, learn and practice</p></div>
-        </div>
-        <div className="eq-practice-controls">
-          <div className="eq-practice-group eq-practice-mode" role="group" aria-label="Practice view">
-            <button type="button" aria-pressed={view === 'explore'} onClick={() => selectView('explore')}><span aria-hidden="true">▦</span> Explore</button>
-            <button type="button" aria-pressed={view === 'quiz'} onClick={() => selectView('quiz')}><span aria-hidden="true">✦</span> Listen &amp; Find</button>
-          </div>
-          <div className="eq-practice-group" role="group" aria-label="English accent">
-            <button type="button" aria-pressed={accent === 'en-US'} onClick={() => changeAccent('en-US')}><span aria-hidden="true">🇺🇸</span> US</button>
-            <button type="button" aria-pressed={accent === 'en-GB'} onClick={() => changeAccent('en-GB')}><span aria-hidden="true">🇬🇧</span> UK</button>
-          </div>
-          <div className="eq-practice-group" role="group" aria-label="Pronunciation speed">
-            <button type="button" aria-pressed={!slow} onClick={() => changeSpeed(false)}>Normal</button>
-            <button type="button" aria-pressed={slow} onClick={() => changeSpeed(true)}><span aria-hidden="true">🐢</span> Slow</button>
-          </div>
-          {view === 'explore' && <button type="button" className="eq-btn eq-practice-primary eq-practice-play" onClick={playSequence}>
-            <span className="eq-practice-play-icon" aria-hidden="true">{sequence ? '■' : '▶'}</span> {sequence ? 'Stop' : 'Play Numbers'}
-          </button>}
-        </div>
-      </div>
-    </header>
-
-    {view === 'explore' ? <main className="eq-practice-main">
+  return <PracticePage theme="eq-numbers" header={{
+    title: 'English Numbers', icon: '123', view, slow, accent: accent === 'en-US' ? 'US' : 'UK',
+    onView: selectView, onAccent: next => changeAccent(next === 'US' ? 'en-US' : 'en-GB'), onSpeed: changeSpeed,
+    sequence: { icon: sequence ? '■' : '▶', label: sequence ? 'Stop' : 'Play Numbers', onPlay: playSequence },
+  }}>
+    {view === 'explore' ? <>
       <PracticeFeature mark="123" description="Listen to the number pronunciation and select the matching digit!" onStart={() => selectView('quiz')} />
       <section aria-labelledby="numbers-catalogue">
-        <div className="eq-practice-catalogue eq-practice-section-heading">
-          <div><p className="eq-practice-kicker">Count &amp; pronounce</p><h2 id="numbers-catalogue">The Numbers</h2></div>
-          <div className="eq-practice-filters">
-            <div className="eq-practice-group" role="group" aria-label="Number range">
-              {categories.map(filter => <button type="button" key={filter} aria-pressed={category === filter} onClick={() => {
-                if (filter !== category) { stop(); setCategory(filter); }
-              }}>{filter}</button>)}
-            </div>
-            <span className="eq-practice-count" role="status">{`${visibleNumbers.length} ${visibleNumbers.length === 1 ? 'Number' : 'Numbers'}`}</span>
-          </div>
-        </div>
+        <PracticeSectionHeading id="numbers-catalogue" title="The Numbers" kicker="Count & pronounce"
+          count={`${visibleNumbers.length} ${visibleNumbers.length === 1 ? 'Number' : 'Numbers'}`}
+          filters={<PracticeFilters label="Number range" options={categories} selected={category}
+            onChange={filter => { stop(); setCategory(filter); }} />} />
         {notice && <p className="eq-practice-notice" role="status">{notice}</p>}
         <div className="eq-practice-grid">
           {visibleNumbers.map(item => <PracticeCard key={item.id}
@@ -208,7 +179,7 @@ export default function Numbers() {
               playing: playing === item.id + '-example', onPlay: () => playSingle(item, 'example') }}>
             <div className="eq-practice-card-content">
               <div className="eq-practice-card-top">
-                <span>{categoryOf(item)}</span>
+                <PracticeBadge className="eq-practice-category">{categoryOf(item)}</PracticeBadge>
                 <span className="eq-practice-dot" aria-hidden="true" />
               </div>
               <button type="button" className="eq-practice-swatch-button" onClick={() => playSingle(item, 'name')}
@@ -218,7 +189,7 @@ export default function Numbers() {
           </PracticeCard>)}
         </div>
       </section>
-    </main> : question && <main className="eq-practice-main">
+    </> : question && (
       <div className="eq-practice-quiz">
         <PracticeQuizIntro prompt="Which number did you hear?" onRestart={restart} />
         <div className="eq-practice-quiz-stats">
@@ -246,6 +217,6 @@ export default function Numbers() {
           </>}
         </section>
       </div>
-    </main>}
-  </div>;
+    )}
+  </PracticePage>;
 }

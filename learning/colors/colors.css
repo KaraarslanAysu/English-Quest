@@ -3,6 +3,7 @@
   --practice-banner-line: #edd2c7;
   --practice-decoration: #efd1c4;
   --practice-ring: #e7c2b5;
+  --practice-card-active-border: #b07e70;
   --practice-heading: #71483e;
   --practice-muted: #79564c;
   --practice-accent-text: #875548;
@@ -13,3 +14,5 @@
   --practice-panel-line: #eedfd9;
   --practice-example-surface: #fbf5f2;
 }
+
+.eq-colors .eq-practice-card[data-active="true"] .eq-practice-swatch-button { box-shadow: none; }

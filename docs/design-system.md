@@ -14,7 +14,7 @@ Check narrow and wide layouts, text wrapping, keyboard operation, visible focus 
 
 ## Practice layout
 
-Alphabet Practice (`/learning/alphabet`) is the mandatory visual reference for every Practice page. Leave Alphabet intact. New topics load `learning/shared/practice.css` to inherit the layout, [computed typography](typography.md#practice-pages), controls, cards, badges and surfaces. Use the shared presentation components for the Explore banner and listening quiz. Keep topic styles focused on theme tokens and learning-specific elements such as swatches and digit panels.
+Alphabet Practice page is the canonical visual and structural reference for future Practice pages. All new Practice pages must reuse shared Practice layout and shared card styles. Compose `PracticePage`, `PracticeSectionHeading` and optional `PracticeFilters` with the shared banner, speaker and card components. The shell owns the header controls and gutters, and the topic supplies content, theme and callbacks. Keep Alphabet’s approved appearance and behavior when changing a shared component.
 
 Match Alphabet’s 1280 px shell, 24 px desktop/tablet and 12 px mobile gutters, and 672 px quiz. The Explore banner uses its 32 px corners, translucent badge, decorative circles, audio illustration and 16 px rounded Start Game button. Below 640 px, the header opens the listening view directly. Match Alphabet’s compact quiz heading, joined counters and circular replay control on mobile.
 

@@ -4,9 +4,9 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { createPronunciationPlayer, type Accent, type PlaybackResult } from '@/lib/pronunciation';
 import { categories, clipSource, colors, colorsIn, label, type Category, type Color } from './content';
 import { PracticeCard, PracticeChoiceCard } from '../shared/PracticeCard';
-import { PracticeFeature, PracticeListen, PracticeQuizIntro } from '../shared/PracticePresentation';
+import { PracticeBadge, PracticeFeature, PracticeListen, PracticeQuizIntro } from '../shared/PracticePresentation';
+import { PracticeFilters, PracticePage, PracticeSectionHeading } from '../shared/PracticePage';
 import { makeQuestion, type Question } from './quiz';
-import '../shared/practice.css';
 import './colors.css';
 
 type View = 'explore' | 'quiz';
@@ -168,55 +168,26 @@ export default function Colors() {
     else setMistakes(value => value + 1);
   }
 
-  return <div className="eq-practice eq-colors" data-view={view}>
-    <header className="eq-practice-header">
-      <div className="eq-practice-header-inner">
-        <div className="eq-practice-brand">
-          <span className="eq-practice-brand-icon"><PaletteIcon /></span>
-          <div><h1>English Colors</h1><p>Listen, learn and practice</p></div>
-        </div>
-        <div className="eq-practice-controls">
-          <div className="eq-practice-group eq-practice-mode" role="group" aria-label="Practice view">
-            <button type="button" aria-pressed={view === 'explore'} onClick={() => selectView('explore')}><span aria-hidden="true">▦</span> Explore</button>
-            <button type="button" aria-pressed={view === 'quiz'} onClick={() => selectView('quiz')}><span aria-hidden="true">✦</span> Listen &amp; Find</button>
-          </div>
-          <div className="eq-practice-group" role="group" aria-label="English accent">
-            <button type="button" aria-pressed={accent === 'en-US'} onClick={() => changeAccent('en-US')}><span aria-hidden="true">🇺🇸</span> US</button>
-            <button type="button" aria-pressed={accent === 'en-GB'} onClick={() => changeAccent('en-GB')}><span aria-hidden="true">🇬🇧</span> UK</button>
-          </div>
-          <div className="eq-practice-group" role="group" aria-label="Pronunciation speed">
-            <button type="button" aria-pressed={!slow} onClick={() => changeSpeed(false)}>Normal</button>
-            <button type="button" aria-pressed={slow} onClick={() => changeSpeed(true)}><span aria-hidden="true">🐢</span> Slow</button>
-          </div>
-          {view === 'explore' && <button type="button" className="eq-btn eq-practice-primary eq-practice-play" onClick={playSequence}>
-            <span className="eq-practice-play-icon" aria-hidden="true">{sequence ? '■' : '▶'}</span> {sequence ? 'Stop' : 'Play Colors'}
-          </button>}
-        </div>
-      </div>
-    </header>
-
-    {view === 'explore' ? <main className="eq-practice-main">
+  return <PracticePage theme="eq-colors" header={{
+    title: 'English Colors', icon: <PaletteIcon />, view, slow, accent: accent === 'en-US' ? 'US' : 'UK',
+    onView: selectView, onAccent: next => changeAccent(next === 'US' ? 'en-US' : 'en-GB'), onSpeed: changeSpeed,
+    sequence: { icon: sequence ? '■' : '▶', label: sequence ? 'Stop' : 'Play Colors', onPlay: playSequence },
+  }}>
+    {view === 'explore' ? <>
       <PracticeFeature mark="🎨" description="Listen to the color name and pick the matching shade!" onStart={() => selectView('quiz')} />
       <section aria-labelledby="colors-catalogue">
-        <div className="eq-practice-catalogue eq-practice-section-heading">
-          <div><p className="eq-practice-kicker">Let&apos;s learn together</p><h2 id="colors-catalogue">The Colors</h2></div>
-          <div className="eq-practice-filters">
-            <div className="eq-practice-group" role="group" aria-label="Color category">
-              {categories.map(filter => <button type="button" key={filter} aria-pressed={category === filter} onClick={() => {
-                if (filter !== category) { stop(); setCategory(filter); }
-              }}>{filter}</button>)}
-            </div>
-            <span className="eq-practice-count" role="status">{`${visibleColors.length} ${visibleColors.length === 1 ? 'Color' : 'Colors'}`}</span>
-          </div>
-        </div>
+        <PracticeSectionHeading id="colors-catalogue" title="The Colors" kicker="Let's learn together"
+          count={`${visibleColors.length} ${visibleColors.length === 1 ? 'Color' : 'Colors'}`}
+          filters={<PracticeFilters label="Color category" options={categories} selected={category}
+            onChange={filter => { stop(); setCategory(filter); }} />} />
         {notice && <p className="eq-practice-notice" role="status">{notice}</p>}
         <div className="eq-practice-grid">
-          {visibleColors.map(color => <PracticeCard key={color.id}
+          {visibleColors.map(color => <PracticeCard key={color.id} active={playing === color.id + '-name' || playing === color.id + '-example'}
             example={{ phrase: label(color, accent, 'example'), icon: color.icon,
               playing: playing === color.id + '-example', onPlay: () => playSingle(color, 'example') }}>
             <div className="eq-practice-card-content">
               <div className="eq-practice-card-top">
-                <span>{color.category}</span>
+                <PracticeBadge className="eq-practice-category">{color.category}</PracticeBadge>
                 <span className="eq-practice-dot" aria-hidden="true" />
               </div>
               <button type="button" className="eq-practice-swatch-button" onClick={() => playSingle(color, 'name')}
@@ -226,7 +197,7 @@ export default function Colors() {
           </PracticeCard>)}
         </div>
       </section>
-    </main> : question && <main className="eq-practice-main">
+    </> : question && (
       <div className="eq-practice-quiz">
         <PracticeQuizIntro prompt="Which color did you hear?" onRestart={restart} />
         <div className="eq-practice-quiz-stats">
@@ -253,6 +224,6 @@ export default function Colors() {
           </>}
         </section>
       </div>
-    </main>}
-  </div>;
+    )}
+  </PracticePage>;
 }

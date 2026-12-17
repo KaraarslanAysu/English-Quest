@@ -32,7 +32,14 @@
   height: clamp(3.8rem, 6vw, 7.1rem);
 }
 
-.eq-numbers .eq-practice-card-top span:first-child { background: var(--practice-card-example); }
+/* Three digits need less visual weight than the single Alphabet glyph. */
+.eq-numbers .eq-practice-feature-mark {
+  width: 2.5rem;
+  height: 2.5rem;
+  font-size: var(--eq-text-lg);
+  line-height: var(--text-lg--line-height);
+  box-shadow: var(--practice-play-shadow);
+}
 
 .eq-numbers .eq-practice-swatch::before {
   content: "";
