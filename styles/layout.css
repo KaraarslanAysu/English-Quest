@@ -5,3 +5,19 @@
   .eq-stack { display: flex; flex-direction: column; gap: var(--eq-space-4); }
   .eq-row { display: flex; align-items: center; flex-wrap: wrap; gap: var(--eq-space-3); }
 }
+
+/* Alphabet Practice and the homepage share the same content boundaries. */
+:root {
+  --eq-content-gutter: var(--eq-space-6);
+}
+@media (width < 40rem) {
+  :root { --eq-content-gutter: var(--eq-space-3); }
+}
+
+:is(.eq-practice-header-inner, .eq-practice-main),
+.eqh-home :is(.eq-account-header-inner, .eqh-hero, #games, .eqh-practiceSection > .eq-container) {
+  width: 100%;
+  max-width: var(--container-7xl, 80rem);
+  margin-inline: auto;
+  padding-inline: var(--eq-content-gutter);
+}
