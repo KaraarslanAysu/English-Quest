@@ -60,8 +60,10 @@ export default function Home({ searchParams }: { searchParams: Promise<{ status?
             </div>
           </div>
         </section>
-        <div className={`eq-container eqh-featureStrip`}>
-          {features.map((feature, i) => <div key={feature.title} className="eqh-feature"><span className={`eqh-featureIcon ${i % 2 ? "eqh-goldIcon" : ""}`}><Icon name={feature.icon}/></span><div><strong>{feature.title}</strong><p>{feature.text}</p></div></div>)}
+        <div className="eqh-featureBounds">
+          <div className="eqh-featureStrip">
+            {features.map((feature, i) => <div key={feature.title} className="eqh-feature"><span className={`eqh-featureIcon ${i % 2 ? "eqh-goldIcon" : ""}`}><Icon name={feature.icon}/></span><div><strong>{feature.title}</strong><p>{feature.text}</p></div></div>)}
+          </div>
         </div>
         <section id="games" className={`eq-container eqh-section`} aria-labelledby="games-title">
           <div className="eqh-sectionHeading">

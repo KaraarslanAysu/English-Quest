@@ -7,6 +7,13 @@ import { filterGames, getFacetCounts, getGameCategories, getGameLabels, type Cat
 
 const PAGE_SIZE = 12;
 
+const cardDescriptions: Partial<Record<string, string>> = {
+  hangman: 'Guess hidden words to practise spelling in Solo or Teacher Mode.',
+  'house-parts': 'Explore the rooms of a house and name everyday objects.',
+  'sentence-scramble': 'Build sentences from shuffled words in Solo or Teacher Mode.',
+  'who-is-it': 'Practise describing people as you ask questions and rule out suspects.',
+};
+
 function GameCard({ game }: { game: CatalogGame }) {
   const topics = getGameLabels(game, "topics");
   const types = getGameLabels(game, "game_types");
@@ -27,7 +34,7 @@ function GameCard({ game }: { game: CatalogGame }) {
       <div className="eqh-gameInfo">
         <div className="eqh-tags">{getGameCategories(game).map(category => <span key={category} className="eq-tag eqh-tag">{category}</span>)}</div>
         <h3>{game.title}</h3>
-        <p>{game.description}</p>
+        <p>{cardDescriptions[game.slug] ?? game.description}</p>
         {(topics.length > 0 || types.length > 0) && <div className="eqh-meta">{[...topics, ...types].join(" · ")}</div>}
         <span className={`eq-btn eq-btn--block ${game.coming_soon ? "eq-feedback--unavailable" : "eq-btn--secondary"} eqh-play`}>{game.coming_soon ? "Coming soon" : <><span aria-hidden="true">▶</span> Play</>}</span>
       </div>

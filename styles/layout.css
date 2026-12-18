@@ -15,7 +15,7 @@
 }
 
 :is(.eq-practice-header-inner, .eq-practice-main),
-.eqh-home :is(.eq-account-header-inner, .eqh-hero, #games, .eqh-practiceSection > .eq-container) {
+.eqh-home :is(.eq-account-header-inner, .eqh-hero, .eqh-featureBounds, .eqh-section, .eqh-practiceSection > .eq-container, .eqh-footerInner) {
   width: 100%;
   max-width: var(--container-7xl, 80rem);
   margin-inline: auto;
