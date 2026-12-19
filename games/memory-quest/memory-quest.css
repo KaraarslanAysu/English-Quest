@@ -1,0 +1,132 @@
+.mq-scene {
+  --mq-ink: #321d29;
+  --mq-paper: #f5dfb3;
+  --mq-gold: #f8cf78;
+  --mq-purple: #61378b;
+  min-height: 100dvh;
+  padding: clamp(.75rem, 3vw, 2rem);
+  background: linear-gradient(#10122130, #110d22a0), #1b172b url('/englishquest/memory-quest/art/library-background.webp') center / cover no-repeat;
+  color: #fff3dc;
+  text-align: center;
+}
+.mq-header, .mq-toolbar, .mq-audio, .mq-results-actions {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: var(--eq-space-3);
+}
+.mq-header { justify-content: space-between; max-width: 77rem; margin-inline: auto; }
+.mq-home { min-height: 44px; display: inline-flex; align-items: center; font-weight: var(--eq-font-weight-bold); }
+.mq-scene h1 {
+  margin: 0;
+  font-family: Georgia, serif;
+  font-size: clamp(2rem, 5vw, 4rem);
+  line-height: 1.1;
+}
+.mq-scene p { margin-block: .75rem; }
+.mq-paper {
+  border: 2px solid #aa7348;
+  border-radius: var(--eq-radius-lg);
+  padding: clamp(1rem, 4vw, 3rem);
+  color: var(--mq-ink);
+  background: linear-gradient(#ffe8b64a, #ffe8b64a), var(--mq-paper) url('/englishquest/memory-quest/art/parchment.webp') center / cover no-repeat;
+  box-shadow: inset 0 0 1.5rem #8c4d4244, 0 .75rem 2rem #10091b65;
+}
+.mq-welcome { width: min(100%, 34rem); margin: clamp(5rem, 19vh, 12rem) auto 2rem; }
+.mq-welcome .mq-primary { margin-top: var(--eq-space-5); }
+.mq-primary, .mq-secondary, .mq-options button, .mq-audio select, .mq-replay {
+  min-height: 44px;
+  padding: .5rem 1rem;
+  border: 1px solid #8e5841;
+  border-radius: var(--eq-radius-md);
+  color: var(--mq-ink);
+  background: #fff0cf;
+  box-shadow: 0 2px 6px #35213741;
+  font-weight: var(--eq-font-weight-semibold);
+}
+.mq-scene :is(button, summary, select):not(:disabled) { cursor: pointer; }
+.mq-primary {
+  border: 2px solid #e7bcf3;
+  border-radius: var(--eq-radius-pill);
+  padding-inline: var(--eq-space-6);
+  color: white;
+  background: linear-gradient(#8253ad, var(--mq-purple));
+}
+.mq-primary:hover { background: #70469a; }
+.mq-secondary:hover, .mq-options button:hover:not(:disabled) { background: #ffe4a8; }
+.mq-scene :is(a, button, input, select, summary):focus-visible { outline: 3px solid #c883ef; outline-offset: 3px; }
+.mq-setup { max-width: 45rem; margin: var(--eq-space-4) auto; }
+.mq-back { display: block; margin-bottom: var(--eq-space-3); }
+.mq-setup fieldset { margin-block: var(--eq-space-4); min-width: 0; }
+.mq-setup legend { margin: 0 auto var(--eq-space-2); font-weight: var(--eq-font-weight-bold); }
+.mq-options { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--eq-space-2); }
+.mq-options button { flex: 1 1 6rem; padding-inline: .5rem; }
+.mq-options button span { display: block; font-size: var(--eq-text-2xl); }
+.mq-options button small { display: block; font-size: var(--eq-text-label); }
+.mq-options button[aria-pressed='true'] { background: #efe0fa; border-color: #8841b6; box-shadow: inset 0 0 0 1px #8841b6; }
+.mq-scene button:disabled { opacity: .6; }
+.mq-audio label { display: inline-flex; align-items: center; min-height: 44px; gap: .4rem; }
+.mq-audio input { accent-color: var(--mq-purple); }
+.mq-stats { display: flex; justify-content: center; flex-wrap: wrap; gap: .65rem 1.2rem; }
+.mq-header .mq-stats { border: 1px solid #b98548; border-radius: var(--eq-radius-lg); background: #211b2c; padding: .5rem .85rem; }
+.mq-stats dt { font-size: var(--eq-text-label); }
+.mq-stats dd { font-weight: var(--eq-font-weight-bold); font-variant-numeric: tabular-nums; }
+.mq-play { width: fit-content; max-width: 100%; margin: var(--eq-space-4) auto 0; }
+.mq-toolbar { margin-bottom: var(--eq-space-3); }
+.mq-toolbar h1 {
+  padding: .35rem .85rem;
+  border: 1px solid #aa7348;
+  border-radius: var(--eq-radius-sm);
+  background: var(--mq-paper);
+  color: var(--mq-ink);
+  font-size: clamp(1.25rem, 3vw, 2rem);
+}
+.mq-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 6.25rem));
+  gap: clamp(.3rem, 1vw, .65rem);
+  padding: clamp(.4rem, 2vw, 1.25rem);
+}
+.mq-grid-hard { grid-template-columns: repeat(6, minmax(0, 6.25rem)); }
+.mq-cell { position: relative; min-width: 0; }
+.mq-card { display: block; position: relative; isolation: isolate; width: 100%; aspect-ratio: 3 / 4; min-height: 44px; }
+.mq-card[aria-disabled='true'] { cursor: default; }
+.mq-card img, .mq-chest img { object-fit: contain; transition: opacity 220ms ease, transform 220ms ease; }
+.mq-open { opacity: 0; transform: scaleX(.85); }
+.mq-card[data-revealed='true'] .mq-open, .mq-chest[data-open='true'] .mq-open { opacity: 1; transform: none; }
+.mq-card[data-revealed='true'] .mq-closed, .mq-chest[data-open='true'] .mq-closed { opacity: 0; transform: scaleX(.85); }
+.mq-card[data-matched='true'] .mq-open { filter: drop-shadow(0 0 .35rem #ffb82e); }
+.mq-face {
+  position: absolute;
+  inset: 20% 12%;
+  display: grid;
+  place-items: center;
+  color: var(--mq-ink);
+  line-height: 1.05;
+  overflow-wrap: anywhere;
+  font-weight: var(--eq-font-weight-bold);
+}
+.mq-face-word { font-size: clamp(.7rem, 2.4vw, 1.125rem); }
+.mq-face-emoji, .mq-face-digit { font-size: clamp(1rem, 4vw, 2.5rem); }
+.mq-face-swatch { inset: 27% 22%; border-radius: var(--eq-radius-sm); border: 1px solid #533a3855; }
+.mq-replay { position: absolute; z-index: 1; inset: auto 0 0 auto; padding: 0; width: 44px; font-size: .85rem; }
+.mq-board-chest { margin: 0 0 0 auto; width: clamp(4rem, 13vw, 8rem); height: auto; }
+.mq-results { max-width: 34rem; margin: var(--eq-space-5) auto; }
+.mq-chest { position: relative; width: min(100%, 20rem); aspect-ratio: 4 / 3; margin: auto; }
+.mq-chest[data-open='true'] .mq-open { filter: drop-shadow(0 0 1.3rem #ffce6675); }
+.mq-results .mq-paper { padding: clamp(.75rem, 3vw, 1.5rem); }
+.mq-results-actions, .mq-results-replay { margin-top: var(--eq-space-4); }
+.mq-results-replay summary { display: list-item; width: fit-content; padding: .7rem; margin: auto; }
+.mq-results-replay button { margin: .2rem; }
+.mq-notice { padding: .5rem; background: #211b2c; border-radius: var(--eq-radius-md); }
+@media (max-width: 660px) {
+  .mq-grid-hard { grid-template-columns: repeat(4, minmax(0, 6.25rem)); }
+}
+@media (max-width: 420px) {
+  .mq-grid { grid-template-columns: repeat(3, minmax(0, 6.25rem)); }
+  .mq-levels button { flex-basis: 5rem; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .mq-card img, .mq-chest img { transition: none; }
+}

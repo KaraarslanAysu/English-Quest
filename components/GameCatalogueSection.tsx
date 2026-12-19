@@ -1,7 +1,23 @@
+import { headers } from 'next/headers';
 import { connection } from 'next/server';
 import GameCatalog from '@/components/GameCatalog';
 import type { CatalogGame } from '@/lib/game-categories';
 import { supabase } from '@/lib/supabase';
+
+const localMemoryQuest: CatalogGame = {
+  id: 'memory-quest',
+  slug: 'memory-quest',
+  title: 'Memory Quest',
+  description: "Match English words with pictures and unlock the library's treasures.",
+  categories: ['Vocabulary'],
+  topics: ['General English'],
+  game_types: ['Memory'],
+  color: '#efe3f6',
+  image_url: '/englishquest/memory-quest/cover.webp',
+  icon: null,
+  href: '/games/memory-quest',
+  coming_soon: false,
+};
 
 export default async function GamesSection() {
   await connection();
@@ -11,7 +27,14 @@ export default async function GamesSection() {
     .eq("is_active", true)
     .order("sort_order", { ascending: true });
   if (error) console.error("Games fetch error:", error.message);
-  return error ? (
+  const catalog = (games ?? []) as CatalogGame[];
+  const localPreview = process.env.NODE_ENV === 'development'
+    && /^127\.0\.0\.1(?::\d+)?$/.test((await headers()).get('host') ?? '');
+  const includeMemoryQuest = localPreview && !catalog.some(game => game.slug === localMemoryQuest.slug);
+  return error && !includeMemoryQuest ? (
     <p role="alert" className="eqh-notice">Games could not be loaded. Please refresh the page to try again.</p>
-  ) : <GameCatalog games={(games ?? []) as CatalogGame[]} />;
+  ) : <>
+      {error && <p role="alert" className="eqh-notice">The full game catalogue could not be loaded.</p>}
+      <GameCatalog games={includeMemoryQuest ? [...catalog, localMemoryQuest] : catalog} />
+    </>;
 }
