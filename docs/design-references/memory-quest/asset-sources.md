@@ -14,3 +14,5 @@ Source pages checked 2026-12-19; all four display Creative Commons Zero (CC0). L
 User-supplied Gemini-generated library background, closed book and cover; revealed card, chest states, parchment panel and approved concept prepared using ChatGPT and supplied references. These are not asserted to be CC0. Review applicable generated-output terms before public release. The concept is a visual reference only; its sample card counts, duplicate illustrations and UI details are not gameplay requirements.
 
 No Azure or other pronunciation recordings are included. Keep unresolved pronunciation assets out of publication.
+
+The approved book-open, book-close and match-success edits use shorter excerpts (nominally 0.24 s, 0.19 s and 0.58 s). macOS Audio File Info estimates the supplied MP3 containers at 0.287 s, 0.235 s and 0.627 s respectively. The chest and completion files retain their original edits.

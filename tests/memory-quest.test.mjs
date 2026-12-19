@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { closeMismatch, makeRound, reveal, uniqueItems } from '../games/memory-quest/round.ts';
+import { closeMismatch, difficulties, makeRound, reveal, uniqueItems } from '../games/memory-quest/round.ts';
 import { createQuestAudio } from '../games/memory-quest/audio.ts';
 
 const sample = Array.from({ length: 14 }, (_, i) => ({ id: String(i), word: 'Word ' + i, visual: String(i), kind: 'digit' }));
@@ -44,40 +44,110 @@ test('rapid input is locked on mismatch and results stop on final match', () => 
   assert.notDeepEqual(restarted.cards, round.cards);
 });
 
-test('final cues wait for effect and pronunciation and restart cancels queued steps', async () => {
+function mockAudio() {
   const events = [];
-  let finish;
+  let finishEffect;
+  let finishVoice;
   const audio = createQuestAudio({
     play(name) {
       events.push(name);
-      return new Promise(resolve => { finish = resolve; });
+      return new Promise(resolve => { finishEffect = resolve; });
     },
-    stop() { finish?.(); },
+    stop() { events.push('stop-effect'); finishEffect?.(); },
   }, {
-    play(word) {
-      events.push(word);
-      return new Promise(resolve => { finish = resolve; });
+    play(word, accent, _rate, _src, volume) {
+      events.push([word, accent, volume]);
+      return new Promise(resolve => { finishVoice = resolve; });
     },
-    stop() { finish?.(); },
+    stop() { events.push('stop-voice'); finishVoice?.('cancelled'); },
   });
-  const sequence = audio.run([
-    () => audio.effect('match-success'),
-    () => audio.pronounce('Dog', 'en-GB', 1),
-    () => audio.effect('chest-open'),
-    () => audio.effect('quest-complete'),
-  ], true);
-  await Promise.resolve();
-  await audio.run([() => audio.effect('book-open')]);
+  return { audio, events, effectEnd: () => finishEffect(), voiceEnd: () => finishVoice('played') };
+}
+
+const flush = async () => { await Promise.resolve(); await Promise.resolve(); };
+
+test('difficulty pair count drives each actual deck size', () => {
+  for (const [level, pairs] of Object.entries(difficulties)) {
+    assert.equal(pairs, { Easy: 6, Medium: 8, Hard: 12 }[level]);
+    assert.equal(makeRound(sample, pairs).cards.length, pairs * 2);
+  }
+});
+
+test('rapid matches keep only the latest feedback; book interactions never interrupt speech', async () => {
+  const { audio, events, effectEnd, voiceEnd } = mockAudio();
+  const old = audio.match('Dog');
+  const latest = audio.match('Cat');
+  effectEnd();
+  await flush();
+  audio.book('book-close');
+  await audio.replay('Cat', 100);
+  assert.deepEqual(events, ['match-success', 'stop-effect', 'match-success', ['Cat', 'en-US', .75]]);
+  voiceEnd();
+  await Promise.all([old, latest]);
+});
+
+test('final feedback replaces old audio, reveals chest in order, and runs once', async () => {
+  const { audio, events, effectEnd, voiceEnd } = mockAudio();
+  const old = audio.match('Dog');
+  const final = audio.match('Cat', () => events.push('show-chest'));
+  await audio.match('Bird', () => events.push('duplicate'));
+  effectEnd();
+  await flush();
+  voiceEnd();
+  await flush();
+  assert.deepEqual(events, ['match-success', 'stop-effect', 'match-success', ['Cat', 'en-US', .75], 'show-chest', 'chest-open']);
+  effectEnd();
+  await flush();
+  assert.equal(events.at(-1), 'quest-complete');
+  effectEnd();
+  await Promise.all([old, final]);
+});
+
+test('muting only cancels its own channel and prevents a pending request from reviving', async () => {
+  const { audio, events, effectEnd, voiceEnd } = mockAudio();
+  const first = audio.match('Dog');
+  audio.configure({ effects: true, speech: false, accent: 'en-US' });
   assert.deepEqual(events, ['match-success']);
-  finish();
-  await Promise.resolve();
-  assert.deepEqual(events, ['match-success', 'Dog']);
-  finish('played');
-  await Promise.resolve();
-  assert.deepEqual(events, ['match-success', 'Dog', 'chest-open']);
+  audio.configure({ effects: true, speech: true, accent: 'en-US' });
+  effectEnd();
+  await first;
+  assert.deepEqual(events, ['match-success']);
+  const next = audio.match('Cat');
+  audio.configure({ effects: false, speech: true, accent: 'en-US' });
+  await flush();
+  assert.deepEqual(events.slice(-2), ['stop-effect', ['Cat', 'en-US', .75]]);
+  voiceEnd();
+  await next;
+});
+
+test('replay rejects duplicates, applies a 180 ms guard, and navigation cancels it', async () => {
+  const { audio, events, voiceEnd } = mockAudio();
+  audio.configure({ effects: true, speech: true, accent: 'en-GB' });
+  const first = audio.replay('Cat', 100);
+  await audio.replay('Cat', 150);
+  voiceEnd();
+  await first;
+  await audio.replay('Cat', 279);
+  const replay = audio.replay('Cat', 280);
   audio.stop();
-  await sequence;
-  assert.equal(events.includes('quest-complete'), false);
+  await replay;
+  assert.deepEqual(events, [['Cat', 'en-GB', .75], ['Cat', 'en-GB', .75], 'stop-voice']);
+});
+
+test('failed or muted audio still completes and cleanup invalidates a prior chest callback', async () => {
+  let opened = 0;
+  const audio = createQuestAudio({
+    async play() { throw new Error('missing'); }, stop() {},
+  }, { async play() { return 'unavailable'; }, stop() {} });
+  await audio.match('Cat', () => opened++);
+  assert.equal(opened, 1);
+  audio.configure({ effects: false, speech: false, accent: 'en-US' });
+  await audio.match('Cat', () => opened++);
+  assert.equal(opened, 2);
+  const pending = audio.match('Dog', () => opened++);
+  audio.stop();
+  await pending;
+  assert.equal(opened, 2);
 });
 
 test('effect player settles on media error, rejection and cancellation', async () => {
@@ -94,6 +164,8 @@ test('effect player settles on media error, rejection and cancellation', async (
     const first = effects.play('book-open');
     const obsolete = clips[0].onended;
     const second = effects.play('chest-open');
+    assert.equal(clips[0].volume, .25);
+    assert.equal(clips[1].volume, .55);
     await first;
     assert.equal(clips[0].paused, true);
     obsolete();

@@ -39,13 +39,14 @@ export function createPronunciationPlayer() {
     });
   }
 
-  async function play(text: string, accent: Accent, rate: number, src?: string): Promise<PlaybackResult> {
+  async function play(text: string, accent: Accent, rate: number, src?: string, volume = 1): Promise<PlaybackResult> {
     stop();
     const request = generation;
     if (src) {
       const result = await playTrack(finish => {
         const audio = new Audio(src);
         audio.playbackRate = rate;
+        audio.volume = volume;
         audio.preservesPitch = true;
         audio.onended = () => finish('played');
         audio.onerror = () => finish('unavailable');
@@ -69,6 +70,7 @@ export function createPronunciationPlayer() {
       utterance.voice = voice;
       utterance.lang = accent;
       utterance.rate = rate;
+      utterance.volume = volume;
       utterance.onstart = () => { started = true; };
       utterance.onend = () => finish(started ? 'played' : 'unavailable');
       utterance.onerror = () => finish('unavailable');

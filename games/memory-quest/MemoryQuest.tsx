@@ -65,7 +65,11 @@ export default function MemoryQuest() {
   const endedAt = round?.endedAt;
   useEffect(() => {
     if (startedAt == null || endedAt != null) return;
-    const timer = setInterval(() => setElapsed(performance.now() - startedAt), 250);
+    const timer = setInterval(() => {
+      if (current.current?.startedAt === startedAt && current.current.endedAt === null) {
+        setElapsed(performance.now() - startedAt);
+      }
+    }, 250);
     return () => clearInterval(timer);
   }, [startedAt, endedAt]);
 
@@ -102,11 +106,28 @@ export default function MemoryQuest() {
     return accent === 'en-GB' ? item.ukWord ?? item.word : item.word;
   }
 
-  async function pronounce(item: Vocabulary) {
-    if (await audio.pronounce(word(item), accent, 1).catch(() => 'unavailable') === 'unavailable') {
-      setNotice('Pronunciation is unavailable for this accent on this device.');
-    }
+  function reportPlayback(result: string | undefined) {
+    if (result === 'unavailable') setNotice('Pronunciation is unavailable for this accent on this device.');
   }
+
+  function changeAudio(next: { effects: boolean; speech: boolean; accent: Accent }) {
+    audio.configure(next);
+    setEffects(next.effects);
+    setSpeech(next.speech);
+    setAccent(next.accent);
+  }
+
+  const audioControls = <fieldset className="mq-audio-panel"><legend>Audio settings</legend>
+    <div className="mq-audio">
+      <label data-enabled={effects}><input type="checkbox" checked={effects}
+        onChange={event => changeAudio({ effects: event.target.checked, speech, accent })} /> Sound effects</label>
+      <label data-enabled={speech}><input type="checkbox" checked={speech}
+        onChange={event => changeAudio({ effects, speech: event.target.checked, accent })} /> Pronunciation</label>
+      <label>Accent <select value={accent} onChange={event => changeAudio({ effects, speech, accent: event.target.value === 'en-GB' ? 'en-GB' : 'en-US' })}>
+        <option value="en-US">US</option><option value="en-GB">UK</option>
+      </select></label>
+    </div>
+  </fieldset>;
 
   function playCard(index: number, now: number) {
     const previous = current.current;
@@ -122,24 +143,18 @@ export default function MemoryQuest() {
         setElapsed(completedAt - (next.startedAt ?? completedAt));
         setScreen('results');
       }
-      void audio.run([
-        ...(effects ? [() => audio.effect('book-open'), () => audio.effect('match-success')] : []),
-        ...(speech ? [() => pronounce(next.cards[index].item)] : []),
-        ...(completed ? [
-          () => Promise.resolve(setChestOpen(true)),
-          ...(effects ? [() => audio.effect('chest-open'), () => audio.effect('quest-complete')] : []),
-        ] : []),
-      ], true);
+      void audio.match(word(next.cards[index].item), completed ? () => setChestOpen(true) : undefined)
+        .then(reportPlayback);
       return;
     }
-    if (effects) void audio.run([() => audio.effect('book-open')]);
+    audio.book('book-open');
     setNotice(next.opened.length === 2 ? 'Those cards do not match.' : '');
     if (next.opened.length === 2) {
       mismatch.current = setTimeout(() => {
         mismatch.current = null;
         if (current.current !== next) return;
         update(closeMismatch(next));
-        if (effects) void audio.run([() => audio.effect('book-close')], true);
+        audio.book('book-close');
       }, 1200);
     }
   }
@@ -176,15 +191,7 @@ export default function MemoryQuest() {
           </button>)}
         </div>
       </fieldset>
-      <fieldset><legend>Audio settings</legend>
-        <div className="mq-audio">
-          <label><input type="checkbox" checked={effects} onChange={event => { audio.stop(); setEffects(event.target.checked); }} /> Sound effects</label>
-          <label><input type="checkbox" checked={speech} onChange={event => { audio.stop(); setSpeech(event.target.checked); }} /> Pronunciation</label>
-          <label>Accent <select value={accent} onChange={event => { audio.stop(); setAccent(event.target.value === 'en-GB' ? 'en-GB' : 'en-US'); }}>
-            <option value="en-US">US</option><option value="en-GB">UK</option>
-          </select></label>
-        </div>
-      </fieldset>
+      {audioControls}
       <button className="mq-primary" type="button" disabled={available[category] < difficulties[difficulty]} onClick={start}>▶ Start Game</button>
     </section>}
 
@@ -194,6 +201,7 @@ export default function MemoryQuest() {
         <h1 ref={heading} tabIndex={-1}>{category}</h1>
         <button type="button" className="mq-secondary" onClick={start}>Restart</button>
       </div>
+      {audioControls}
       <div className={`mq-paper mq-grid ${difficulty === 'Hard' ? 'mq-grid-hard' : ''}`}>
         {round.cards.map(({ item, face }, index) => {
           const matched = round.matched.includes(index);
@@ -201,6 +209,7 @@ export default function MemoryQuest() {
           const value = face === 'word' ? word(item) : item.visual;
           return <div className="mq-cell" key={index}>
             <button type="button" className="mq-card" data-revealed={visible} data-matched={matched}
+              data-mismatch={round.opened.length === 2 && round.opened.includes(index)}
               aria-disabled={matched || visible || round.opened.length === 2}
               aria-label={visible ? `${matched ? 'Matched' : 'Revealed'} ${face === 'word' ? 'word' : 'picture'}: ${word(item)}` : `Reveal card ${index + 1}`}
               onClick={event => playCard(index, event.timeStamp)}>
@@ -212,7 +221,7 @@ export default function MemoryQuest() {
               </span>}
             </button>
             {matched && face === 'word' && <button className="mq-replay" type="button" disabled={!speech}
-              aria-label={`Hear ${word(item)} again`} onClick={() => void audio.run([() => pronounce(item)])}>🔊</button>}
+              aria-label={`Hear ${word(item)} again`} onClick={event => { event.stopPropagation(); void audio.replay(word(item), event.timeStamp).then(reportPlayback); }}>🔊</button>}
           </div>;
         })}
       </div>
@@ -233,7 +242,7 @@ export default function MemoryQuest() {
       </div>
       {speech && <details className="mq-results-replay"><summary>Replay matched words</summary>
         <div>{round.cards.filter(card => card.face === 'word').map(({ item }) => <button key={item.id} type="button" className="mq-secondary"
-          onClick={() => void audio.run([() => pronounce(item)])}>{word(item)}</button>)}</div>
+          onClick={event => { event.stopPropagation(); void audio.replay(word(item), event.timeStamp).then(reportPlayback); }}>{word(item)}</button>)}</div>
       </details>}
     </section>}
     <p className={notice.startsWith('Pronunciation') ? 'mq-notice' : 'sr-only'} role="status">{notice}</p>

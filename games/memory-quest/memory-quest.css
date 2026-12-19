@@ -130,3 +130,40 @@
 @media (prefers-reduced-motion: reduce) {
   .mq-card img, .mq-chest img { transition: none; }
 }
+
+.mq-play .mq-audio-panel {
+  margin: 0 auto var(--eq-space-3);
+  padding: .2rem .65rem .45rem;
+  border: 1px solid #b98548;
+  border-radius: var(--eq-radius-md);
+  background: #211b2c;
+}
+.mq-audio-panel legend { padding-inline: .35rem; font-size: var(--eq-text-sm); }
+.mq-audio label[data-enabled] {
+  border-radius: var(--eq-radius-sm);
+  padding-inline: .55rem;
+  background: #fff0cf;
+  color: var(--mq-ink);
+}
+.mq-audio label[data-enabled='false'] { background: #e5dfdb; color: #594956; }
+.mq-card[data-mismatch='true']::after {
+  content: '';
+  position: absolute;
+  inset: 9% 6%;
+  border: 2px solid #b86a60;
+  border-radius: var(--eq-radius-md);
+  pointer-events: none;
+}
+.mq-face-word {
+  inset-inline: 14%;
+  font-size: clamp(.8rem, 2.45vw, 1.15rem);
+  text-align: center;
+  text-wrap: balance;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .mq-card[data-mismatch='true'] { animation: mq-mismatch 230ms ease-out; }
+  @keyframes mq-mismatch {
+    25% { transform: translateX(-2px); }
+    65% { transform: translateX(2px); }
+  }
+}
