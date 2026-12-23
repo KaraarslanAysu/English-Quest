@@ -40,9 +40,6 @@ export default function VocabularyTopic({ topic }: { topic: Topic }) {
         const field = part === 'name' ? 'word' : 'phrase';
         return item[accent]?.[field] ?? item[field];
       }}
-      clipSource={(item, accent, part) => process.env.NODE_ENV === 'development'
-        ? `/learning/${topic}/audio/${accent}/${part === 'name' ? 'words' : 'phrases'}/${item.id}.mp3`
-        : undefined}
       renderVisual={item => {
         const marker = item.number === undefined ? item.abbreviation : `#${String(item.number).padStart(2, '0')}`;
         return (

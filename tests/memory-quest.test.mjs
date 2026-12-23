@@ -55,7 +55,7 @@ function mockAudio() {
     },
     stop() { events.push('stop-effect'); finishEffect?.(); },
   }, {
-    play(word, accent, _rate, _src, volume) {
+    play(word, accent, _rate, { volume }) {
       events.push([word, accent, volume]);
       return new Promise(resolve => { finishVoice = resolve; });
     },

@@ -10,7 +10,6 @@ export type Color = {
   icon: string;
   category: Exclude<Category, 'All'>;
   shades: readonly [string, string];
-  clips?: Partial<Record<Accent, { name?: string; example?: string }>>;
 };
 
 export const colors: readonly Color[] = [
@@ -32,13 +31,6 @@ export const colors: readonly Color[] = [
   { id: 'beige', name: 'Beige', example: 'Beige sand', icon: '🏖️', category: 'Pastel', shades: ['#f8eddc', '#d0b596'] },
 ];
 
-export function clipSource(color: Color, accent: Accent, part: 'name' | 'example') {
-  if (process.env.NODE_ENV === 'development') {
-    const kind = part === 'name' ? 'words' : 'phrases';
-    return `/learning/colors/audio/${accent}/${kind}/${color.id}.mp3`;
-  }
-  return color.clips?.[accent]?.[part];
-}
 
 export function label(color: Color, accent: Accent, part: 'name' | 'example' = 'name') {
   return accent === 'en-GB' && color.id === 'gray' ? color[part].replace('Gray', 'Grey') : color[part];

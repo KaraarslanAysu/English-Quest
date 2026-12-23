@@ -6,35 +6,9 @@ import { PracticeCard, PracticeChoiceCard } from "../shared/PracticeCard";
 import { PracticeFeature, PracticeListen, PracticeQuizIntro } from "../shared/PracticePresentation";
 import { PracticePage, PracticeSectionHeading } from "../shared/PracticePage";
 import "./alphabet-responsive.css";
+import { alphabet } from "./content";
+import { createPronunciationPlayer, type Accent } from "@/lib/pronunciation";
 
-const alphabet = [
-  ["A", "a", "Apple", "🍎", "#F2A5B5", "#FFF1F4"],
-  ["B", "b", "Book", "📘", "#91B9E8", "#EFF6FF"],
-  ["C", "c", "Cat", "🐱", "#E9B96E", "#FFF8EA"],
-  ["D", "d", "Dog", "🐶", "#8BCBB2", "#EDFAF4"],
-  ["E", "e", "Elephant", "🐘", "#AAA0E8", "#F3F0FF"],
-  ["F", "f", "Fish", "🐟", "#82C9DB", "#EFFBFF"],
-  ["G", "g", "Guitar", "🎸", "#E7A8CC", "#FFF2F9"],
-  ["H", "h", "House", "🏡", "#B6A1E8", "#F6F1FF"],
-  ["I", "i", "Ice Cream", "🍦", "#EBAF88", "#FFF4EC"],
-  ["J", "j", "Juice", "🧃", "#E8CC79", "#FFFBEA"],
-  ["K", "k", "Key", "🔑", "#83C9BD", "#EFFAF8"],
-  ["L", "l", "Lion", "🦁", "#D9AE7D", "#FFF6EC"],
-  ["M", "m", "Moon", "🌙", "#A3A9E8", "#F1F2FF"],
-  ["N", "n", "Notebook", "📓", "#91C9AD", "#F0FAF3"],
-  ["O", "o", "Orange", "🍊", "#EBA77D", "#FFF4EC"],
-  ["P", "p", "Pencil", "✏️", "#91B9E8", "#EFF6FF"],
-  ["Q", "q", "Queen", "👑", "#BBA0E8", "#F7F1FF"],
-  ["R", "r", "Rainbow", "🌈", "#E7A0B4", "#FFF1F4"],
-  ["S", "s", "Sun", "☀️", "#E9BE76", "#FFF9EA"],
-  ["T", "t", "Tree", "🌳", "#91C9A0", "#F0FAF1"],
-  ["U", "u", "Umbrella", "☂️", "#B6A0E8", "#F5F1FF"],
-  ["V", "v", "Violin", "🎻", "#DDA2C7", "#FFF2F8"],
-  ["W", "w", "Water", "💧", "#86C2E5", "#EFF8FF"],
-  ["X", "x", "X-ray", "🩻", "#A5B2C4", "#F3F6FA"],
-  ["Y", "y", "Yellow", "💛", "#D9BD72", "#FFF9E9"],
-  ["Z", "z", "Zebra", "🦓", "#A5A5B5", "#F4F4F8"],
-];
 
 export default function Alphabet() {
   const [accent, setAccent] = useState<"US" | "UK">("US");
@@ -51,8 +25,8 @@ export default function Alphabet() {
   const [sequenceStatus, setSequenceStatus] = useState<"idle" | "playing" | "replay">("idle");
   const sequenceActiveRef = useRef(false);
   const slowRef = useRef(false);
-  const audioRef = useRef<HTMLAudioElement | null>(null);
-  const cancelTrackRef = useRef<(() => void) | null>(null);
+  const [player] = useState(createPronunciationPlayer);
+  const locale: Accent = accent === "UK" ? "en-GB" : "en-US";
   const quizHistoryRef = useRef(false);
   const navigationPendingRef = useRef(false);
   const playbackIdRef = useRef(0);
@@ -61,13 +35,8 @@ export default function Alphabet() {
     // Invalidate the sequence before resolving its pending track.
     playbackIdRef.current += 1;
     sequenceActiveRef.current = false;
-    const audio = audioRef.current;
-    cancelTrackRef.current?.();
-    if (audio) {
-      audio.pause();
-      audio.currentTime = 0;
-    }
-  }, []);
+    player.stop();
+  }, [player]);
 
   const stopAudio = useCallback(() => {
     cancelPlayback();
@@ -78,72 +47,17 @@ export default function Alphabet() {
     // The ref is shared by the current track and every subsequent track.
     slowRef.current = nextSlow;
     setSlow(nextSlow);
-    if (audioRef.current) {
-      audioRef.current.defaultPlaybackRate = nextSlow ? 0.7 : 1;
-      audioRef.current.playbackRate = nextSlow ? 0.7 : 1;
-    }
-  };
-
-  const playFile = (path: string, playbackId: number): Promise<boolean> => {
-    return new Promise((resolve) => {
-      if (playbackId !== playbackIdRef.current) {
-        resolve(false);
-        return;
-      }
-
-      const audio = new Audio(path);
-      audio.preload = "auto";
-      audio.defaultPlaybackRate = slowRef.current ? 0.7 : 1;
-      audio.playbackRate = audio.defaultPlaybackRate;
-      audio.preservesPitch = true;
-      audioRef.current = audio;
-      let finished = false;
-
-      const finish = (completed: boolean) => {
-        if (finished) return;
-        finished = true;
-        audio.onended = null;
-        audio.onerror = null;
-        audio.onpause = null;
-        if (audioRef.current === audio) {
-          audioRef.current = null;
-          cancelTrackRef.current = null;
-        }
-        resolve(completed);
-      };
-
-      cancelTrackRef.current = () => finish(false);
-      audio.onended = () => finish(true);
-      audio.onpause = () => finish(audio.ended);
-      audio.onerror = () => {
-        console.error("Audio file not found:", path);
-        finish(false);
-      };
-      audio.play().catch((error) => {
-        if (!finished) console.error("Audio playback failed:", path, error);
-        finish(false);
-      });
-    });
+    player.setRate(nextSlow ? 0.7 : 1);
   };
 
   const speakLetter = (letter: string) => {
     stopAudio();
-
-    const accentFolder = accent.toLowerCase();
-    const fileName = letter.toUpperCase();
-    const path = `/audio/alphabet/${accentFolder}/${fileName}.mp3`;
-
-    void playFile(path, playbackIdRef.current);
+    void player.play(letter, locale, slowRef.current ? 0.7 : 1, { kind: "letter" });
   };
 
-  const speakWord = (letter: string, word: string) => {
+  const speakWord = (word: string) => {
     stopAudio();
-
-    const accentFolder = accent.toLowerCase();
-    const fileName = encodeURIComponent(`${letter}_${word.replace(/ /g, "_")}`);
-    const path = `/audio/alphabet/${accentFolder}/words/${fileName}.mp3`;
-
-    void playFile(path, playbackIdRef.current);
+    void player.play(word, locale, slowRef.current ? 0.7 : 1);
   };
 
   const playAlphabet = async () => {
@@ -153,14 +67,13 @@ export default function Alphabet() {
     }
     stopAudio();
     const currentPlaybackId = playbackIdRef.current;
-    const accentFolder = accent.toLowerCase();
     sequenceActiveRef.current = true;
     setSequenceStatus("playing");
 
     for (const [letter] of alphabet) {
       if (currentPlaybackId !== playbackIdRef.current) return;
-      const completed = await playFile(`/audio/alphabet/${accentFolder}/${letter}.mp3`, currentPlaybackId);
-      if (!completed) break;
+      const completed = await player.play(letter, locale, slowRef.current ? 0.7 : 1, { kind: "letter" });
+      if (completed !== "played") break;
     }
     // A canceled sequence must not overwrite the state of a newer one.
     if (currentPlaybackId === playbackIdRef.current) {
@@ -289,7 +202,7 @@ export default function Alphabet() {
                   key={item[0]}
                   onClick={() => speakLetter(item[0])}
                   className="eq-alpha-card group"
-                  example={{ phrase: item[2], icon: item[3], onPlay: () => speakWord(item[0], item[2]) }}
+                  example={{ phrase: item[2], icon: item[3], onPlay: () => speakWord(item[2]) }}
                 >
                   <div className="eq-alpha-wave mb-3 flex items-center justify-end">
                     <span className="text-sm text-[#B8B4CC] transition group-hover:text-[#8174C7]">

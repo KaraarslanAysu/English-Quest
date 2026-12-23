@@ -72,11 +72,6 @@ export function foodLabel(item: FoodItem, _accent: Accent, part: 'name' | 'examp
   return item[part];
 }
 
-export function foodClip(item: FoodItem, accent: Accent, part: 'name' | 'example') {
-  if (process.env.NODE_ENV !== 'development') return;
-  const kind = part === 'name' ? 'words' : 'phrases';
-  return `/learning/food-and-drinks/audio/${accent}/${kind}/${item.id}.mp3`;
-}
 
 export function foodPastel(item: FoodItem) {
   return pastels[item.pastel];

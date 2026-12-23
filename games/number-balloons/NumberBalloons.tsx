@@ -4,6 +4,7 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import type { GameSettings } from "./navigation";
 import GamePage from "./GamePage";
+import { createPronunciationPlayer } from "@/lib/pronunciation";
 
 import type { Balloon, Difficulty } from "./types";
 
@@ -100,27 +101,6 @@ function numberToWords(number: number): string {
   return parts.join(" ");
 }
 
-function speakNumber(number: number) {
-  if (
-    typeof window === "undefined" ||
-    !("speechSynthesis" in window)
-  ) {
-    return;
-  }
-
-  window.speechSynthesis.cancel();
-
-  const utterance = new SpeechSynthesisUtterance(
-    numberToWords(number)
-  );
-
-  utterance.lang = "en-US";
-  utterance.rate = 0.85;
-  utterance.pitch = 1;
-
-  window.speechSynthesis.speak(utterance);
-}
-
 export default function NumberBalloons({
   minNumber,
   maxNumber,
@@ -129,6 +109,11 @@ export default function NumberBalloons({
 }: GameSettings & { onBack: () => void }) {
   const handledMissesRef = useRef<Set<number>>(new Set());
   const popTimers = useRef(new Set<number>());
+
+  const [pronunciation] = useState(createPronunciationPlayer);
+  const speakNumber = useCallback((number: number) => {
+    void pronunciation.play(numberToWords(number), "en-US", 0.85, { allowBrowserDefault: true });
+  }, [pronunciation]);
 
   const [gameStarted, setGameStarted] = useState(false);
   const [gameOver, setGameOver] = useState(false);
@@ -327,11 +312,9 @@ useEffect(() => {
   return () => {
     window.clearTimeout(speechTimer);
 
-    if ("speechSynthesis" in window) {
-      window.speechSynthesis.cancel();
-    }
+    pronunciation.stop();
   };
-}, [gameStarted, gameOver, difficulty, targetNumber]);
+}, [gameStarted, gameOver, difficulty, targetNumber, pronunciation, speakNumber]);
 
   useEffect(() => {
     if (!gameStarted || gameOver) return;

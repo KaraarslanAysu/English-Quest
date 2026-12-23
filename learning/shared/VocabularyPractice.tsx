@@ -30,14 +30,13 @@ type VocabularyPracticeProps<Item, Category> = {
   categories: readonly [Category, ...Category[]];
   visibleItems: (category: Category) => readonly Item[];
   label: (item: Item, accent: Accent, part?: Part) => string;
-  clipSource: (item: Item, accent: Accent, part: Part) => string | undefined;
   renderVisual: (item: Item) => ReactNode;
   showExampleIcon?: boolean;
 };
 
 export function VocabularyPractice<Item extends VocabularyItem, Category extends string>({
   slug, theme, title, icon, mark, description, kicker, sectionTitle, itemLabel, itemPlural, filterLabel,
-  playLabel, quizPrompt, choicePrompt, items, categories, visibleItems, label, clipSource, renderVisual, showExampleIcon = true,
+  playLabel, quizPrompt, choicePrompt, items, categories, visibleItems, label, renderVisual, showExampleIcon = true,
 }: VocabularyPracticeProps<Item, Category>) {
   const viewKey = slug + 'View';
   const [player] = useState(createPronunciationPlayer);
@@ -100,7 +99,7 @@ export function VocabularyPractice<Item extends VocabularyItem, Category extends
 
   async function pronounce(item: Item, part: Part, key: string, generation: number): Promise<PlaybackResult> {
     setPlaying(key);
-    const result = await player.play(label(item, accent, part), accent, slow ? 0.7 : 1, clipSource(item, accent, part));
+    const result = await player.play(label(item, accent, part), accent, slow ? 0.7 : 1);
     if (generation === playback.current) {
       setPlaying(undefined);
       if (result === 'unavailable') {

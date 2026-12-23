@@ -93,6 +93,8 @@ test('pronunciation rejects remote or wrong-accent voices and only succeeds afte
 
 test('a configured static clip can complete or cancel without starting speech', async (context) => {
   const previousAudio = globalThis.Audio;
+  const previousEnv = process.env.NODE_ENV;
+  process.env.NODE_ENV = 'development';
   const previousWindow = globalThis.window;
   let audio;
   globalThis.window = {};
@@ -103,21 +105,23 @@ test('a configured static clip can complete or cancel without starting speech', 
     }
   };
   context.after(() => {
+    if (previousEnv === undefined) delete process.env.NODE_ENV;
+    else process.env.NODE_ENV = previousEnv;
     globalThis.Audio = previousAudio;
     globalThis.window = previousWindow;
   });
   const player = createPronunciationPlayer();
-  const first = player.play('Red', 'en-GB', 0.7, '/sample.mp3');
-  assert.equal(audio.src, '/sample.mp3');
+  const first = player.play('Red', 'en-GB', 0.7);
+  assert.equal(audio.src, '/api/pronunciation/v1/en-GB/text/red.mp3');
   assert.equal(audio.playbackRate, 0.7);
   audio.onended();
   assert.equal(await first, 'played');
-  const second = player.play('Red', 'en-GB', 1, '/sample.mp3');
+  const second = player.play('Red', 'en-GB', 1);
   player.stop();
   assert.equal(await second, 'cancelled');
   assert.equal(audio.paused, true);
 
-  const third = player.play('Red', 'en-GB', 1, '/sample.mp3');
+  const third = player.play('Red', 'en-GB', 1);
   audio.onerror();
   player.stop();
   assert.equal(await third, 'cancelled');

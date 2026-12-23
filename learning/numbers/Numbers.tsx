@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { createPronunciationPlayer, type Accent, type PlaybackResult } from '@/lib/pronunciation';
-import { categories, categoryOf, clipSource, numbers, numbersIn, type Category, type NumberItem } from './content';
+import { categories, categoryOf, numbers, numbersIn, type Category, type NumberItem } from './content';
 import { PracticeCard, PracticeChoiceCard } from '../shared/PracticeCard';
 import { PracticeBadge, PracticeFeature, PracticeListen, PracticeQuizIntro } from '../shared/PracticePresentation';
 import { PracticeFilters, PracticePage, PracticeSectionHeading } from '../shared/PracticePage';
@@ -77,7 +77,7 @@ export default function Numbers() {
 
   async function pronounce(item: NumberItem, part: Part, key: string, generation: number): Promise<PlaybackResult> {
     setPlaying(key);
-    const result = await player.play(item[part], accent, slow ? 0.7 : 1, clipSource(item, accent, part));
+    const result = await player.play(item[part], accent, slow ? 0.7 : 1);
     if (generation === playback.current) {
       setPlaying(undefined);
       if (result === 'unavailable') {

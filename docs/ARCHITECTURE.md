@@ -28,7 +28,9 @@ Keep provider calls and credentials server-side behind a provider-independent in
 
 ## Phase 1.6 · Proposed audio architecture
 
-Preserve Alphabet Practice assets, suitable static game audio and sound effects. Evaluate a shared TTS abstraction with Azure AI Speech as the initial candidate, OpenAI TTS as another candidate and browser speech synthesis as an appropriate fallback. Evaluate British and American English, pronunciation quality, latency, browser support, licensing, retention rights, privacy and cost before selecting a provider.
+See [shared pronunciation audio](pronunciation-audio.md) for the Storage keys, local archive and Vercel setup.
+
+The application plays approved pre-generated recordings from Storage and can fall back to browser speech. Recording generation and provider selection happen outside the application. Game effects use separate assets and playback.
 
 Evaluate Supabase Storage for a secure generated-audio cache and keep dynamic collections out of Git. Include text, language, accent, voice, provider, model and synthesis settings in cache identity. Coalesce concurrent requests for the same asset. Enforce server-side validation, authorization, rate limits, storage policies, cost controls and usage monitoring. Protect private teacher content and prevent audio requests, URLs or early playback from revealing hidden answers.
 

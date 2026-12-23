@@ -1,6 +1,6 @@
 'use client';
 
-import { categories, clipSource, colors, colorsIn, label, type Color } from './content';
+import { categories, colors, colorsIn, label, type Color } from './content';
 import { VocabularyPractice } from '../shared/VocabularyPractice';
 import './colors.css';
 
@@ -22,7 +22,7 @@ export default function Colors() {
       mark="🎨" description="Listen to the color name and pick the matching shade!" kicker="Let's learn together"
       sectionTitle="The Colors" itemLabel="Color" itemPlural="Colors" filterLabel="Color category"
       playLabel="Play Colors" quizPrompt="Which color did you hear?" choicePrompt="Choose the color"
-      items={colors} categories={categories} visibleItems={colorsIn} label={label} clipSource={clipSource}
+      items={colors} categories={categories} visibleItems={colorsIn} label={label}
       renderVisual={color => <Swatch color={color} />} />
   );
 }

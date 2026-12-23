@@ -1,5 +1,3 @@
-import type { Accent } from '../../lib/pronunciation';
-
 export const categories = ['All', '0–10', '11–20', 'Tens (30–100)'] as const;
 export type Category = typeof categories[number];
 export type NumberItem = {
@@ -51,10 +49,4 @@ export function categoryOf(item: NumberItem): Exclude<Category, 'All'> {
 
 export function numbersIn(category: Category) {
   return category === 'All' ? numbers : numbers.filter(item => categoryOf(item) === category);
-}
-
-export function clipSource(item: NumberItem, accent: Accent, part: 'name' | 'example') {
-  if (process.env.NODE_ENV !== 'development') return;
-  const kind = part === 'name' ? 'words' : 'phrases';
-  return `/learning/numbers/audio/${accent}/${kind}/${item.id}.mp3`;
 }

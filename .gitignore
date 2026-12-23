@@ -50,3 +50,7 @@ next-env.d.ts
 /supabase/.temp/
 /supabase/.branches/
 /.eq-local/
+
+# Pronunciation recordings are distributed via Supabase Storage.
+/public/audio/alphabet/
+/public/audio/pronunciation/

@@ -45,7 +45,7 @@ type Channel = 'effects' | 'speech';
 
 export function createQuestAudio(
   effects: { play(effect: Effect): Promise<void>; stop(): void },
-  voice: { play(word: string, accent: Accent, rate: number, src?: string, volume?: number): Promise<PlaybackResult>; stop(): void },
+  voice: { play(word: string, accent: Accent, rate: number, options?: { volume: number }): Promise<PlaybackResult>; stop(): void },
 ) {
   let settings: Settings = { effects: true, speech: true, accent: 'en-US' };
   const revisions = { effects: 0, speech: 0 };
@@ -107,7 +107,7 @@ export function createQuestAudio(
     const { effects: fx, speech } = revisions;
     const effect = (name: Effect) => play('effects', token, fx, () => effects.play(name));
     await effect('match-success');
-    const result = await play('speech', token, speech, () => voice.play(word, settings.accent, 1, undefined, .75));
+    const result = await play('speech', token, speech, () => voice.play(word, settings.accent, 1, { volume: .75 }));
     if (token !== generation) return;
     if (onChest) {
       onChest();
@@ -126,7 +126,7 @@ export function createQuestAudio(
     const token = ++generation;
     lastReplay = now;
     flow = 'replay';
-    const result = await play('speech', token, revisions.speech, () => voice.play(word, settings.accent, 1, undefined, .75));
+    const result = await play('speech', token, revisions.speech, () => voice.play(word, settings.accent, 1, { volume: .75 }));
     if (token === generation) {
       flow = undefined;
       return result;

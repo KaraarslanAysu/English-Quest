@@ -1,6 +1,7 @@
 
 "use client";
 
+import { createPronunciationPlayer } from "@/lib/pronunciation";
 import GameImage from "@/components/game/GameImage";
 
 import { useEffect, useLayoutEffect, useState } from "react";
@@ -93,10 +94,11 @@ export default function HousePartsGame() {
     };
   }, []);
 
+  const [pronunciation] = useState(createPronunciationPlayer);
   // Stop pronunciation when the route is hidden or the game unmounts.
   useLayoutEffect(() => () => {
-    if ("speechSynthesis" in window) window.speechSynthesis.cancel();
-  }, []);
+    pronunciation.stop();
+  }, [pronunciation]);
 
   const remainingItems = items.filter(
     (item) => !placed.includes(item.id)
@@ -110,15 +112,7 @@ export default function HousePartsGame() {
     : 0;
 
   function speak(word: string) {
-    if (!("speechSynthesis" in window)) return;
-
-    window.speechSynthesis.cancel();
-
-    const utterance = new SpeechSynthesisUtterance(word);
-    utterance.lang = "en-US";
-    utterance.rate = 0.85;
-
-    window.speechSynthesis.speak(utterance);
+    void pronunciation.play(word, "en-US", 0.85, { allowBrowserDefault: true });
   }
 
   function placeItem(itemId: string, roomId: RoomId) {
