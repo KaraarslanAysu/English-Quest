@@ -33,11 +33,11 @@ export function pronunciationSources(text: string, accent: Accent, kind: Pronunc
 
 export type PlaybackResult = 'played' | 'unavailable' | 'cancelled';
 
-export function findLocalVoice(voices: readonly SpeechSynthesisVoice[], accent: Accent) {
-  return voices.find(voice => voice.localService && voice.lang.replaceAll('_', '-').toLowerCase() === accent.toLowerCase());
+export function pronunciationUnavailable(accent: Accent) {
+  return `Pronunciation audio unavailable for ${accent === 'en-GB' ? 'UK' : 'US'} English.`;
 }
 
-type PlaybackOptions = { kind?: PronunciationKind; volume?: number; allowBrowserDefault?: boolean };
+type PlaybackOptions = { kind?: PronunciationKind; volume?: number };
 let stopActive: (() => void) | undefined;
 
 export function createPronunciationPlayer() {
@@ -81,7 +81,7 @@ export function createPronunciationPlayer() {
     stopActive?.();
     stopActive = stop;
     const request = generation;
-    const { kind = 'text', volume = 1, allowBrowserDefault = false } = options;
+    const { kind = 'text', volume = 1 } = options;
     for (const src of pronunciationSources(text, accent, kind)) {
       const result = await playTrack(finish => {
         const audio = new Audio(src);
@@ -106,27 +106,7 @@ export function createPronunciationPlayer() {
       if (result !== 'unavailable') return result;
     }
 
-    const synthesis = typeof window === 'undefined' ? undefined : window.speechSynthesis;
-    const voice = synthesis && findLocalVoice(synthesis.getVoices(), accent);
-    if (!synthesis || (!voice && !allowBrowserDefault) || typeof SpeechSynthesisUtterance === 'undefined') return 'unavailable';
-
-    return playTrack(finish => {
-      const spoken = kind === 'letter' && text.toLowerCase() === 'z' ? (accent === 'en-GB' ? 'zed' : 'zee') : text;
-      const utterance = new SpeechSynthesisUtterance(spoken);
-      let started = false;
-      if (voice) utterance.voice = voice;
-      utterance.lang = accent;
-      utterance.rate = rate;
-      utterance.volume = volume;
-      utterance.onstart = () => { started = true; };
-      utterance.onend = () => finish(started ? 'played' : 'unavailable');
-      utterance.onerror = () => finish('unavailable');
-      synthesis.speak(utterance);
-      return () => {
-        utterance.onstart = utterance.onend = utterance.onerror = null;
-        if (synthesis.speaking || synthesis.pending) synthesis.cancel();
-      };
-    });
+    return 'unavailable';
   }
 
   return { play, stop, setRate: (rate: number) => setTrackRate?.(rate) };

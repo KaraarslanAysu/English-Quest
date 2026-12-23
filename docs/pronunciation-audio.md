@@ -8,13 +8,13 @@ The permanent source is a Supabase Storage bucket for **redistribution-approved*
 
 Use `pronunciationKey(text, accent, kind)` as the upload object name. Examples are `v1/en-GB/letter/a.mp3` and `v1/en-US/text/red_20apple.mp3`. Names are normalized by case, Unicode form and whitespace. The accent is the actual recorded locale. Upload `audio/mpeg` with a cache lifetime appropriate to the release. The player requests only the selected object, and the browser and Storage CDN reuse their HTTP caches. If a replacement needs immediate visibility, invalidate cached objects or change the shared version prefix along with uploaded keys. No service worker, eager download or runtime TTS provider call is required.
 
-The development-only loopback endpoint can serve the approved local preview inputs under `.eq-local` after a Storage miss or when the bucket is unset. The production endpoint always returns 404. Browser speech is the final fallback. Practice and Memory Quest require a locally installed voice for the selected accent. House Explorer and Number Balloons retain their previous browser-default fallback and US locale. A failed or cancelled clip does not register as successful playback.
+The development-only loopback endpoint can serve the approved local preview inputs under `.eq-local` after a Storage miss or when the bucket is unset. The production endpoint always returns 404. Only prerecorded MP3s are played. A failed or missing clip shows an audio-unavailable notice, and a cancelled clip does not count as successful playback. Listening quizzes require a completed clip before scoring an answer. House Explorer and Number Balloons retain their US locale. Number Balloons shows the target as digits if its Hard mode recording is unavailable.
 
 ## Alphabet preservation and rights
 
 The 104 original MP3s are archived byte-for-byte under `.eq-local/pronunciation/alphabet/`. The local adapter keeps the original letter and example-word files. Existing Azure batches also remain in their Git-ignored folders. Neither archive belongs in the deployable tree. Earlier Git history still contains the original Alphabet files, including commit `7c8006a`. Removing the current copies does not purge previously published history.
 
-The recovered script attributes the Alphabet vocabulary recordings to Edge TTS using Sonia Neural and Guy Neural. The source of the letter-name recordings and the redistribution rights for the original Alphabet audio are unresolved. The Azure trial batch has a separate unresolved redistribution requirement. Upload either batch only after its rights are confirmed. Until then, production uses available browser voices wherever there is no approved Storage recording. The owner must approve any production bucket, configuration and deployment separately.
+The recovered script attributes the Alphabet vocabulary recordings to Edge TTS using Sonia Neural and Guy Neural. The source of the letter-name recordings and the redistribution rights for the original Alphabet audio are unresolved. The Azure trial batch has a separate unresolved redistribution requirement. Upload either batch only after its rights are confirmed. Until approved recordings are available, production shows the audio-unavailable state. The owner must approve any production bucket, configuration and deployment separately.
 
 ## Production setup checklist
 
@@ -24,7 +24,7 @@ The recovered script attributes the Alphabet vocabulary recordings to Edge TTS u
    | --- | ---: | ---: | --- |
    | Alphabet words | 52 | 579,456 | Edge TTS, Sonia and Guy. Redistribution unresolved. |
    | Alphabet letter names | 52 | 485,568 | Provider, voices and redistribution unresolved. |
-   | Azure Speech | 608 | 7,308,576 | S0 trial credits, Sonia and Guy. Includes 604 generated clips and 4 samples. Confirm subscription-specific redistribution. |
+   | Azure Speech | 604 | 7,308,576 | S0 trial credits, Sonia and Guy. Includes 600 generated clips and 4 samples. Confirm subscription-specific redistribution. |
    | Kokoro | 62 | 935,424 | Local Kokoro-82M ONNX evaluations. Model release is Apache-2.0. These recordings were not approved for EnglishQuest release. |
    | **Total** | **770** | **9,309,024** | excludes game sound effects |
 
@@ -62,4 +62,4 @@ The recovered script attributes the Alphabet vocabulary recordings to Edge TTS u
    | `NEXT_PUBLIC_SUPABASE_ANON_KEY` | Existing public client key for app data. Public MP3 URLs do not use it. |
    | `NEXT_PUBLIC_PRONUNCIATION_BUCKET` | `pronunciation` to enable Storage playback |
 
-5. After deployment approval, verify anonymous MP3 reads, one UK and one US clip on Practice, Memory Quest pronunciation after a match, and browser speech with an intentionally missing clip. Confirm browser traffic carries no privileged upload credentials and cards do not request audio before playback.
+5. After deployment approval, verify anonymous MP3 reads, one UK and one US clip on Practice, Memory Quest pronunciation after a match, and the audio-unavailable state with an intentionally missing clip. Confirm browser traffic carries no privileged upload credentials and cards do not request audio before playback.

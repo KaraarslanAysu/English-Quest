@@ -7,7 +7,7 @@ import { PracticeFeature, PracticeListen, PracticeQuizIntro } from "../shared/Pr
 import { PracticePage, PracticeSectionHeading } from "../shared/PracticePage";
 import "./alphabet-responsive.css";
 import { alphabet } from "./content";
-import { createPronunciationPlayer, type Accent } from "@/lib/pronunciation";
+import { createPronunciationPlayer, pronunciationUnavailable, type PronunciationKind, type Accent } from "@/lib/pronunciation";
 
 
 export default function Alphabet() {
@@ -21,6 +21,8 @@ export default function Alphabet() {
   const [quizAnswered, setQuizAnswered] = useState(false);
   const [score, setScore] = useState(0);
   const [mistakes, setMistakes] = useState(0);
+  const [notice, setNotice] = useState("");
+  const [heardLetter, setHeardLetter] = useState(false);
 
   const [sequenceStatus, setSequenceStatus] = useState<"idle" | "playing" | "replay">("idle");
   const sequenceActiveRef = useRef(false);
@@ -40,6 +42,7 @@ export default function Alphabet() {
 
   const stopAudio = useCallback(() => {
     cancelPlayback();
+    setNotice("");
     setSequenceStatus((previous) => previous === "playing" ? "replay" : previous);
   }, [cancelPlayback]);
 
@@ -50,14 +53,26 @@ export default function Alphabet() {
     player.setRate(nextSlow ? 0.7 : 1);
   };
 
-  const speakLetter = (letter: string) => {
+  async function playClip(text: string, kind: PronunciationKind) {
+    const generation = playbackIdRef.current;
+    const result = await player.play(text, locale, slowRef.current ? 0.7 : 1, { kind });
+    if (generation === playbackIdRef.current && result === "unavailable") {
+      setNotice(pronunciationUnavailable(locale));
+    }
+    return result;
+  }
+
+  const speakLetter = async (letter: string) => {
     stopAudio();
-    void player.play(letter, locale, slowRef.current ? 0.7 : 1, { kind: "letter" });
+    setHeardLetter(false);
+    const generation = playbackIdRef.current;
+    const result = await playClip(letter, "letter");
+    if (generation === playbackIdRef.current && result === "played") setHeardLetter(true);
   };
 
   const speakWord = (word: string) => {
     stopAudio();
-    void player.play(word, locale, slowRef.current ? 0.7 : 1);
+    void playClip(word, "text");
   };
 
   const playAlphabet = async () => {
@@ -72,7 +87,7 @@ export default function Alphabet() {
 
     for (const [letter] of alphabet) {
       if (currentPlaybackId !== playbackIdRef.current) return;
-      const completed = await player.play(letter, locale, slowRef.current ? 0.7 : 1, { kind: "letter" });
+      const completed = await playClip(letter, "letter");
       if (completed !== "played") break;
     }
     // A canceled sequence must not overwrite the state of a newer one.
@@ -95,6 +110,7 @@ export default function Alphabet() {
     setQuizChoices(choices);
     setSelectedAnswer(null);
     setQuizAnswered(false);
+    setHeardLetter(false);
 
     return question;
   }, []);
@@ -144,7 +160,7 @@ export default function Alphabet() {
     setMode("explore");
   };
   const checkAnswer = (answer: string) => {
-    if (quizAnswered) return;
+    if (quizAnswered || !heardLetter) return;
 
     setSelectedAnswer(answer);
     setQuizAnswered(true);
@@ -181,7 +197,7 @@ export default function Alphabet() {
       title: 'English Alphabet', icon: 'Aa', view: mode, accent, slow,
       onLeave: stopAudio,
       onView: next => next === 'explore' ? openExplore() : openQuiz(),
-      onAccent: next => { stopAudio(); setAccent(next); },
+      onAccent: next => { stopAudio(); setAccent(next); setHeardLetter(false); },
       onSpeed: changeSpeed,
       sequence: {
         icon: sequenceStatus === 'playing' ? '⏸' : sequenceStatus === 'replay' ? '↻' : '▶',
@@ -194,6 +210,8 @@ export default function Alphabet() {
           <>
             <PracticeFeature mark="A" description="Listen to the sound and find the correct letter!" onStart={openQuiz} />
             <PracticeSectionHeading id="alphabet-catalogue" title="The Alphabet" kicker="Let's learn together" count="26 Letters" />
+
+            {notice && <p className="eq-practice-notice" role="status">{notice}</p>}
 
             {/* Alphabet cards */}
             <section className="eq-practice-grid">
@@ -258,6 +276,7 @@ export default function Alphabet() {
             <div className="eq-alpha-quiz-card rounded-3xl border border-[#DCEAF6] bg-white p-6 shadow-[0_8px_30px_rgba(80,120,160,0.07)] sm:p-9">
               <PracticeListen prompt="Which letter did you hear?" replayLabel="Play letter again"
                 onReplay={() => speakLetter(quizQuestion)} />
+              {notice && <p className="eq-practice-notice" role="status">{notice}</p>}
 
               <div className="eq-alpha-choice-label mb-4 text-center">
                 <h3 className="text-sm font-bold text-[#365D83]">
@@ -284,7 +303,7 @@ export default function Alphabet() {
                   return (
                     <PracticeChoiceCard
                       key={choice}
-                      disabled={quizAnswered}
+                      disabled={quizAnswered || !heardLetter}
                       onClick={() => checkAnswer(choice)}
                       className={`flex h-24 items-center justify-center text-4xl font-[number:var(--eq-font-weight-art)] transition-all duration-200 disabled:cursor-default ${choiceStyle}`}
                     >

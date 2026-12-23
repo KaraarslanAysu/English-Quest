@@ -1,7 +1,7 @@
 'use client';
 
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { createPronunciationPlayer, type Accent, type PlaybackResult } from '@/lib/pronunciation';
+import { createPronunciationPlayer, pronunciationUnavailable, type Accent, type PlaybackResult } from '@/lib/pronunciation';
 import { categories, categoryOf, numbers, numbersIn, type Category, type NumberItem } from './content';
 import { PracticeCard, PracticeChoiceCard } from '../shared/PracticeCard';
 import { PracticeBadge, PracticeFeature, PracticeListen, PracticeQuizIntro } from '../shared/PracticePresentation';
@@ -47,8 +47,6 @@ export default function Numbers() {
   }, [cancelPlayback]);
 
   useEffect(() => {
-    // Some browsers discover installed voices asynchronously on the first read.
-    window.speechSynthesis?.getVoices();
     return cancelPlayback;
   }, [cancelPlayback]);
 
@@ -81,7 +79,7 @@ export default function Numbers() {
     if (generation === playback.current) {
       setPlaying(undefined);
       if (result === 'unavailable') {
-        setNotice(`Audio unavailable for ${accent === 'en-GB' ? 'UK' : 'US'} English. Try again or select an accent with an installed voice.`);
+        setNotice(pronunciationUnavailable(accent));
       }
     }
     return result;

@@ -1,7 +1,7 @@
 'use client';
 
 import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
-import { createPronunciationPlayer, type Accent, type PlaybackResult } from '@/lib/pronunciation';
+import { createPronunciationPlayer, pronunciationUnavailable, type Accent, type PlaybackResult } from '@/lib/pronunciation';
 import { PracticeCard, PracticeChoiceCard } from './PracticeCard';
 import { PracticeBadge, PracticeFeature, PracticeListen, PracticeQuizIntro } from './PracticePresentation';
 import { PracticeFilters, PracticePage, PracticeSectionHeading } from './PracticePage';
@@ -69,8 +69,6 @@ export function VocabularyPractice<Item extends VocabularyItem, Category extends
   }, [cancelPlayback]);
 
   useEffect(() => {
-    // Some browsers discover installed voices asynchronously on the first read.
-    window.speechSynthesis?.getVoices();
     return cancelPlayback;
   }, [cancelPlayback]);
 
@@ -103,7 +101,7 @@ export function VocabularyPractice<Item extends VocabularyItem, Category extends
     if (generation === playback.current) {
       setPlaying(undefined);
       if (result === 'unavailable') {
-        setNotice(`Audio unavailable for ${accent === 'en-GB' ? 'UK' : 'US'} English. Try again or select an accent with an installed voice.`);
+        setNotice(pronunciationUnavailable(accent));
       }
     }
     return result;

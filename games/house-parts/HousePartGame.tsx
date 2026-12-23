@@ -1,7 +1,7 @@
 
 "use client";
 
-import { createPronunciationPlayer } from "@/lib/pronunciation";
+import { createPronunciationPlayer, pronunciationUnavailable } from "@/lib/pronunciation";
 import GameImage from "@/components/game/GameImage";
 
 import { useEffect, useLayoutEffect, useState } from "react";
@@ -94,6 +94,7 @@ export default function HousePartsGame() {
     };
   }, []);
 
+  const [audioUnavailable, setAudioUnavailable] = useState(false);
   const [pronunciation] = useState(createPronunciationPlayer);
   // Stop pronunciation when the route is hidden or the game unmounts.
   useLayoutEffect(() => () => {
@@ -112,7 +113,9 @@ export default function HousePartsGame() {
     : 0;
 
   function speak(word: string) {
-    void pronunciation.play(word, "en-US", 0.85, { allowBrowserDefault: true });
+    void pronunciation.play(word, "en-US", 0.85).then(result => {
+      if (result !== "cancelled") setAudioUnavailable(result === "unavailable");
+    });
   }
 
   function placeItem(itemId: string, roomId: RoomId) {
@@ -149,6 +152,8 @@ export default function HousePartsGame() {
   }
 
   function resetGame() {
+    pronunciation.stop();
+    setAudioUnavailable(false);
   // Only a new round changes the palette order; keep the scene order intact.
   setPaletteItems(shuffleItems(items));
   setPlaced([]);
@@ -222,6 +227,7 @@ export default function HousePartsGame() {
           </button>
         </header>
 
+        {audioUnavailable && <p className="mb-3 text-center text-sm text-[#49664D]" role="status">{pronunciationUnavailable("en-US")}</p>}
         <section className="house-explorer-progress mb-6 rounded-3xl border border-[#E8DECB] bg-[#FFFEFA] p-4 shadow-sm sm:p-5">
           <div className="house-explorer-progress-row mb-3 flex flex-wrap items-center justify-between gap-3">
             <div className="house-explorer-desktop-message min-w-0">

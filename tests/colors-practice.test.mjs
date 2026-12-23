@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { categories, colors, colorsIn, label } from '../learning/colors/content.ts';
 import { makeQuestion } from '../learning/shared/vocabulary-quiz.ts';
-import { createPronunciationPlayer, findLocalVoice } from '../lib/pronunciation.ts';
+import { createPronunciationPlayer } from '../lib/pronunciation.ts';
 
 test('color filters partition the 16 colors and regional labels share one record', () => {
   assert.equal(colors.length, 16);
@@ -27,68 +27,22 @@ test('each quiz round has four distinct catalog colors and skips the previous an
   }
 });
 
-test('pronunciation rejects remote or wrong-accent voices and only succeeds after completed speech', async (context) => {
-  const localUK = { lang: 'en_GB', localService: true };
-  const remoteUS = { lang: 'en-US', localService: false };
-  const localUS = { lang: 'en-US', localService: true };
-  let voices = [remoteUS, localUK];
-  assert.equal(findLocalVoice([remoteUS, localUK], 'en-US'), undefined);
-
-  let utterance;
-  let cancelled = 0;
-  const oldWindow = globalThis.window;
-  const oldUtterance = globalThis.SpeechSynthesisUtterance;
-  globalThis.window = { speechSynthesis: {
-    speaking: true,
-    getVoices: () => voices,
-    speak: value => { utterance = value; },
-    cancel: () => { cancelled++; },
-  } };
-  globalThis.SpeechSynthesisUtterance = class {
-    constructor(text) { this.text = text; }
+test('a missing recording is unavailable without calling browser speech', async (context) => {
+  const previousWindow = globalThis.window;
+  const previousEnv = process.env.NODE_ENV;
+  const previousBucket = process.env.NEXT_PUBLIC_PRONUNCIATION_BUCKET;
+  process.env.NODE_ENV = 'production';
+  delete process.env.NEXT_PUBLIC_PRONUNCIATION_BUCKET;
+  globalThis.window = {
+    get speechSynthesis() { throw new Error('Browser speech must never be used'); },
   };
   context.after(() => {
-    globalThis.window = oldWindow;
-    globalThis.SpeechSynthesisUtterance = oldUtterance;
+    globalThis.window = previousWindow;
+    if (previousEnv === undefined) delete process.env.NODE_ENV;
+    else process.env.NODE_ENV = previousEnv;
+    if (previousBucket !== undefined) process.env.NEXT_PUBLIC_PRONUNCIATION_BUCKET = previousBucket;
   });
-
-  const player = createPronunciationPlayer();
-  assert.equal(await player.play('Red', 'en-US', 1), 'unavailable');
-  const first = player.play('Grey', 'en-GB', 0.7);
-  assert.equal(utterance.text, 'Grey');
-  assert.equal(utterance.rate, 0.7);
-  assert.equal(utterance.voice, localUK);
-  player.stop();
-  assert.equal(await first, 'cancelled');
-  assert.equal(cancelled, 1);
-
-  const silent = player.play('Grey', 'en-GB', 1);
-  utterance.onend();
-  assert.equal(await silent, 'unavailable');
-  const success = player.play('Grey', 'en-GB', 1);
-  utterance.onstart();
-  utterance.onend();
-  assert.equal(await success, 'played');
-
-  voices = [remoteUS, localUK, localUS];
-  const uk = player.play('Grey', 'en-GB', 1);
-  const ukUtterance = utterance;
-  const us = player.play('Gray', 'en-US', 1);
-  assert.equal(await uk, 'cancelled');
-  assert.equal(ukUtterance.onend, null);
-  assert.equal(utterance.voice, localUS);
-  assert.equal(utterance.lang, 'en-US');
-  utterance.onstart();
-  utterance.onend();
-  assert.equal(await us, 'played');
-
-  const updatedUK = { lang: 'en-GB', localService: true };
-  voices = [updatedUK];
-  assert.equal(await player.play('Gray', 'en-US', 1), 'unavailable');
-  const replacement = player.play('Grey', 'en-GB', 1);
-  assert.equal(utterance.voice, updatedUK);
-  player.stop();
-  assert.equal(await replacement, 'cancelled');
+  assert.equal(await createPronunciationPlayer().play('Red', 'en-US', 1), 'unavailable');
 });
 
 test('a configured static clip can complete or cancel without starting speech', async (context) => {
@@ -123,6 +77,5 @@ test('a configured static clip can complete or cancel without starting speech', 
 
   const third = player.play('Red', 'en-GB', 1);
   audio.onerror();
-  player.stop();
-  assert.equal(await third, 'cancelled');
+  assert.equal(await third, 'unavailable');
 });

@@ -1,6 +1,7 @@
 
 "use client";
 
+import { pronunciationUnavailable } from "@/lib/pronunciation";
 import type { CSSProperties } from "react";
 import type { Balloon, Difficulty } from "./types";
 
@@ -14,6 +15,7 @@ type GamePageProps = {
   explodingBalloons: number[];
   confettiBalloons: number[];
   targetPrompt: string;
+  audioUnavailable: boolean;
   speakTarget: () => void;
   startGame: () => void;
   onBack: () => void;
@@ -55,6 +57,8 @@ export default function GamePage({
   explodingBalloons,
   confettiBalloons,
   targetPrompt,
+  targetNumber,
+  audioUnavailable,
   speakTarget,
   startGame,
   onBack,
@@ -92,14 +96,14 @@ export default function GamePage({
 <div className="nb-target mx-auto w-full min-w-0">
   <div className="nb-target-card rounded-2xl border border-[#8170AA]/70 bg-linear-to-b from-[#39334F] to-[#211E35] px-4 py-2.5 shadow-[0_6px_22px_rgba(75,55,115,0.28),inset_0_1px_0_rgba(255,255,255,0.12)] sm:px-5 sm:py-3">
     <p className="text-center text-[9px] font-bold uppercase tracking-[0.22em] text-[#C5B5E8] sm:text-[10px]">
-      {difficulty === "hard"
+      {difficulty === "hard" && !audioUnavailable
         ? "Listen carefully"
         : "Find the correct number"}
     </p>
 
     <div className="mt-1 flex items-center justify-center gap-3">
       <h2 className="nb-target-text min-w-0 text-center font-black text-[#A9F4D0] drop-shadow-[0_0_9px_rgba(169,244,208,0.55)]">
-        {targetPrompt}
+        {audioUnavailable ? targetNumber : targetPrompt}
       </h2>
 
       {difficulty === "hard" && (
@@ -114,6 +118,7 @@ export default function GamePage({
       )}
     </div>
 
+    {audioUnavailable && <p className="text-center text-xs text-[#E2D8F7]" role="status">{pronunciationUnavailable("en-US")}</p>}
     <p className="mt-1 text-center text-[10px] font-medium text-[#C5B5E8] sm:text-xs">
       Click the matching balloon
     </p>

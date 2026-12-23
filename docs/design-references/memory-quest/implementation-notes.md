@@ -9,4 +9,4 @@ One audio channel logically at a time: book open, then success, then pronunciati
 Local implementation only; no push, deploy or production database modifications.
 
 
-The standalone route is `/games/memory-quest`. The development catalogue adds a preview entry on loopback and defers to the existing database entry if one is present. This preview setup requires no database writes. Word audio uses the shared pronunciation player with an installed local voice for the selected accent. A missing voice leaves the game playable.
+The standalone route is `/games/memory-quest`. The development catalogue adds a preview entry on loopback and defers to the existing database entry if one is present. This preview setup requires no database writes. Word audio uses the shared MP3 pronunciation player for the selected accent. A missing recording leaves the game playable.

@@ -3,7 +3,7 @@
 import Image from 'next/image';
 import Link from 'next/link';
 import { useEffect, useRef, useState } from 'react';
-import { createPronunciationPlayer, type Accent } from '../../lib/pronunciation';
+import { createPronunciationPlayer, pronunciationUnavailable, type Accent } from '../../lib/pronunciation';
 import { createEffects, createQuestAudio } from './audio';
 import { categories, categoryIcons, type Category } from './content';
 import { closeMismatch, difficulties, makeRound, reveal, uniqueItems, type Difficulty, type Round, type Vocabulary } from './round';
@@ -50,7 +50,6 @@ export default function MemoryQuest() {
   }
 
   useEffect(() => {
-    window.speechSynthesis?.getVoices();
     return () => {
       if (mismatch.current !== null) clearTimeout(mismatch.current);
       audio.stop();
@@ -107,7 +106,7 @@ export default function MemoryQuest() {
   }
 
   function reportPlayback(result: string | undefined) {
-    if (result === 'unavailable') setNotice('Pronunciation is unavailable for this accent on this device.');
+    if (result === 'unavailable') setNotice(pronunciationUnavailable(accent));
   }
 
   function changeAudio(next: { effects: boolean; speech: boolean; accent: Accent }) {

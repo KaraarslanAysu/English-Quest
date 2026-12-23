@@ -110,9 +110,12 @@ export default function NumberBalloons({
   const handledMissesRef = useRef<Set<number>>(new Set());
   const popTimers = useRef(new Set<number>());
 
+  const [audioUnavailableFor, setAudioUnavailableFor] = useState<number | null>(null);
   const [pronunciation] = useState(createPronunciationPlayer);
   const speakNumber = useCallback((number: number) => {
-    void pronunciation.play(numberToWords(number), "en-US", 0.85, { allowBrowserDefault: true });
+    void pronunciation.play(numberToWords(number), "en-US", 0.85).then(result => {
+      if (result !== "cancelled") setAudioUnavailableFor(result === "unavailable" ? number : null);
+    });
   }, [pronunciation]);
 
   const [gameStarted, setGameStarted] = useState(false);
@@ -489,6 +492,7 @@ function handleBalloonMiss(balloon: Balloon) {
       explodingBalloons={explodingBalloons}
       confettiBalloons={confettiBalloons}
       targetPrompt={targetPrompt}
+      audioUnavailable={difficulty === "hard" && audioUnavailableFor === targetNumber}
       speakTarget={() => speakNumber(targetNumber)}
       startGame={startGame}
       onBack={onBack}
