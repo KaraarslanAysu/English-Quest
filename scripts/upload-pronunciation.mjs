@@ -45,9 +45,10 @@ export async function planUploads(manifestPath) {
   return [...planned.values()];
 }
 
-export async function uploadPlan(plan, { origin, bucket, secret, request = fetch }) {
+export async function uploadPlan(plan, { origin, bucket, secret, request = fetch, allowLocalPreview = false }) {
   const endpoint = new URL(origin);
-  if (endpoint.protocol !== 'https:' || endpoint.origin !== origin || !/^[a-z0-9][a-z0-9-]*$/.test(bucket) || !secret) {
+  const localPreview = allowLocalPreview && origin === 'http://127.0.0.1:56721';
+  if ((!localPreview && endpoint.protocol !== 'https:') || endpoint.origin !== origin || !/^[a-z0-9][a-z0-9-]*$/.test(bucket) || !secret) {
     throw Error('Set a bare HTTPS project origin, bucket name and private upload credential.');
   }
 

@@ -8,14 +8,14 @@ import assert from 'node:assert/strict';
 
 assert(process.argv.length === 4, 'Expected a target and one task');
 const [mode, task] = process.argv.slice(2);
-assert(['start', 'verify', 'bootstrap', 'app', 'assets', 'resume', 'stop', 'auth-test', 'auth-dev', 'mail-test', 'preview-content', 'preview-app', 'oauth-app', 'oauth-check', 'oauth-content', 'oauth-policy'].includes(task));
+assert(['start', 'verify', 'bootstrap', 'app', 'assets', 'resume', 'stop', 'auth-test', 'auth-dev', 'mail-test', 'preview-content', 'preview-app', 'preview-pronunciation', 'oauth-app', 'oauth-check', 'oauth-content', 'oauth-policy'].includes(task));
 for (const name of Object.keys(process.env)) {
   if (/^(DOCKER_HOST|DOCKER_CONTEXT|DOCKER_CONFIG|SUPABASE_(DB_.*|ACCESS_TOKEN|PROJECT_ID|URL|SERVICE_ROLE_KEY|ANON_KEY)|PGHOST|PGSERVICE|PGPORT|PGDATABASE|DATABASE_URL|NEXT_PUBLIC_SUPABASE_.*)$/.test(name))
     throw Error('Remove inherited Docker or database overrides before continuing');
 }
 assert(task !== 'mail-test' || mode === 'mail', 'Mail tests require the isolated mail project');
-assert(!['preview-content', 'preview-app'].includes(task) || mode === 'preview', 'Use the dedicated preview project');
-assert(mode !== 'preview' || ['start', 'resume', 'bootstrap', 'stop', 'preview-content', 'preview-app'].includes(task),
+assert(!['preview-content', 'preview-app', 'preview-pronunciation'].includes(task) || mode === 'preview', 'Use the dedicated preview project');
+assert(mode !== 'preview' || ['start', 'resume', 'bootstrap', 'stop', 'preview-content', 'preview-app', 'preview-pronunciation'].includes(task),
   'Fixture verification cannot run against preview content');
 assert(['dev', 'test', 'review', 'mail', 'preview', 'oauth'].includes(mode), 'Specify dev, test, review, mail, preview or oauth');
 assert(!task.startsWith('oauth-') || mode === 'oauth', 'OAuth requires its isolated project');
@@ -257,6 +257,11 @@ const version = sql("select current_setting('server_version') where inet_client_
 assert(version.startsWith('17.'));
 console.log('Verified local project, network, volume, ports and PostgreSQL socket:', version);
 if (task === 'start' || task === 'resume') process.exit(0);
+if (task === 'preview-pronunciation') {
+  const { importPronunciation } = await import('./content/import-pronunciation.mjs');
+  await importPronunciation(url, status.SERVICE_ROLE_KEY, status.ANON_KEY);
+  process.exit(0);
+}
 
 const read = path => readFileSync('supabase/' + path, 'utf8');
 if (mode === 'oauth' && ['bootstrap', 'oauth-policy'].includes(task)) {
@@ -327,6 +332,7 @@ if (['auth-test', 'auth-dev', 'mail-test', 'preview-app', 'oauth-app'].includes(
     const result = spawnSync(process.execPath, ['node_modules/next/dist/bin/next', 'dev', '-H', '127.0.0.1', '-p', String(appPort)], {
       env: { ...env, EQ_LOCAL_AUTH_ORIGIN: 'http://127.0.0.1:' + appPort, NEXT_PUBLIC_SUPABASE_URL: url,
         NEXT_PUBLIC_SUPABASE_ANON_KEY: status.ANON_KEY,
+        ...(mode === 'preview' ? { NEXT_PUBLIC_PRONUNCIATION_BUCKET: 'pronunciation' } : {}),
         ...(mode === 'oauth' ? {} : { EQ_LOCAL_AUTH_ADMIN_KEY: status.SERVICE_ROLE_KEY }) }, stdio: 'inherit',
     });
     process.exit(result.status ?? 1);

@@ -12,9 +12,22 @@ The development-only loopback endpoint can serve the approved local preview inpu
 
 ## Alphabet preservation and rights
 
-The 104 original MP3s are archived byte-for-byte under `.eq-local/pronunciation/alphabet/`. The local adapter keeps the original letter and example-word files. Existing Azure batches also remain in their Git-ignored folders. Neither archive belongs in the deployable tree. Earlier Git history still contains the original Alphabet files, including commit `7c8006a`. Removing the current copies does not purge previously published history.
+The 104 original MP3s are archived byte-for-byte under `.eq-local/pronunciation/alphabet/`. The archive preserves these historical originals. Active local playback uses the separate Azure S0 batches in their Git-ignored folders. Neither archive belongs in the deployable tree. Earlier Git history still contains the original Alphabet files, including commit `7c8006a`. Removing the current copies does not purge previously published history.
 
 The recovered script attributes the Alphabet vocabulary recordings to Edge TTS using Sonia Neural and Guy Neural. The source of the letter-name recordings and the redistribution rights for the original Alphabet audio are unresolved. The Azure trial batch has a separate unresolved redistribution requirement. Upload either batch only after its rights are confirmed. Until approved recordings are available, production shows the audio-unavailable state. The owner must approve any production bucket, configuration and deployment separately.
+
+## Isolated local Storage preview
+
+With the existing Preview stack running, import the seven Azure topic batches and then start the app:
+
+```sh
+node supabase/local/run.mjs preview preview-pronunciation
+node supabase/local/run.mjs preview preview-app
+```
+
+The runner validates the isolated Docker stack and imports only to its loopback Storage gateway. Alphabet letter names map from the Azure manifest's `words/` files to `letter/` keys. Its vocabulary maps from `phrases/` to `text/` keys. Identical normalized text and accent share a key across topics, with the Alphabet example preferred when duplicated. Each object is verified byte-for-byte on the public read path. The current batch uses UK Sonia Neural and US Guy Neural, with 600 source files, 578 unique objects and 22 reused keys. Samples, legacy Alphabet and Kokoro are outside the import. The local development route uses the same Azure recordings if the local bucket is unset or an object is unavailable.
+
+Future Practice topics and games use the shared player and canonical keys. Register eligible recordings through the existing manifest and uploader so the same text and accent reuse their existing object.
 
 ## Production setup checklist
 

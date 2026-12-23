@@ -15,10 +15,11 @@ for (const accent of ['en-GB', 'en-US'] as const) {
     if (key) paths.set(key, [...(paths.get(key) ?? []), path]);
   }
 
-  const alphabetDir = 'pronunciation/alphabet/' + (accent === 'en-GB' ? 'uk' : 'us');
+  const alphabetDir = `azure-speech/generated/alphabet/${accent}`;
   for (const [letter, , word] of alphabet) {
-    add(letter, `${alphabetDir}/${letter}.mp3`, 'letter');
-    add(word, `${alphabetDir}/words/${letter}_${word.replaceAll(' ', '_')}.mp3`);
+    const id = letter.toLowerCase();
+    add(letter, `${alphabetDir}/words/${id}.mp3`, 'letter');
+    add(word, `${alphabetDir}/phrases/${id}.mp3`);
   }
 
   function addVocabulary(topic: string, id: string, word: string, phrase: string) {
