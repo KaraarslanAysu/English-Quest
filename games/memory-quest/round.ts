@@ -6,7 +6,11 @@ export type Vocabulary = {
   ukWord?: string;
 };
 
-export const difficulties = { Easy: 6, Medium: 8, Hard: 12 } as const;
+export const difficulties = {
+  Easy: { pairs: 6, columns: 4 },
+  Medium: { pairs: 9, columns: 6 },
+  Hard: { pairs: 12, columns: 8 },
+} as const;
 export type Difficulty = keyof typeof difficulties;
 export type Card = { item: Vocabulary; face: 'visual' | 'word' };
 export type Round = {
@@ -45,8 +49,11 @@ export function uniqueItems(items: readonly Vocabulary[]) {
 }
 
 export function makeRound(items: readonly Vocabulary[], pairs: number, random = Math.random): Round | null {
-  const selected = shuffle(uniqueItems(items), random).slice(0, pairs);
-  if (selected.length !== pairs || pairs < 1) return null;
+  // An older Medium configuration stores 8 pairs for its 16-card board.
+  const pairCount = pairs === 8 ? difficulties.Medium.pairs : pairs;
+  if (!Number.isInteger(pairCount) || pairCount < 1) return null;
+  const selected = shuffle(uniqueItems(items), random).slice(0, pairCount);
+  if (selected.length !== pairCount) return null;
   const cards = shuffle(selected.flatMap<Card>(item => [{ item, face: 'visual' }, { item, face: 'word' }]), random);
   return { cards, opened: [], matched: [], moves: 0, startedAt: null, endedAt: null };
 }

@@ -13,6 +13,9 @@ export function pronunciationSources(text: string, accent: Accent, kind: Pronunc
   const key = pronunciationKey(text, accent, kind);
   if (!key) return [];
   const sources: string[] = [];
+  const localSource = '/api/pronunciation/' + key;
+  const preferLocalLetter = process.env.NODE_ENV === 'development' && kind === 'letter';
+  if (preferLocalLetter) sources.push(localSource);
   const bucket = process.env.NEXT_PUBLIC_PRONUNCIATION_BUCKET;
   const origin = process.env.NEXT_PUBLIC_SUPABASE_URL;
   if (bucket && /^[a-z0-9][a-z0-9-]*$/.test(bucket) && origin) {
@@ -27,7 +30,7 @@ export function pronunciationSources(text: string, accent: Accent, kind: Pronunc
       // Invalid configuration leaves the other playback sources available.
     }
   }
-  if (process.env.NODE_ENV === 'development') sources.push('/api/pronunciation/' + key);
+  if (process.env.NODE_ENV === 'development' && !preferLocalLetter) sources.push(localSource);
   return sources;
 }
 

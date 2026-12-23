@@ -64,90 +64,172 @@ function mockAudio() {
   return { audio, events, effectEnd: () => finishEffect(), voiceEnd: () => finishVoice('played') };
 }
 
-const flush = async () => { await Promise.resolve(); await Promise.resolve(); };
+const flush = () => new Promise(resolve => setImmediate(resolve));
 
-test('difficulty pair count drives each actual deck size', () => {
-  for (const [level, pairs] of Object.entries(difficulties)) {
-    assert.equal(pairs, { Easy: 6, Medium: 8, Hard: 12 }[level]);
-    assert.equal(makeRound(sample, pairs).cards.length, pairs * 2);
+test('all desktop configurations produce their full deck and finish on the last pair', () => {
+  const expected = { Easy: [6, 4, 3], Medium: [9, 6, 3], Hard: [12, 8, 3] };
+  for (const [level, { pairs, columns }] of Object.entries(difficulties)) {
+    let round = makeRound(sample, pairs);
+    assert.deepEqual([pairs, columns, round.cards.length / columns], expected[level]);
+    assert.equal(round.cards.length, pairs * 2);
+    const positions = Object.groupBy(round.cards.keys(), index => round.cards[index].item.id);
+    for (const [attempt, [first, second]] of Object.values(positions).entries()) {
+      const time = attempt * 2 + 1;
+      round = reveal(reveal(round, first, time), second, time + 1);
+      assert.equal(round.moves, attempt + 1);
+      assert.equal(round.endedAt, attempt + 1 === pairs ? time + 1 : null);
+    }
+    assert.equal(round.matched.length, round.cards.length);
   }
 });
 
-test('rapid matches keep only the latest feedback; book interactions never interrupt speech', async () => {
-  const { audio, events, effectEnd, voiceEnd } = mockAudio();
-  const old = audio.match('Dog');
-  const latest = audio.match('Cat');
-  effectEnd();
-  await flush();
-  audio.book('book-close');
-  await audio.replay('Cat', 100);
-  assert.deepEqual(events, ['match-success', 'stop-effect', 'match-success', ['Cat', 'en-US', .75]]);
-  voiceEnd();
-  await Promise.all([old, latest]);
+test('legacy 16-card Medium settings rebuild an 18-card board with nine unique pairs', () => {
+  const round = makeRound(sample, 8);
+  assert.equal(round.cards.length, 18);
+  assert.equal(new Set(round.cards.map(card => card.item.id)).size, 9);
+  assert.equal(makeRound(sample.slice(0, 8), 8), null);
+  assert.equal(makeRound(sample, 8.5), null);
 });
 
-test('final feedback replaces old audio, reveals chest in order, and runs once', async () => {
+test('rapid matches preserve FIFO speech without interrupting playback', async () => {
   const { audio, events, effectEnd, voiceEnd } = mockAudio();
-  const old = audio.match('Dog');
-  const final = audio.match('Cat', () => events.push('show-chest'));
-  await audio.match('Bird', () => events.push('duplicate'));
+  const first = audio.match('Dog');
+  await flush();
   effectEnd();
   await flush();
+  const second = audio.match('Cat');
+  const third = audio.match('Bird');
+  audio.book('book-close');
+  assert.deepEqual(events, ['match-success', ['Dog', 'en-US', .75]]);
+  voiceEnd();
+  assert.equal(await first, 'played');
+  voiceEnd();
+  assert.equal(await second, 'played');
+  voiceEnd();
+  assert.equal(await third, 'played');
+  assert.deepEqual(events, ['match-success', ['Dog', 'en-US', .75], ['Cat', 'en-US', .75], ['Bird', 'en-US', .75]]);
+});
+
+test('results await every valid word and treasure effects play only after the drain', async () => {
+  const { audio, events, effectEnd, voiceEnd } = mockAudio();
+  audio.match('Dog');
+  audio.match('Cat');
+  let ready = false;
+  const transition = audio.finish().then(result => { ready = result; });
+  await audio.openTreasure();
+  await flush();
+  effectEnd();
+  await flush();
+  assert.equal(ready, false);
   voiceEnd();
   await flush();
-  assert.deepEqual(events, ['match-success', 'stop-effect', 'match-success', ['Cat', 'en-US', .75], 'show-chest', 'chest-open']);
+  assert.equal(ready, false);
+  assert.deepEqual(events, ['match-success', ['Dog', 'en-US', .75], ['Cat', 'en-US', .75]]);
+  voiceEnd();
+  await transition;
+  assert.equal(ready, true);
+  assert.equal(audio.match('Bird'), undefined);
+  assert.equal(audio.replay('Cat', 1000), undefined);
+  const treasure = audio.openTreasure();
+  await audio.openTreasure();
+  assert.equal(events.at(-1), 'chest-open');
   effectEnd();
   await flush();
   assert.equal(events.at(-1), 'quest-complete');
   effectEnd();
-  await Promise.all([old, final]);
+  await treasure;
+  assert.equal(events.filter(event => event === 'chest-open').length, 1);
 });
 
-test('muting only cancels its own channel and prevents a pending request from reviving', async () => {
+test('restart cancels active and queued speech and invalidates the old transition', async () => {
   const { audio, events, effectEnd, voiceEnd } = mockAudio();
-  const first = audio.match('Dog');
-  audio.configure({ effects: true, speech: false, accent: 'en-US' });
-  assert.deepEqual(events, ['match-success']);
-  audio.configure({ effects: true, speech: true, accent: 'en-US' });
-  effectEnd();
-  await first;
-  assert.deepEqual(events, ['match-success']);
-  const next = audio.match('Cat');
-  audio.configure({ effects: false, speech: true, accent: 'en-US' });
+  const active = audio.match('Dog');
+  const stale = audio.match('Cat');
+  const oldTransition = audio.finish();
   await flush();
-  assert.deepEqual(events.slice(-2), ['stop-effect', ['Cat', 'en-US', .75]]);
+  effectEnd();
+  await flush();
+  audio.stop();
+  const fresh = audio.match('Bird');
+  assert.equal(await active, undefined);
+  assert.equal(await stale, undefined);
+  assert.equal(await oldTransition, false);
+  await flush();
+  effectEnd();
+  await flush();
   voiceEnd();
-  await next;
+  assert.equal(await fresh, 'played');
+  assert.deepEqual(events.filter(Array.isArray), [['Dog', 'en-US', .75], ['Bird', 'en-US', .75]]);
 });
 
-test('replay rejects duplicates, applies a 180 ms guard, and navigation cancels it', async () => {
+test('disabling pronunciation drops active and queued words without disabling treasure effects', async () => {
+  const { audio, events, effectEnd } = mockAudio();
+  const active = audio.match('Dog');
+  const pending = audio.match('Cat');
+  const transition = audio.finish();
+  await flush();
+  effectEnd();
+  await flush();
+  audio.configure({ effects: true, speech: false, accent: 'en-US' });
+  assert.equal(await active, undefined);
+  assert.equal(await pending, undefined);
+  assert.equal(await transition, true);
+  const treasure = audio.openTreasure();
+  assert.deepEqual(events, ['match-success', ['Dog', 'en-US', .75], 'stop-voice', 'chest-open']);
+  effectEnd();
+  await flush();
+  effectEnd();
+  await treasure;
+});
+
+test('missing, failed and interrupted pronunciation all settle before completion', async () => {
+  const results = ['unavailable', new Error('play failed'), 'cancelled'];
+  const heard = [];
+  const audio = createQuestAudio({ async play() {}, stop() {} }, {
+    async play(word) {
+      heard.push(word);
+      const next = results.shift();
+      if (next instanceof Error) throw next;
+      return next;
+    },
+    stop() {},
+  });
+  const first = audio.match('Dog');
+  const second = audio.match('Cat');
+  const third = audio.match('Bird');
+  const ready = audio.finish();
+  assert.deepEqual(await Promise.all([first, second, third]), ['unavailable', 'unavailable', 'cancelled']);
+  assert.equal(await ready, true);
+  assert.deepEqual(heard, ['Dog', 'Cat', 'Bird']);
+});
+
+test('accent changes cancel the old queue and future words use the new accent', async () => {
   const { audio, events, voiceEnd } = mockAudio();
-  audio.configure({ effects: true, speech: true, accent: 'en-GB' });
-  const first = audio.replay('Cat', 100);
-  await audio.replay('Cat', 150);
+  audio.configure({ effects: false, speech: true, accent: 'en-US' });
+  const active = audio.match('Dog');
+  await flush();
+  const stale = audio.match('Cat');
+  audio.configure({ effects: false, speech: true, accent: 'en-GB' });
+  const fresh = audio.match('Grey');
+  assert.equal(await active, undefined);
+  assert.equal(await stale, undefined);
   voiceEnd();
-  await first;
-  await audio.replay('Cat', 279);
-  const replay = audio.replay('Cat', 280);
-  audio.stop();
-  await replay;
-  assert.deepEqual(events, [['Cat', 'en-GB', .75], ['Cat', 'en-GB', .75], 'stop-voice']);
+  assert.equal(await fresh, 'played');
+  assert.deepEqual(events.filter(Array.isArray), [['Dog', 'en-US', .75], ['Grey', 'en-GB', .75]]);
 });
 
-test('failed or muted audio still completes and cleanup invalidates a prior chest callback', async () => {
-  let opened = 0;
-  const audio = createQuestAudio({
-    async play() { throw new Error('missing'); }, stop() {},
-  }, { async play() { return 'unavailable'; }, stop() {} });
-  await audio.match('Cat', () => opened++);
-  assert.equal(opened, 1);
-  audio.configure({ effects: false, speech: false, accent: 'en-US' });
-  await audio.match('Cat', () => opened++);
-  assert.equal(opened, 2);
-  const pending = audio.match('Dog', () => opened++);
-  audio.stop();
-  await pending;
-  assert.equal(opened, 2);
+test('replay rejects duplicates while a new match waits for the current replay', async () => {
+  const { audio, events, voiceEnd } = mockAudio();
+  const first = audio.replay('Dog', 100);
+  await flush();
+  assert.equal(audio.replay('Dog', 150), undefined);
+  const latest = audio.match('Cat');
+  voiceEnd();
+  assert.equal(await first, 'played');
+  voiceEnd();
+  assert.equal(await latest, 'played');
+  assert.equal(audio.replay('Cat', 279), undefined);
+  assert.deepEqual(events.filter(Array.isArray), [['Dog', 'en-US', .75], ['Cat', 'en-US', .75]]);
 });
 
 test('effect player settles on media error, rejection and cancellation', async () => {

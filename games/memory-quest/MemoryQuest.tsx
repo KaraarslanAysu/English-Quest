@@ -2,7 +2,7 @@
 
 import Image from 'next/image';
 import Link from 'next/link';
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState, type CSSProperties } from 'react';
 import { createPronunciationPlayer, pronunciationUnavailable, type Accent } from '../../lib/pronunciation';
 import { createEffects, createQuestAudio } from './audio';
 import { categories, categoryIcons, type Category } from './content';
@@ -43,6 +43,7 @@ export default function MemoryQuest() {
   const mismatch = useRef<ReturnType<typeof setTimeout> | null>(null);
   const heading = useRef<HTMLHeadingElement>(null);
   const [audio] = useState(() => createQuestAudio(createEffects(), createPronunciationPlayer()));
+  const { pairs, columns } = difficulties[difficulty];
 
   function update(next: Round | null) {
     current.current = next;
@@ -60,6 +61,18 @@ export default function MemoryQuest() {
     if (screen !== 'welcome') heading.current?.focus();
   }, [screen]);
 
+  useEffect(() => {
+    if (screen !== 'results') return;
+    // Paint the closed chest before starting its opening transition and sound.
+    let frame = requestAnimationFrame(() => {
+      frame = requestAnimationFrame(() => {
+        setChestOpen(true);
+        void audio.openTreasure();
+      });
+    });
+    return () => cancelAnimationFrame(frame);
+  }, [screen, audio]);
+
   const startedAt = round?.startedAt;
   const endedAt = round?.endedAt;
   useEffect(() => {
@@ -75,6 +88,7 @@ export default function MemoryQuest() {
   function clearRound() {
     if (mismatch.current !== null) clearTimeout(mismatch.current);
     mismatch.current = null;
+    current.current = null;
     audio.stop();
     setNotice('');
     setChestOpen(false);
@@ -82,7 +96,7 @@ export default function MemoryQuest() {
 
   function start() {
     clearRound();
-    const next = makeRound(categories[category], difficulties[difficulty]);
+    const next = makeRound(categories[category], pairs);
     if (!next) return;
     update(next);
     setElapsed(0);
@@ -98,7 +112,7 @@ export default function MemoryQuest() {
   function chooseCategory(next: Category) {
     clearRound();
     setCategory(next);
-    if (available[next] < difficulties[difficulty]) setDifficulty('Easy');
+    if (available[next] < pairs) setDifficulty('Easy');
   }
 
   function word(item: Vocabulary) {
@@ -111,6 +125,9 @@ export default function MemoryQuest() {
 
   function changeAudio(next: { effects: boolean; speech: boolean; accent: Accent }) {
     audio.configure(next);
+    if (next.speech !== speech || next.accent !== accent) {
+      setNotice(currentNotice => currentNotice.startsWith('Pronunciation') ? '' : currentNotice);
+    }
     setEffects(next.effects);
     setSpeech(next.speech);
     setAccent(next.accent);
@@ -136,14 +153,17 @@ export default function MemoryQuest() {
     update(next);
     if (next.matched.length > previous.matched.length) {
       const completedAt = next.endedAt;
-      const completed = completedAt !== null;
-      setNotice(completed ? 'All pairs matched.' : 'Pair matched.');
+      setNotice(completedAt === null ? 'Pair matched.' : 'All pairs matched. Finishing the round.');
+      void audio.match(word(next.cards[index].item))?.then(reportPlayback);
       if (completedAt !== null) {
         setElapsed(completedAt - (next.startedAt ?? completedAt));
-        setScreen('results');
+        void audio.finish().then(ready => {
+          if (ready && current.current === next) {
+            setNotice('All pairs matched.');
+            setScreen('results');
+          }
+        });
       }
-      void audio.match(word(next.cards[index].item), completed ? () => setChestOpen(true) : undefined)
-        .then(reportPlayback);
       return;
     }
     audio.book('book-open');
@@ -158,7 +178,7 @@ export default function MemoryQuest() {
     }
   }
 
-  return <main className="mq-scene">
+  return <main className="mq-scene" data-screen={screen}>
     <header className="mq-header">
       <Link href="/" onNavigate={clearRound} className="mq-home">◈ EnglishQuest</Link>
       {screen === 'play' && round && <Stats round={round} elapsed={elapsed} />}
@@ -184,14 +204,17 @@ export default function MemoryQuest() {
       </fieldset>
       <fieldset><legend>Choose a difficulty</legend>
         <div className="mq-options mq-levels">
-          {levels.map(level => <button key={level} type="button" aria-pressed={level === difficulty}
-            disabled={available[category] < difficulties[level]} onClick={() => setDifficulty(level)}>
-            {level}<small>{difficulties[level]} pairs / {difficulties[level] * 2} cards</small>
-          </button>)}
+          {levels.map(level => {
+            const { pairs } = difficulties[level];
+            return <button key={level} type="button" aria-pressed={level === difficulty}
+              disabled={available[category] < pairs} onClick={() => setDifficulty(level)}>
+              {level}<small>{pairs} pairs / {pairs * 2} cards</small>
+            </button>;
+          })}
         </div>
       </fieldset>
       {audioControls}
-      <button className="mq-primary" type="button" disabled={available[category] < difficulties[difficulty]} onClick={start}>▶ Start Game</button>
+      <button className="mq-primary" type="button" disabled={available[category] < pairs} onClick={start}>▶ Start Game</button>
     </section>}
 
     {screen === 'play' && round && <section className="mq-play">
@@ -201,30 +224,35 @@ export default function MemoryQuest() {
         <button type="button" className="mq-secondary" onClick={start}>Restart</button>
       </div>
       {audioControls}
-      <div className={`mq-paper mq-grid ${difficulty === 'Hard' ? 'mq-grid-hard' : ''}`}>
-        {round.cards.map(({ item, face }, index) => {
-          const matched = round.matched.includes(index);
-          const visible = matched || round.opened.includes(index);
-          const value = face === 'word' ? word(item) : item.visual;
-          return <div className="mq-cell" key={index}>
-            <button type="button" className="mq-card" data-revealed={visible} data-matched={matched}
-              data-mismatch={round.opened.length === 2 && round.opened.includes(index)}
-              aria-disabled={matched || visible || round.opened.length === 2}
-              aria-label={visible ? `${matched ? 'Matched' : 'Revealed'} ${face === 'word' ? 'word' : 'picture'}: ${word(item)}` : `Reveal card ${index + 1}`}
-              onClick={event => playCard(index, event.timeStamp)}>
-              <Image src={art + 'book-closed.webp'} alt="" fill sizes="160px" className="mq-closed" />
-              <Image src={art + 'book-revealed.webp'} alt="" fill sizes="160px" className="mq-open" />
-              {visible && <span aria-hidden="true" className={`mq-face mq-face-${face === 'word' ? 'word' : item.kind}`}
-                style={face === 'visual' && item.kind === 'swatch' ? { backgroundColor: value } : undefined}>
-                {face !== 'visual' || item.kind !== 'swatch' ? value : null}
-              </span>}
-            </button>
-            {matched && face === 'word' && <button className="mq-replay" type="button" disabled={!speech}
-              aria-label={`Hear ${word(item)} again`} onClick={event => { event.stopPropagation(); void audio.replay(word(item), event.timeStamp).then(reportPlayback); }}>🔊</button>}
-          </div>;
-        })}
+      <div className="mq-board-fit" data-cards={round.cards.length}
+        style={{ '--mq-cols': columns, '--mq-rows': round.cards.length / columns } as CSSProperties}>
+        <div className="mq-board-stack">
+          <div className="mq-paper mq-grid">
+            {round.cards.map(({ item, face }, index) => {
+              const matched = round.matched.includes(index);
+              const visible = matched || round.opened.includes(index);
+              const value = face === 'word' ? word(item) : item.visual;
+              return <div className="mq-cell" key={index}>
+                <button type="button" className="mq-card" data-revealed={visible} data-matched={matched}
+                  data-mismatch={round.opened.length === 2 && round.opened.includes(index)}
+                  aria-disabled={visible || round.opened.length === 2 || round.endedAt !== null}
+                  aria-label={visible ? `${matched ? 'Matched' : 'Revealed'} ${face === 'word' ? 'word' : 'picture'}: ${word(item)}` : `Reveal card ${index + 1}`}
+                  onClick={event => playCard(index, event.timeStamp)}>
+                  <Image src={art + 'book-closed.webp'} alt="" fill sizes="(min-width: 1024px) 25vh, 100px" className="mq-closed" />
+                  <Image src={art + 'book-revealed.webp'} alt="" fill sizes="(min-width: 1024px) 25vh, 100px" className="mq-open" />
+                  {visible && <span aria-hidden="true" className={`mq-face mq-face-${face === 'word' ? 'word' : item.kind}`}
+                    style={face === 'visual' && item.kind === 'swatch' ? { backgroundColor: value } : undefined}>
+                    {face !== 'visual' || item.kind !== 'swatch' ? value : null}
+                  </span>}
+                </button>
+                {matched && face === 'word' && <button className="mq-replay" type="button" disabled={!speech || round.endedAt !== null}
+                  aria-label={`Hear ${word(item)} again`} onClick={() => { void audio.replay(word(item), performance.now())?.then(reportPlayback); }}><span aria-hidden="true">🔊</span></button>}
+              </div>;
+            })}
+          </div>
+          <Image className="mq-board-chest" src={art + 'chest-closed.webp'} alt="" width={144} height={108} />
+        </div>
       </div>
-      <Image className="mq-board-chest" src={art + 'chest-closed.webp'} alt="" width={144} height={108} />
     </section>}
 
     {screen === 'results' && round && <section className="mq-results">
@@ -239,10 +267,6 @@ export default function MemoryQuest() {
         <button className="mq-secondary" type="button" onClick={start}>↻ Play Again</button>
         <button className="mq-primary" type="button" onClick={() => go('setup')}>Choose Category</button>
       </div>
-      {speech && <details className="mq-results-replay"><summary>Replay matched words</summary>
-        <div>{round.cards.filter(card => card.face === 'word').map(({ item }) => <button key={item.id} type="button" className="mq-secondary"
-          onClick={event => { event.stopPropagation(); void audio.replay(word(item), event.timeStamp).then(reportPlayback); }}>{word(item)}</button>)}</div>
-      </details>}
     </section>}
     <p className={notice.startsWith('Pronunciation') ? 'mq-notice' : 'sr-only'} role="status">{notice}</p>
   </main>;

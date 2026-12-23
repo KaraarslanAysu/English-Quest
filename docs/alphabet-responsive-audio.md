@@ -1,5 +1,16 @@
 # Alphabet Practice: responsive layout and audio playback
 
+## Audio provenance and release rights
+
+The owner recovered the original Google Colab vocabulary generation script. It used Python `edge_tts` with Microsoft Neural voices. The script confirms the source for the vocabulary recordings under `uk/words/` and `us/words/`. The provider and voices used for the separate A–Z letter-name recordings remain unverified.
+
+| Accent | Preferred pronunciation voice |
+| --- | --- |
+| British English (`en-GB`) | `en-GB-SoniaNeural` |
+| American English (`en-US`) | `en-US-GuyNeural` |
+
+Kokoro samples were evaluated and were not approved. The preferred Microsoft voice IDs record a listening preference. Public redistribution and commercial usage rights for the existing Edge-generated files remain unresolved. Retain the assets for local use and do not generate or publish distribution assets through `edge_tts` until the applicable rights are confirmed. Keep future Practice playback keyed by accent and content, with provider-specific generation outside the application.
+
 ## Playback behavior
 
 - Play A–Z starts the alphabet from A. Pause A–Z cancels the current track and the remaining sequence. Replay A–Z starts a new sequence from A. The replay action is also available after Z finishes.

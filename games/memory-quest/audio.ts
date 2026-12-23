@@ -21,7 +21,7 @@ export function createEffects() {
           clearTimeout(timer);
           cancel = undefined;
           if (audio) {
-            audio.onended = audio.onerror = null;
+            audio.onended = audio.onerror = audio.onpause = null;
             audio.pause();
           }
           resolve();
@@ -30,7 +30,7 @@ export function createEffects() {
         try {
           audio = new Audio('/audio/memory-quest/sfx/' + effect + '.mp3');
           audio.volume = effectVolume[effect];
-          audio.onended = audio.onerror = finish;
+          audio.onended = audio.onerror = audio.onpause = finish;
           void audio.play().catch(finish);
         } catch {
           finish();
@@ -41,97 +41,116 @@ export function createEffects() {
 }
 
 type Settings = { effects: boolean; speech: boolean; accent: Accent };
-type Channel = 'effects' | 'speech';
+type VoiceRequest = {
+  word: string;
+  revision: number;
+  resolve(result?: PlaybackResult): void;
+};
 
 export function createQuestAudio(
   effects: { play(effect: Effect): Promise<void>; stop(): void },
   voice: { play(word: string, accent: Accent, rate: number, options?: { volume: number }): Promise<PlaybackResult>; stop(): void },
 ) {
   let settings: Settings = { effects: true, speech: true, accent: 'en-US' };
-  const revisions = { effects: 0, speech: 0 };
+  const pending: VoiceRequest[] = [];
   let generation = 0;
-  let active: Channel | undefined;
-  let flow: 'match' | 'final' | 'replay' | undefined;
+  let speechRevision = 0;
+  let effectsRevision = 0;
+  let drain: Promise<void> | undefined;
+  let phase: 'playing' | 'draining' | 'ready' | 'treasure' = 'playing';
   let lastReplay = -Infinity;
 
-  function stopChannel(channel: Channel) {
-    if (active !== channel) return;
-    if (channel === 'effects') effects.stop();
-    else voice.stop();
-    active = undefined;
+  function clearSpeech() {
+    speechRevision++;
+    for (const request of pending.splice(0)) request.resolve();
+    voice.stop();
   }
 
   function stop() {
     generation++;
-    if (active) stopChannel(active);
-    flow = undefined;
+    clearSpeech();
+    effects.stop();
+    drain = undefined;
+    phase = 'playing';
     lastReplay = -Infinity;
   }
 
   function configure(next: Settings) {
     if (settings.effects !== next.effects) {
-      revisions.effects++;
-      stopChannel('effects');
+      effectsRevision++;
+      effects.stop();
     }
-    if (settings.speech !== next.speech || settings.accent !== next.accent) {
-      revisions.speech++;
-      stopChannel('speech');
-    }
+    if (settings.speech !== next.speech || settings.accent !== next.accent) clearSpeech();
     settings = next;
   }
 
-  async function play<T>(channel: Channel, token: number, revision: number, action: () => Promise<T>) {
-    if (token !== generation || revision !== revisions[channel] || !settings[channel]) return;
-    active = channel;
-    try {
-      return await action();
-    } catch {
-      return undefined;
-    } finally {
-      if (token === generation && revision === revisions[channel]) active = undefined;
-    }
-  }
-
   function book(effect: 'book-open' | 'book-close') {
-    if (flow || !settings.effects) return;
-    stopChannel('effects');
-    const token = ++generation;
-    void play('effects', token, revisions.effects, () => effects.play(effect));
+    if (!drain && phase === 'playing' && settings.effects) void effects.play(effect);
   }
 
-  async function match(word: string, onChest?: () => void) {
-    if (flow === 'final') return;
-    stop();
-    flow = onChest ? 'final' : 'match';
-    const token = generation;
-    const { effects: fx, speech } = revisions;
-    const effect = (name: Effect) => play('effects', token, fx, () => effects.play(name));
-    await effect('match-success');
-    const result = await play('speech', token, speech, () => voice.play(word, settings.accent, 1, { volume: .75 }));
-    if (token !== generation) return;
-    if (onChest) {
-      onChest();
-      await effect('chest-open');
-      await effect('quest-complete');
+  function enqueue(word: string, matchEffect: boolean): Promise<PlaybackResult | undefined> {
+    const result = new Promise<PlaybackResult | undefined>(resolve => {
+      pending.push({ word, revision: speechRevision, resolve });
+    });
+    if (!drain) {
+      const session = generation;
+      drain = Promise.resolve().then(() => runQueue(session, matchEffect));
     }
-    if (token === generation) {
-      flow = undefined;
-      return result;
+    return result;
+  }
+
+  async function runQueue(session: number, matchEffect: boolean) {
+    if (session !== generation) return;
+    if (matchEffect && settings.effects) await effects.play('match-success');
+    else effects.stop();
+
+    while (session === generation && pending.length) {
+      const request = pending.shift();
+      if (!request) break;
+      let result: PlaybackResult;
+      try {
+        result = await voice.play(request.word, settings.accent, 1, { volume: .75 });
+      } catch {
+        result = 'unavailable';
+      }
+      request.resolve(session === generation && request.revision === speechRevision ? result : undefined);
+    }
+    if (session === generation) drain = undefined;
+  }
+
+  function match(word: string) {
+    if (phase !== 'playing') return;
+    if (settings.speech) return enqueue(word, true);
+    if (!drain && settings.effects) void effects.play('match-success');
+  }
+
+  async function finish() {
+    if (phase !== 'playing') return false;
+    phase = 'draining';
+    const session = generation;
+    if (settings.speech) await drain;
+    if (session !== generation) return false;
+    phase = 'ready';
+    return true;
+  }
+
+  async function openTreasure() {
+    if (phase !== 'ready') return;
+    phase = 'treasure';
+    if (!settings.effects) return;
+    const session = generation;
+    const revision = effectsRevision;
+    await effects.play('chest-open');
+    if (session === generation && revision === effectsRevision && settings.effects) {
+      await effects.play('quest-complete');
     }
   }
 
-  async function replay(word: string, now: number) {
-    if (!settings.speech || flow || now - lastReplay < 180) return;
-    stopChannel('effects');
-    const token = ++generation;
+  function replay(word: string, now: number) {
+    if (!settings.speech || drain || phase !== 'playing' || now - lastReplay < 180) return;
     lastReplay = now;
-    flow = 'replay';
-    const result = await play('speech', token, revisions.speech, () => voice.play(word, settings.accent, 1, { volume: .75 }));
-    if (token === generation) {
-      flow = undefined;
-      return result;
-    }
+    return enqueue(word, false);
   }
 
-  return { stop, configure, book, match, replay };
+  return { stop, configure, book, match, finish, openTreasure, replay };
 }

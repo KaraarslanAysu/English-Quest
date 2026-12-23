@@ -1,0 +1,10 @@
+{
+  "en-GB": {
+    "directory": "pronunciation/alphabet-final-v1/uk-wav-masters",
+    "extension": "wav"
+  },
+  "en-US": {
+    "directory": "pronunciation/alphabet-final-v1/en-US",
+    "extension": "mp3"
+  }
+}

@@ -5,6 +5,7 @@ import { colors, label } from '@/learning/colors/content';
 import { foodItems } from '@/learning/food-and-drinks/content';
 import { numbers } from '@/learning/numbers/content';
 import { topicItems, type TopicItem } from '@/learning/vocabulary-topics/content';
+import alphabetRecordings from '@/lib/alphabet-pronunciation-manifest.json';
 import { pronunciationKey } from '@/lib/pronunciation';
 
 const paths = new Map<string, string[]>();
@@ -16,8 +17,10 @@ for (const accent of ['en-GB', 'en-US'] as const) {
   }
 
   const alphabetDir = `azure-speech/generated/alphabet/${accent}`;
+  const { directory, extension } = alphabetRecordings[accent];
   for (const [letter, , word] of alphabet) {
     const id = letter.toLowerCase();
+    add(letter, `${directory}/${id}.${extension}`, 'letter');
     add(letter, `${alphabetDir}/words/${id}.mp3`, 'letter');
     add(word, `${alphabetDir}/phrases/${id}.mp3`);
   }
@@ -48,7 +51,10 @@ export async function GET(request: Request, context: RouteContext<'/api/pronunci
     const bytes = await readFile(join(process.cwd(), '.eq-local', path)).catch(() => undefined);
     if (bytes) {
       return new Response(Uint8Array.from(bytes), {
-        headers: { 'Content-Type': 'audio/mpeg', 'Cache-Control': 'private, max-age=300' },
+        headers: {
+          'Content-Type': path.endsWith('.wav') ? 'audio/wav' : 'audio/mpeg',
+          'Cache-Control': 'private, max-age=300',
+        },
       });
     }
   }

@@ -331,3 +331,7 @@ On 12 December 2026, database metadata and live anonymous API reads were checked
 ## Roadmap
 
 The [phased roadmap](docs/ROADMAP.md) covers verification, accounts, multiplayer, classrooms, administration, subscriptions and future games. Planned competitive rankings are limited to individual sessions. Existing guest access and Teacher Mode remain free.
+
+## Licensing
+
+The repository currently has no project-wide software license. Third-party audio and other assets are governed by their own terms. Any future license for EnglishQuest source code must expressly exclude third-party assets. The legacy Alphabet recordings and Azure Speech outputs are pending redistribution clearance. See [pronunciation audio provenance and release requirements](docs/pronunciation-audio.md#legacy-alphabet-git-history).

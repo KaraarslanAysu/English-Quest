@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { canOptimizeGameImage, getPublicStorageImagePatterns } from "../lib/game-image-sources.ts";
+import { canOptimizeGameImage, getLocalPreviewCoverUrl, getPublicStorageImagePatterns, localPreviewCoverSource } from "../lib/game-image-sources.ts";
 
 const project = "https://example.supabase.co";
 const publicPath = "/storage/v1/object/public/who-is-it/person-1.png";
@@ -31,5 +31,23 @@ test("image optimizer: local assets work and missing or invalid configuration is
   for (const config of [undefined, "not-a-url", "http://localhost:54321"]) {
     assert.deepEqual(getPublicStorageImagePatterns(config), []);
     assert.equal(canOptimizeGameImage(project + publicPath, config), false);
+  }
+});
+
+test("local game covers use same-origin paths only for content-addressed public preview objects", () => {
+  const origin = "http://127.0.0.1:56721";
+  const file = "a".repeat(64) + ".jpg";
+  const cover = origin + "/storage/v1/object/public/game-covers/preview/" + file;
+  assert.equal(getLocalPreviewCoverUrl(file, origin), cover);
+  assert.equal(localPreviewCoverSource(cover, origin), "/api/preview-game-cover/" + file);
+
+  for (const other of [project, undefined, "http://127.0.0.1:56722", origin + "@example.com"]) {
+    assert.equal(getLocalPreviewCoverUrl(file, other), undefined);
+  }
+  for (const other of [cover + "?token=example", cover.replace("game-covers", "game-assets"), cover.replace(origin, project), "/englishquest/cover.webp"]) {
+    assert.equal(localPreviewCoverSource(other, origin), other);
+  }
+  for (const other of ["../" + file, file + "?query", "cover.jpg", "a".repeat(64) + ".svg"]) {
+    assert.equal(getLocalPreviewCoverUrl(other, origin), undefined);
   }
 });

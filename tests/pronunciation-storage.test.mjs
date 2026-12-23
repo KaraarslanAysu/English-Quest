@@ -22,8 +22,12 @@ test('Storage is preferred; the loopback archive is excluded from production req
   const remote = 'https://project.supabase.co/storage/v1/object/public/pronunciation/v1/en-US/text/dog.mp3';
   process.env.NODE_ENV = 'development';
   assert.deepEqual(pronunciationSources('Dog', 'en-US', 'text'), [remote, '/api/pronunciation/v1/en-US/text/dog.mp3']);
+  const letterKey = 'v1/en-GB/letter/a.mp3';
+  const remoteLetter = 'https://project.supabase.co/storage/v1/object/public/pronunciation/' + letterKey;
+  assert.deepEqual(pronunciationSources('A', 'en-GB', 'letter'), ['/api/pronunciation/' + letterKey, remoteLetter]);
   process.env.NODE_ENV = 'production';
   assert.deepEqual(pronunciationSources('Dog', 'en-US', 'text'), [remote]);
+  assert.deepEqual(pronunciationSources('A', 'en-GB', 'letter'), [remoteLetter]);
   process.env.NEXT_PUBLIC_SUPABASE_URL = 'http://127.0.0.1:56621';
   assert.deepEqual(pronunciationSources('Dog', 'en-US', 'text'), []);
 });

@@ -1,4 +1,16 @@
 const publicStoragePrefix = "/storage/v1/object/public/";
+const previewCoverPrefix = `${publicStoragePrefix}game-covers/preview/`;
+
+export function getLocalPreviewCoverUrl(file: string, origin: string | undefined) {
+  if (!origin || !/^http:\/\/127\.0\.0\.1:(56621|56721)\/?$/.test(origin)) return;
+  if (!/^[a-f0-9]{64}\.(jpg|png|webp|gif)$/.test(file)) return;
+  return new URL(previewCoverPrefix + file, origin).href;
+}
+
+export function localPreviewCoverSource(src: string, origin: string | undefined) {
+  const file = src.slice(src.lastIndexOf('/') + 1);
+  return getLocalPreviewCoverUrl(file, origin) === src ? '/api/preview-game-cover/' + file : src;
+}
 
 function getStorageOrigin(supabaseUrl: string | undefined): URL | null {
   if (!supabaseUrl) return null;
