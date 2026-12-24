@@ -4,14 +4,11 @@
 import { useEffect, useRef, useState } from "react";
 import TeacherResultDialog from "./TeacherResultDialog";
 import { evaluateSentence, shuffleWords } from "./gameplay";
-import {
-  sentenceQuestions,
-  type SentenceQuestion,
-} from "@/lib/sentence-scramble";
+import type { SentenceQuestion } from "@/lib/sentence-scramble";
 import "./sentence-scramble.css";
 
 type SentenceScrambleGameProps = {
-  questions?: SentenceQuestion[];
+  questions: SentenceQuestion[];
   mode?: "solo" | "teacher";
   onBack?: () => void;
   onHome?: () => void;
@@ -19,7 +16,7 @@ type SentenceScrambleGameProps = {
 };
 
 export default function SentenceScrambleGame({
-  questions = sentenceQuestions,
+  questions,
   mode = "solo",
   onBack,
   onHome,

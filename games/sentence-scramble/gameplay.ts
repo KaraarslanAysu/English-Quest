@@ -1,5 +1,41 @@
 import type { SentenceQuestion } from "../../lib/sentence-scramble";
 
+const soloLevels = {
+  easy: { label: "Easy", hint: "Find the subject, then put the verb after it." },
+  medium: { label: "Medium", hint: "Build the main clause, then place the detail that completes it." },
+  hard: { label: "Hard", hint: "Look for punctuation and linking words to see how the clauses fit together." },
+} as const;
+export type SoloDifficulty = keyof typeof soloLevels;
+const soloRoundSize = 3;
+
+export function parseSoloQuestions(
+  rows: readonly { id: string; name: string }[],
+  difficulty: SoloDifficulty,
+): SentenceQuestion[] {
+  const { label, hint } = soloLevels[difficulty];
+  const questions = rows.map(({ id, name }) => {
+    const content: unknown = JSON.parse(name);
+    if (!content || typeof content !== "object" ||
+        !("sentence" in content) || typeof content.sentence !== "string" ||
+        !("translation" in content) || typeof content.translation !== "string" ||
+        !content.translation.trim() || !/[.!?]$/.test(content.sentence)) {
+      throw new Error("Invalid sentence content");
+    }
+    const answer = content.sentence.trim().split(/\s+/);
+    if (answer.length < 3 || answer.length > 15) throw new Error("Invalid sentence length");
+    return {
+      id,
+      level: label,
+      answer,
+      words: answer.map(word => word.replace(/[.!?]$/, "")),
+      hint: "hint" in content && typeof content.hint === "string" && content.hint.trim() ? content.hint : hint,
+      translation: content.translation,
+    };
+  });
+  if (new Set(questions.map(sentenceKey)).size < soloRoundSize) throw new Error("Not enough unique sentences");
+  return questions;
+}
+
 function shuffle<T>(items: readonly T[], random: () => number): T[] {
   const shuffled = [...items];
   for (let i = shuffled.length - 1; i > 0; i--) {
@@ -23,11 +59,10 @@ export function selectSoloQuestions(
   random = Math.random,
 ): SentenceQuestion[] {
   const unique = [...new Map(eligible.map(question => [sentenceKey(question), question])).values()];
-  const count = 3;
   const seen = new Set(previous);
   const fresh = shuffle(unique.filter(question => !seen.has(sentenceKey(question))), random);
   const repeats = shuffle(unique.filter(question => seen.has(sentenceKey(question))), random);
-  const round = shuffle([...fresh, ...repeats].slice(0, count), random);
+  const round = shuffle([...fresh, ...repeats].slice(0, soloRoundSize), random);
 
   // When a sentence must repeat, avoid showing the same opening challenge.
   if (round.length > 1 && sentenceKey(round[0]) === previous[0]) {
@@ -35,6 +70,15 @@ export function selectSoloQuestions(
     [round[0], round[index]] = [round[index], round[0]];
   }
   return round;
+}
+
+export function scrambleSoloWords(question: SentenceQuestion): SentenceQuestion {
+  const words = shuffleWords(question.words);
+  if (words.every((word, index) => word === question.words[index])) {
+    const differentIndex = words.findIndex(word => word !== words[0]);
+    if (differentIndex > 0) [words[0], words[differentIndex]] = [words[differentIndex], words[0]];
+  }
+  return { ...question, words };
 }
 
 export function evaluateSentence(selectedWords: readonly string[], answer: readonly string[]): "incomplete" | "correct" | "incorrect" {

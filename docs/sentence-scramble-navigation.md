@@ -4,7 +4,8 @@
 - Launches carry a per-tab session identifier. The in-game Back control returns through the existing history entry for a recognised launch, or replaces the route with the canonical setup path for a direct entry.
 - Teacher gameplay creates a same-route history entry with a `play` identifier. Browser Back and the in-game Back control return to the teacher form. Teacher-authored text remains in component state, not in the URL. Reloading a teacher play link returns to the form because the question is not persisted.
 - Homepage section links use Next.js Link replacement navigation. They scroll to the existing section without creating a separate history entry for each hash.
-- Other game routes are unchanged. Sentence Scramble retains its question content and scoring rules; the feedback and session lifecycle are described below.
+- Solo draws three active questions from Supabase `game_items`. For `game_slug = 'sentence-scramble'`, `room` is the lower-case difficulty and `name` contains the JSON fields `sentence`, `translation` and optional `hint`. Existing public read policies apply. The game reports unavailable content and offers a retry.
+- Import [the public Solo seed](../supabase/content/sentence-scramble.sql) as an authorised database operator after setting up the catalogue. For isolated previews, run it after the catalogue content import. The seed uses stable IDs and aborts unless the active pool contains 100 unique rows per difficulty. Solo avoids the preceding round’s sentences whenever enough other entries are available.
 
 ## Verification
 

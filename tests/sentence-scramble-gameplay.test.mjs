@@ -1,7 +1,17 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { evaluateSentence, selectSoloQuestions, sentenceKey, shuffleWords } from '../games/sentence-scramble/gameplay.ts';
-import { sentenceQuestions } from '../lib/sentence-scramble.ts';
+import { readFileSync } from 'node:fs';
+import { evaluateSentence, parseSoloQuestions, scrambleSoloWords, selectSoloQuestions, sentenceKey, shuffleWords } from '../games/sentence-scramble/gameplay.ts';
+
+const source = readFileSync(new URL('../supabase/content/sentence-scramble.sql', import.meta.url), 'utf8');
+const seed = source.split('$sentences$')[1].trim().split('\n').map((line, id) => {
+  const [difficulty, sentence, translation, hint] = line.split('|');
+  return { difficulty, id: String(id), name: JSON.stringify({ sentence, translation, hint }) };
+});
+
+function eligibleQuestions(difficulty) {
+  return parseSoloQuestions(seed.filter(row => row.difficulty === difficulty), difficulty);
+}
 
 test('sentence scramble: incomplete sentences are not graded as incorrect', () => {
   assert.equal(evaluateSentence(['I'], ['I', 'learn.']), 'incomplete');
@@ -23,22 +33,39 @@ test('sentence scramble: retries shuffle a copy and retain duplicate words', () 
   assert.deepEqual(original, ['I', 'know', 'I', 'can.']);
 });
 
-test('solo rounds use all three eligible sentences in a different order with the current pool', () => {
-  for (const level of ['Easy', 'Medium', 'Hard']) {
-    const eligible = sentenceQuestions.filter(question => question.level === level);
+test('solo seed supplies 100 unique playable sentences per difficulty', () => {
+  const allKeys = new Set();
+  for (const difficulty of ['easy', 'medium', 'hard']) {
+    const eligible = eligibleQuestions(difficulty);
+    assert.equal(eligible.length, 100);
+    for (const question of eligible) {
+      assert.equal(question.level.toLowerCase(), difficulty);
+      assert.equal(evaluateSentence(question.words, question.answer), 'correct');
+      const { words } = scrambleSoloWords(question);
+      assert.deepEqual([...words].sort(), [...question.words].sort());
+      assert.notDeepEqual(words, question.words);
+      allKeys.add(sentenceKey(question));
+    }
+  }
+  assert.equal(allKeys.size, 300);
+});
+
+test('consecutive solo rounds draw unique sentences and skip the preceding round at each difficulty', () => {
+  for (const difficulty of ['easy', 'medium', 'hard']) {
+    const eligible = eligibleQuestions(difficulty);
     let previous = [];
     for (let i = 0; i < 5; i++) {
       const current = selectSoloQuestions(eligible, previous, () => 0).map(sentenceKey);
       assert.equal(current.length, 3);
-      assert.deepEqual(new Set(current), new Set(eligible.map(sentenceKey)));
-      assert.notEqual(current[0], previous[0]);
+      assert.equal(new Set(current).size, 3);
+      assert.ok(current.every(key => !previous.includes(key)));
       previous = current;
     }
   }
 });
 
 test('solo rounds exhaust unseen sentences before repeating and ignore duplicate entries', () => {
-  const eligible = sentenceQuestions.slice(0, 7);
+  const eligible = eligibleQuestions('easy').slice(0, 7);
   const duplicate = { ...eligible[0], id: 100, answer: ['i', 'eat', 'an', 'apple!'] };
   const previous = eligible.slice(0, 3).map(sentenceKey);
   const fresh = selectSoloQuestions([...eligible, duplicate], previous, () => 0).map(sentenceKey);
@@ -47,4 +74,9 @@ test('solo rounds exhaust unseen sentences before repeating and ignore duplicate
   const small = selectSoloQuestions([...eligible.slice(0, 4), duplicate], previous, () => 0).map(sentenceKey);
   assert.equal(new Set(small).size, 3);
   assert.equal(small.filter(key => previous.includes(key)).length, 2);
+});
+
+test('solo content rejects missing and invalid database rows instead of using built-in sentences', () => {
+  assert.throws(() => parseSoloQuestions([], 'easy'), /Not enough/);
+  assert.throws(() => parseSoloQuestions([{ id: '1', name: '{"sentence":7}' }], 'easy'), /Invalid/);
 });
