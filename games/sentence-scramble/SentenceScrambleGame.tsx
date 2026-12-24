@@ -15,6 +15,7 @@ type SentenceScrambleGameProps = {
   mode?: "solo" | "teacher";
   onBack?: () => void;
   onHome?: () => void;
+  onSoloRestart?: () => void;
 };
 
 export default function SentenceScrambleGame({
@@ -22,6 +23,7 @@ export default function SentenceScrambleGame({
   mode = "solo",
   onBack,
   onHome,
+  onSoloRestart,
 }: SentenceScrambleGameProps) {
   const [questionIndex, setQuestionIndex] = useState(0);
   const [selectedWords, setSelectedWords] = useState<string[]>([]);
@@ -150,6 +152,10 @@ export default function SentenceScrambleGame({
   }
 
   function restartGame() {
+    if (mode === "solo" && onSoloRestart) {
+      onSoloRestart();
+      return;
+    }
     setTeacherWords(null);
     setTeacherResult(null);
     setQuestionIndex(0);
