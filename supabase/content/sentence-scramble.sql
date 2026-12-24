@@ -1,6 +1,6 @@
 -- Public Sentence Scramble content. Run as an authorised database operator.
 -- For this game only, room is the difficulty and name is the JSON content payload.
--- Field order: difficulty | English sentence | Turkish meaning | optional legacy hint.
+-- Fields: difficulty | English sentence | Turkish meaning | optional hint | optional existing ID.
 DO $import$
 DECLARE
   source constant text := $sentences$
@@ -204,8 +204,8 @@ medium|We’re looking for a place to eat near the station.|İstasyon yakınınd
 medium|I left a spare key with the neighbour in case of trouble.|Bir sorun olursa diye komşuya yedek anahtar bıraktım.
 medium|Did you remember to turn the heating off before leaving?|Ayrılmadan önce ısıtmayı kapatmayı hatırladın mı?
 medium|The steps can be slippery when there’s frost on them.|Basamaklar üzerlerinde kırağı olduğunda kaygan olabilir.
-hard|Although she was tired she finished her homework.|Yorgun olmasına rağmen ödevini bitirdi.|Begin with the contrasting conjunction.
-hard|If I could I would travel around the world.|Yapabilseydim dünyayı gezerdim.|Start with the condition.
+hard|Although she was tired, she finished her homework.|Yorgun olmasına rağmen ödevini bitirdi.|Begin with the contrasting conjunction.|fac1d373-6d54-d5eb-68ee-7bb216e68a3b
+hard|If I could, I would travel around the world.|Yapabilseydim dünyayı gezerdim.|Start with the condition.|449644a8-4ef9-1e56-eb86-4fd132084ea2
 hard|She has never visited London before.|O daha önce hiç Londra'yı ziyaret etmedi.|Start with the subject, followed by has.
 hard|Had I known about the roadworks, I would have taken the train.|Yol çalışmasından haberim olsaydı trene binerdim.
 hard|Only after I checked the receipt did I notice the extra charge.|Fazladan ücreti ancak fişi kontrol ettikten sonra fark ettim.
@@ -315,8 +315,8 @@ BEGIN
     SELECT string_to_array(line, '|') AS fields, position
     FROM regexp_split_to_table(trim(source, E'\n'), E'\n') WITH ORDINALITY AS lines(line, position)
   ), content AS (
-    SELECT md5('englishquest:sentence-scramble:solo:' || fields[1] || ':' ||
-                 lower(rtrim(fields[2], '.!?')))::uuid AS id,
+    SELECT coalesce(fields[5]::uuid, md5('englishquest:sentence-scramble:solo:' || fields[1] || ':' ||
+                 lower(rtrim(fields[2], '.!?')))::uuid) AS id,
            fields[1] AS difficulty,
            jsonb_strip_nulls(jsonb_build_object(
              'sentence', fields[2], 'translation', fields[3], 'hint', fields[4]

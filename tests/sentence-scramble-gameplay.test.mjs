@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { evaluateSentence, parseSoloQuestions, scrambleSoloWords, selectSoloQuestions, sentenceKey, shuffleWords } from '../games/sentence-scramble/gameplay.ts';
+import { evaluateSentence, parseSoloQuestions, scrambleSoloWords, selectSoloQuestions, sentenceKey, shuffleWords, tokenizeSentence } from '../games/sentence-scramble/gameplay.ts';
 
 const source = readFileSync(new URL('../supabase/content/sentence-scramble.sql', import.meta.url), 'utf8');
 const seed = source.split('$sentences$')[1].trim().split('\n').map((line, id) => {
@@ -26,6 +26,25 @@ test('sentence scramble: complete sentences in the wrong order are incorrect', (
   assert.equal(evaluateSentence(['learn', 'I'], ['I', 'learn.']), 'incorrect');
 });
 
+test('sentence scramble: punctuation, capitals and contractions stay in the word tiles', () => {
+  const solo = eligibleQuestions('easy').find(question => question.answer.join(' ') === 'Do you like soup?');
+  assert.deepEqual(solo.words, ['Do', 'you', 'like', 'soup?']);
+  assert.ok(scrambleSoloWords(solo).words.includes('soup?'));
+  const original = 'If I could, I’d ask, “Do you like soup?”';
+  const tokens = tokenizeSentence(original);
+  assert.equal(tokens.join(' '), original);
+  assert.equal(evaluateSentence(tokens, tokens), 'correct');
+  assert.equal(evaluateSentence(tokenizeSentence('If I could I’d ask, “Do you like soup?”'), tokens), 'incorrect');
+});
+
+test('teacher sentences and custom word lists keep punctuation attached', () => {
+  assert.deepEqual(tokenizeSentence('Do you like soup ?'), ['Do', 'you', 'like', 'soup?']);
+  assert.deepEqual(tokenizeSentence('She said , " Don’t go ! "'), ['She', 'said,', '"Don’t', 'go!"']);
+  const custom = ['Please', 'don\'t', 'go!'];
+  assert.equal(evaluateSentence(custom, custom), 'correct');
+  assert.equal(evaluateSentence(['Please', 'go!', 'don\'t'], custom), 'incorrect');
+});
+
 test('sentence scramble: retries shuffle a copy and retain duplicate words', () => {
   const original = Object.freeze(['I', 'know', 'I', 'can.']);
   const shuffled = shuffleWords(original, () => 0);
@@ -38,8 +57,11 @@ test('solo seed supplies 100 unique playable sentences per difficulty', () => {
   for (const difficulty of ['easy', 'medium', 'hard']) {
     const eligible = eligibleQuestions(difficulty);
     assert.equal(eligible.length, 100);
-    for (const question of eligible) {
+    const stored = seed.filter(row => row.difficulty === difficulty);
+    for (const [index, question] of eligible.entries()) {
       assert.equal(question.level.toLowerCase(), difficulty);
+      assert.equal(question.words.join(' '), JSON.parse(stored[index].name).sentence);
+      assert.ok(question.words.every(word => !/^\p{P}+$/u.test(word)));
       assert.equal(evaluateSentence(question.words, question.answer), 'correct');
       const { words } = scrambleSoloWords(question);
       assert.deepEqual([...words].sort(), [...question.words].sort());

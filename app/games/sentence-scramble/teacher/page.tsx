@@ -10,7 +10,7 @@ import GameSessionBoundary from "@/components/game/GameSessionBoundary";
 import SentenceScrambleGame from "@/games/sentence-scramble/SentenceScrambleGame";
 import type { SentenceQuestion } from "@/lib/sentence-scramble";
 
-import { shuffleWords } from "@/games/sentence-scramble/gameplay";
+import { shuffleWords, tokenizeSentence } from "@/games/sentence-scramble/gameplay";
 
 function TeacherPageContent() {
   const searchParams = useSearchParams();
@@ -36,7 +36,7 @@ function TeacherSession({ session, play }: { session: string | null; play: strin
 
   const startTeacherGame = () => {
     const cleanSentence = teacherSentence.trim();
-    const answer = cleanSentence.split(/\s+/);
+    const answer = tokenizeSentence(cleanSentence);
 
     if (!cleanSentence) {
       setError("Please enter a sentence.");
@@ -48,7 +48,7 @@ function TeacherSession({ session, play }: { session: string | null; play: strin
       return;
     }
 
-    if (!/^[a-zA-Z0-9\s.,!?'"-]+$/.test(cleanSentence)) {
+    if (!/^[a-zA-Z0-9\s.,!?;:'’‘"“”()…–—-]+$/.test(cleanSentence)) {
       setError("Please use English letters and standard punctuation only.");
       return;
     }

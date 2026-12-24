@@ -8,6 +8,25 @@ const soloLevels = {
 export type SoloDifficulty = keyof typeof soloLevels;
 const soloRoundSize = 3;
 
+export function tokenizeSentence(sentence: string): string[] {
+  const tokens: string[] = [];
+  let opening = "";
+  const parts = sentence
+    .replace(/(^|\s)"\s*([^"]*?)\s*"(?=\s|[,.;:!?]|$)/g, '$1"$2"')
+    .match(/\S+/g) ?? [];
+  for (const part of parts) {
+    if (/^\p{P}+$/u.test(part)) {
+      if (!tokens.length || opening || /^[([{“‘]+$/.test(part)) opening += part;
+      else tokens[tokens.length - 1] += part;
+    } else {
+      tokens.push(opening + part);
+      opening = "";
+    }
+  }
+  if (opening && tokens.length) tokens[tokens.length - 1] += opening;
+  return tokens;
+}
+
 export function parseSoloQuestions(
   rows: readonly { id: string; name: string }[],
   difficulty: SoloDifficulty,
@@ -21,13 +40,13 @@ export function parseSoloQuestions(
         !content.translation.trim() || !/[.!?]$/.test(content.sentence)) {
       throw new Error("Invalid sentence content");
     }
-    const answer = content.sentence.trim().split(/\s+/);
+    const answer = tokenizeSentence(content.sentence);
     if (answer.length < 3 || answer.length > 15) throw new Error("Invalid sentence length");
     return {
       id,
       level: label,
       answer,
-      words: answer.map(word => word.replace(/[.!?]$/, "")),
+      words: [...answer],
       hint: "hint" in content && typeof content.hint === "string" && content.hint.trim() ? content.hint : hint,
       translation: content.translation,
     };
